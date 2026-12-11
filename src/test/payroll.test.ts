@@ -137,8 +137,7 @@ describe("calculerPaie - Majorations heures supplémentaires", () => {
 });
 
 describe("Scénario de référence Excel (GROW HUB)", () => {
-  // 339 250 F : ancienneté en années révolues au lendemain de la fin de mois (DATEDIF de l'Excel).
-  // L'ancienne valeur (338 174 F) comptait 16 ans au lieu de 17 pour une embauche au 1er juin 2009.
+  // 339 250 F : au 1er juin 2026, l'anniversaire d'une embauche au 1er juin 2009 est atteint.
   it("total net à payer = 339 250 FCFA", () => {
     const ref = new Date("2026-06-01");
     const total = DEFAULT_EMPLOYEES.reduce((s, e) => s + calculerPaie(e, DEFAULT_PARAMS, ref).net, 0);
@@ -147,7 +146,8 @@ describe("Scénario de référence Excel (GROW HUB)", () => {
 });
 describe("Ancienneté au jour anniversaire", () => {
   it("compte l'année révolue le jour anniversaire de l'embauche", () => {
-    expect(getAnciennete("2009-06-01", new Date(2026, 4, 31))).toBe(17); // paie de mai 2026
+    expect(getAnciennete("2009-06-01", new Date(2026, 4, 31))).toBe(16); // anniversaire non atteint en mai
+    expect(getAnciennete("2009-06-01", new Date(2026, 5, 1))).toBe(17);
     expect(getAnciennete("2009-06-02", new Date(2026, 4, 31))).toBe(16);
   });
 });

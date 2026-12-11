@@ -213,14 +213,15 @@ export function finDeMois(d: Date = new Date()): Date {
 
 /**
  * Ancienneté en années révolues à la fin de la période de paie.
- * Équivalent Excel : DATEDIF(date_entrée ; fin_de_mois + 1 ; "y").
+ * Comparaison au dernier jour de la période, sans anticiper l'anniversaire du lendemain.
  */
 export function getAnciennete(dateEntree: string, refDate?: Date): number {
   if (!dateEntree) return 0;
-  const entree = new Date(dateEntree);
+  // Une date civile ISO se lit en heure locale, sans décalage UTC de jour.
+  const entree = new Date(/^\d{4}-\d{2}-\d{2}$/.test(dateEntree) ? `${dateEntree}T00:00:00` : dateEntree);
   if (isNaN(entree.getTime())) return 0;
   const fin = refDate ? new Date(refDate) : finDeMois();
-  const ref = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() + 1);
+  const ref = fin;
   let annees = ref.getFullYear() - entree.getFullYear();
   if (ref.getMonth() < entree.getMonth() || (ref.getMonth() === entree.getMonth() && ref.getDate() < entree.getDate())) annees--;
   return Math.max(0, annees);
@@ -347,7 +348,7 @@ export function calculerPaie(emp: Employee, p: PayrollParams, refDate?: Date): P
   const ancRate = salarie ? getTauxAnciennete(anc) : 0; // pas de prime d'ancienneté sur honoraires / stage
   const salaireBase = emp.salaireBase || 0;
   const sursalaire = emp.sursalaire || 0;
-  const primeAnc = salaireBase * ancRate;
+  const primeAnc = Math.round(salaireBase * ancRate);
 
   // Taux horaire : (salaire de base + sursalaire) / heures mensuelles — comme l'Excel
   const remunHoraire = salaireBase + sursalaire;
@@ -427,7 +428,9 @@ export function calculerPaie(emp: Employee, p: PayrollParams, refDate?: Date): P
   const totalAvances = avanceTabaski + avanceCaisse + avanceFinanciere + retCooperative + fraisMedicaux + retenueEcheances;
 
   const totalRet = ir + regulIR + trimf + brs + ipresRG_s + ipresRC_s + ipm_s;
-  const chargesPat = cfce + ipresRG_p + ipresRC_p + css_af + css_at + ipm_p;
+  // Le total doit être la somme des lignes affichées au franc, pas l'arrondi de leur somme brute.
+  const chargesPat = [cfce, ipresRG_p, ipresRC_p, css_af, css_at, ipm_p]
+    .reduce((total, ligne) => total + Math.round(ligne), 0);
   // Indemnité de transport : non due aux prestataires
   const joursAbsence = ((emp.heuresAbsence || 0) + (emp.heuresAbsMaladie || 0)) / HEURES_PAR_JOUR;
   const transport = regime === "prestataire" ? 0

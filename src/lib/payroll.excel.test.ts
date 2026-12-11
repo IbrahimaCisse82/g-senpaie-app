@@ -76,8 +76,9 @@ describe("Règles fiscales", () => {
     expect(impotBrut * 0.1).toBeGreaterThan(300000);
     expect(reduction).toBe(300000);
   });
-  it("ancienneté = années révolues au lendemain de la fin de mois (DATEDIF)", () => {
-    expect(getAnciennete("2022-12-01", new Date(2024, 10, 30))).toBe(2);
+  it("ancienneté = années révolues à la fin de mois, sans anticiper le lendemain", () => {
+    expect(getAnciennete("2022-12-01", new Date(2024, 10, 30))).toBe(1);
+    expect(getAnciennete("2022-12-01", new Date(2024, 11, 1))).toBe(2);
     expect(getAnciennete("2022-12-02", new Date(2024, 10, 30))).toBe(1);
   });
 });

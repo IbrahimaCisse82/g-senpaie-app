@@ -22,3 +22,8 @@ npx tsc -p tsconfig.app.json --noEmit && npx vitest run && npm run build
 ```
 
 La CI GitHub (`.github/workflows/ci.yml`) exécute ces mêmes contrôles à chaque push.
+
+## Payroll correction conventions
+- Compute completed seniority years on the period end date without adding a day; this prevents next-day anniversaries being paid early.
+- Round the seniority bonus before gross and sum rounded employer contribution lines for the employer total; leave tax and contribution rates unchanged.
+- Keep exact boundary assertions when a client explicitly replaces a calculation rule; document the superseded expectation rather than relaxing tolerances.
