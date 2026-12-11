@@ -23,6 +23,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entreprise_id?: string | null
@@ -63,6 +64,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_octroi?: string
@@ -111,7 +113,7 @@ export type Database = {
           annee: number
           brut: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           email: string | null
           entreprise_id: string
           envoye_at: string | null
@@ -124,11 +126,12 @@ export type Database = {
           statut_envoi: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           annee: number
           brut?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           email?: string | null
           entreprise_id: string
           envoye_at?: string | null
@@ -145,7 +148,7 @@ export type Database = {
           annee?: number
           brut?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           email?: string | null
           entreprise_id?: string
           envoye_at?: string | null
@@ -183,6 +186,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_debut: string
@@ -237,6 +241,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           clauses_particulieres?: string | null
           created_at?: string
@@ -288,6 +293,7 @@ export type Database = {
           salaire_minima: number | null
           statut: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           convention_id: string
@@ -337,6 +343,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_signature?: string | null
@@ -380,6 +387,7 @@ export type Database = {
           montant: number
           statut: string
         }
+        ComputedFields: never
         Insert: {
           annee: number
           avance_id: string
@@ -437,7 +445,6 @@ export type Database = {
           femmes: number
           fonction: string
           frais_medicaux: number
-          gratification: number
           heures_abs_maladie: number
           heures_absence: number
           hs115: number
@@ -453,7 +460,6 @@ export type Database = {
           nb_paniers: number
           nom: string
           prenom: string
-          regul_ir: number
           ret_cooperative: number
           salaire_base: number
           sexe: string
@@ -465,6 +471,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           adresse?: string | null
           auth_user_id?: string | null
@@ -484,7 +491,6 @@ export type Database = {
           femmes?: number
           fonction?: string
           frais_medicaux?: number
-          gratification?: number
           heures_abs_maladie?: number
           heures_absence?: number
           hs115?: number
@@ -500,7 +506,6 @@ export type Database = {
           nb_paniers?: number
           nom: string
           prenom: string
-          regul_ir?: number
           ret_cooperative?: number
           salaire_base?: number
           sexe?: string
@@ -531,7 +536,6 @@ export type Database = {
           femmes?: number
           fonction?: string
           frais_medicaux?: number
-          gratification?: number
           heures_abs_maladie?: number
           heures_absence?: number
           hs115?: number
@@ -547,7 +551,6 @@ export type Database = {
           nb_paniers?: number
           nom?: string
           prenom?: string
-          regul_ir?: number
           ret_cooperative?: number
           salaire_base?: number
           sexe?: string
@@ -581,6 +584,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -623,6 +627,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entreprise_id: string
@@ -666,6 +671,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           adresse?: string | null
           bulletin_template?: string
@@ -700,7 +706,7 @@ export type Database = {
         Row: {
           annee: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           entreprise_id: string | null
           id: string
           jours_absence: number | null
@@ -708,10 +714,11 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           annee: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           entreprise_id?: string | null
           id?: string
           jours_absence?: number | null
@@ -722,7 +729,7 @@ export type Database = {
         Update: {
           annee?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           entreprise_id?: string | null
           id?: string
           jours_absence?: number | null
@@ -745,15 +752,16 @@ export type Database = {
           created_at: string
           entreprise_id: string | null
           id: string
-          params: Json
+          params: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entreprise_id?: string | null
           id?: string
-          params?: Json
+          params?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
@@ -761,7 +769,7 @@ export type Database = {
           created_at?: string
           entreprise_id?: string | null
           id?: string
-          params?: Json
+          params?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -784,6 +792,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -809,6 +818,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -828,7 +838,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      current_entreprise_id: { Args: never; Returns: string }
+      current_entreprise_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
