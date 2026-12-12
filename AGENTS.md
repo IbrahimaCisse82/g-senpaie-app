@@ -27,5 +27,5 @@ La CI GitHub (`.github/workflows/ci.yml`) exécute ces mêmes contrôles à chaq
 - Compute completed seniority years on the period end date without adding a day; this prevents next-day anniversaries being paid early.
 - Round the seniority bonus before gross and sum rounded employer contribution lines for the employer total; leave tax and contribution rates unchanged.
 - Keep exact boundary assertions when a client explicitly replaces a calculation rule; document the superseded expectation rather than relaxing tolerances.
-- Archived payslips (`bulletins_mois.origine = 'import'`) keep their period's amounts and are never recalculated with current scales; accounting reports (`src/lib/livrePaie.ts`) must stay identical to the firm's SYSCOHADA/Sage workbooks, checked by `src/lib/livrePaie.test.ts`.
+- Archived payslips (`bulletins_mois.origine = 'import'`) keep their period's amounts and are never recalculated with current scales; accounting reports (`src/lib/livrePaie.ts`) must stay identical to the firm's SYSCOHADA/Sage workbooks, checked by `src/lib/livrePaie.test.ts`. Client-approved exception: KAMANO002 archived May payslips (2011-2026) use the April seniority rate, since her anniversary (01/06) raises the bonus in June.
 - Excel reading/writing uses exceljs loaded on demand; never add SheetJS `xlsx` (known vulnerabilities).
