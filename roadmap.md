@@ -11,3 +11,4 @@
 - [x] V2.3 Espace salarié
 - [x] V2.4 Avances & rappels
 - [x] V2.5 Pilotage avancé (N vs N-1, projection, coût complet, installable mobile)
+- [x] Totaux de l'écran Historique vérifiés dans l'aperçu : 2026, 2015 et filtre salarié identiques à la base.
