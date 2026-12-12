@@ -11,8 +11,9 @@ sans que l'ensemble des tests passe.** Si un test échoue, c'est le calcul qu'il
 | IR : barème sur le revenu annuel entier (abattement 30 % plafonné à 900 000), puis réduction pour charges de famille (10 % à 45 % bornée min/max selon les parts) | Excel SENEXCELPAIE, CGI |
 | Parts IR : marié(e) ou veuf(ve) avec enfants = 1,5 + 0,5/enfant, sinon 1 + 0,5/enfant, plafond 5 | Excel |
 | Taux horaire HS = (base + sursalaire) / (40 × 52 / 12) ; absences et maladie / 173,33 | Excel |
-| Ancienneté = années complètes au dernier jour du mois, sans ajouter un jour ; prime nulle avant 2 ans, puis 1 % par année complète × salaire de base, arrondie au franc. Plafond conventionnel à confirmer avant application | Correction client, décembre 2026 |
+| Ancienneté = années complètes au dernier jour du mois, sans ajouter un jour ; prime nulle avant 2 ans, puis 1 % par année complète × salaire de base, arrondie au franc. Aucun plafond : 2 % à 2 ans, +1 point par an jusqu'à la retraite | Correction client, décembre 2026 |
 | Total charges patronales = somme des lignes patronales arrondies au franc ; taux et assiettes inchangés | Correction client, décembre 2026 |
+| Historique importé (`bulletins_mois.origine = 'import'`) : les bulletins archivés gardent les montants du classeur d'origine et ne sont jamais recalculés. Les rapports de référence appliquaient le nouveau taux d'ancienneté en mai pour KAMANO002 (date d'entrée confirmée au 01/06/2009) ; l'appli l'applique en juin. Les 129 écarts de mai relevés par le contrôle 2009-2026 sont donc attendus et ne sont pas une erreur de barème | Confirmation client, décembre 2026 |
 | Maladie : heures déduites puis indemnisées au taux de maintien (défaut 100 %) | — |
 | Prestataire : BRS 5 %, ni IR, TRIMF, IPRES, CSS, CFCE, prime d'ancienneté ni transport | Excel |
 | CSS AT et IPM : taux, répartition et plafond paramétrables | Choix client |
