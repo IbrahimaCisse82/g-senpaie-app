@@ -1,0 +1,2 @@
+ALTER TABLE public.bulletins_mois ADD COLUMN IF NOT EXISTS origine text NOT NULL DEFAULT 'cloture';
+COMMENT ON COLUMN public.bulletins_mois.origine IS 'cloture = bulletin calculé et figé par l''application ; import = bulletin historique repris tel quel (barèmes de l''époque)';

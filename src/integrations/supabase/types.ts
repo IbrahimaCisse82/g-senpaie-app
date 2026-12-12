@@ -123,6 +123,7 @@ export type Database = {
           mois: number
           net: number
           nom_complet: string
+          origine: string
           statut_envoi: string
           updated_at: string
         }
@@ -141,6 +142,7 @@ export type Database = {
           mois: number
           net?: number
           nom_complet: string
+          origine?: string
           statut_envoi?: string
           updated_at?: string
         }
@@ -158,6 +160,7 @@ export type Database = {
           mois?: number
           net?: number
           nom_complet?: string
+          origine?: string
           statut_envoi?: string
           updated_at?: string
         }

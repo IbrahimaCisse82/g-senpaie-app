@@ -20,6 +20,7 @@ const Parametres = lazy(() => import("@/components/senpaie/Parametres").then((m)
 const Simulateur = lazy(() => import("@/components/senpaie/Simulateur").then((m) => ({ default: m.Simulateur })));
 const CotisationsTable = lazy(() => import("@/components/senpaie/CotisationsTable").then((m) => ({ default: m.CotisationsTable })));
 const RapportCotisationsModal = lazy(() => import("@/components/senpaie/RapportCotisationsModal").then((m) => ({ default: m.RapportCotisationsModal })));
+const HistoriquePage = lazy(() => import("@/components/senpaie/HistoriquePage"));
 const TendancesPage = lazy(() => import("@/components/senpaie/TendancesPage").then((m) => ({ default: m.TendancesPage })));
 const ConventionsPage = lazy(() => import("@/components/senpaie/ConventionsPage").then((m) => ({ default: m.ConventionsPage })));
 const EntreprisePage = lazy(() => import("@/components/senpaie/EntreprisePage").then((m) => ({ default: m.EntreprisePage })));
@@ -71,7 +72,7 @@ const Index = () => {
   const ALLOWED_TABS: Record<AppRole, TabId[]> = {
     admin: NAV_ITEMS.map((n) => n.id),
     drh: NAV_ITEMS.filter((n) => n.id !== "equipe").map((n) => n.id),
-    comptable: ["dashboard", "employes", "cotisations", "declarations", "tendances", "avances", "assistant"],
+    comptable: ["dashboard", "employes", "cotisations", "declarations", "historique", "tendances", "avances", "assistant"],
     manager: ["dashboard", "employes", "conges", "assistant"],
     employe: [],
   };
@@ -361,6 +362,7 @@ const Index = () => {
             )}
             {activeTab === "cotisations" && <CotisationsTable allPaies={allPaies} totaux={totaux} onOpenRapport={() => setShowRapport(true)} />}
             {activeTab === "tendances" && <TendancesPage allPaies={allPaies} totaux={totaux} history={history} />}
+            {activeTab === "historique" && <HistoriquePage entrepriseId={entrepriseId} entrepriseNom={entreprise?.nom ?? ""} employees={employees} canImport={role === "admin" || role === "drh" || role === "comptable" || !role} />}
             {activeTab === "simulateur" && <Simulateur params={params} />}
             {activeTab === "assistant" && <AssistantPage />}
             {activeTab === "conges" && (
