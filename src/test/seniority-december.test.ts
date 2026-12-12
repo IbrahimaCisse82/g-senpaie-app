@@ -44,3 +44,13 @@ describe("Ancienneté révolue — correction décembre 2026", () => {
     expect(r.chargesPat).toBe([r.cfce, r.ipresRG_p, r.ipresRC_p, r.css_af, r.css_at, r.ipm_p].reduce((s, v) => s + Math.round(v), 0));
   });
 });
+describe("Prime d'ancienneté sans plafond (règle client)", () => {
+  it("2 ans → 2 %, 10 ans → 10 %, 25 ans → 25 %, 35 ans → 35 %", async () => {
+    const { getTauxAnciennete } = await import("@/lib/payroll");
+    expect(getTauxAnciennete(1)).toBe(0);
+    expect(getTauxAnciennete(2)).toBe(0.02);
+    expect(getTauxAnciennete(10)).toBe(0.1);
+    expect(getTauxAnciennete(25)).toBe(0.25);
+    expect(getTauxAnciennete(35)).toBe(0.35);
+  });
+});
