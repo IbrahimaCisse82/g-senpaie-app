@@ -36,6 +36,13 @@
       "when": 1797034258482,
       "tag": "0004_bulletins_origine",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797095276385,
+      "tag": "0005_security_hardening_members_loans",
+      "breakpoints": true
     }
   ]
 }

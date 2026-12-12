@@ -43,19 +43,24 @@ Deno.serve(async (req) => {
 
     const { data: ent } = await admin.from('entreprises').select('nom').eq('id', entrepriseId).maybeSingle();
     const societe = ent?.nom || 'Votre employeur';
-    const origine = (req.headers.get('origin') ?? req.headers.get('referer') ?? '').replace(/\/$/, '');
-    const lien = origine ? `${origine}/auth` : '';
+    // Lien fixe vers l'application : jamais dérivé des en-têtes de la requête.
+    const lien = 'https://g-senpaie.online/auth';
 
     const statuts = renvoyer ? ['en_attente', 'echec', 'envoye'] : ['en_attente', 'echec'];
     const { data: bulletins, error } = await admin.from('bulletins_mois')
-      .select('id, nom_complet, email, statut_envoi')
+      .select('id, nom_complet, matricule, statut_envoi')
       .eq('entreprise_id', entrepriseId).eq('mois', mois).eq('annee', annee)
-      .in('statut_envoi', statuts).not('email', 'is', null);
+      .in('statut_envoi', statuts);
     if (error) return json({ error: error.message }, 400);
 
+    // Destinataire : l'adresse de la fiche salarié, pas la copie modifiable du bulletin.
+    const { data: emps } = await admin.from('employees').select('matricule, email').eq('entreprise_id', entrepriseId);
+    const emailParMatricule = new Map((emps ?? []).map((e) => [e.matricule, String(e.email ?? '').trim()]));
     const periode = `${MOIS[mois]} ${annee}`;
     let envoyes = 0, echecs = 0;
     for (const b of bulletins ?? []) {
+      const destinataire = emailParMatricule.get(b.matricule) ?? '';
+      if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(destinataire)) continue;
       const prenom = String(b.nom_complet || '').split(' ')[0];
       const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111;line-height:1.5">
         <p>Bonjour ${esc(prenom)},</p>
@@ -69,7 +74,7 @@ Deno.serve(async (req) => {
         const r = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: expediteur, to: [b.email], subject: `Votre bulletin de paie de ${periode}`, html }),
+          body: JSON.stringify({ from: expediteur, to: [destinataire], subject: `Votre bulletin de paie de ${periode}`, html }),
         });
         if (!r.ok) erreur = `Resend ${r.status} : ${(await r.text()).slice(0, 300)}`;
       } catch (e) {

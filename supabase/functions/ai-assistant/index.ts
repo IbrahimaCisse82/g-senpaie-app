@@ -35,6 +35,14 @@ Deno.serve(async (req) => {
     if (!membres?.some((m) => m.role !== "employe")) return refus(403, "Accès réservé aux gestionnaires de paie");
     const { messages } = await req.json();
     if (!Array.isArray(messages) || messages.length > 50) throw new Error("Messages invalides");
+    const messagesValides = messages.every((m: unknown) => {
+      if (!m || typeof m !== "object") return false;
+      const o = m as Record<string, unknown>;
+      return Object.keys(o).every((k) => k === "role" || k === "content")
+        && (o.role === "user" || o.role === "assistant")
+        && typeof o.content === "string" && o.content.length <= 20_000;
+    });
+    if (!messagesValides) return refus(400, "Messages invalides");
     // Borne la taille de la requête pour limiter la consommation de crédits IA.
     if (JSON.stringify(messages).length > 60_000) return refus(413, "Conversation trop longue, recommencez une nouvelle discussion.");
     const key = Deno.env.get("LOVABLE_API_KEY");
@@ -47,7 +55,7 @@ Deno.serve(async (req) => {
         model: "openai/gpt-6-astra",
         stream: true,
         instructions: SYSTEM,
-        input: messages,
+        input: messages.map((m: { role: string; content: string }) => ({ role: m.role, content: m.content })),
       }),
     });
     if (!r.ok) {

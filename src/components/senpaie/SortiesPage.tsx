@@ -301,7 +301,7 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
       <h1 style="text-align:center;margin:0 0 5px;font-size:18px;">SOLDE DE TOUT COMPTE</h1>
       <div style="text-align:center;font-size:11px;color:#555;margin-bottom:25px;">Code du travail (loi n° 2026-18) et Convention collective nationale interprofessionnelle de 2019 (art. 72, 75 et 80)</div>
       <div style="margin-bottom:18px;font-size:12px;">
-        <b>Employeur :</b> ${hEnt.nom || "—"}${hEnt.ninea ? " · NINEA " + entreprise.ninea : ""}<br/>
+        <b>Employeur :</b> ${hEnt.nom || "—"}${hEnt.ninea ? " · NINEA " + hEnt.ninea : ""}<br/>
         <b>Salarié :</b> ${hEmp.prenom} ${hEmp.nom} · Matricule ${hEmp.matricule}<br/>
         <b>Emploi :</b> ${hEmp.fonction} · <b>Statut :</b> ${hEmp.statut}<br/>
         <b>Date d'embauche :</b> ${hEmp.dateEntree} · <b>Date de sortie :</b> ${dateFin}<br/>
@@ -405,7 +405,7 @@ function AttestationModal({ emp, type, params, entreprise, onClose, onGenerated 
     const html = `<div class="page" style="font-family:Georgia,serif;padding:50px 60px;color:#111;background:#fff;width:674px;min-height:1000px;">
       <div style="text-align:center;margin-bottom:40px;">
         <div style="font-size:14px;font-weight:bold;">${hEnt.nom || "—"}</div>
-        <div style="font-size:10px;color:#666;">${hEnt.adresse || ""}${hEnt.telephone ? " · Tél : " + entreprise.telephone : ""}${hEnt.ninea ? " · NINEA " + entreprise.ninea : ""}</div>
+        <div style="font-size:10px;color:#666;">${hEnt.adresse || ""}${hEnt.telephone ? " · Tél : " + hEnt.telephone : ""}${hEnt.ninea ? " · NINEA " + hEnt.ninea : ""}</div>
       </div>
       <h1 style="text-align:center;text-decoration:underline;font-size:18px;letter-spacing:2px;margin:40px 0;">${titles[type]}</h1>
       <div style="font-size:13px;line-height:1.8;text-align:justify;margin-top:30px;">${bodies[type]}</div>

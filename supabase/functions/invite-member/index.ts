@@ -21,6 +21,7 @@ Deno.serve(async (req) => {
     if (!entrepriseId || !email || !role) return json({ error: 'Missing fields' }, 400);
     if (!['admin', 'drh', 'comptable', 'manager', 'employe'].includes(role)) return json({ error: 'Invalid role' }, 400);
     const emailNorm = String(email).toLowerCase().trim();
+    if (emailNorm.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/.test(emailNorm)) return json({ error: 'Invalid email' }, 400);
 
     const admin = createClient(url, serviceKey);
 
