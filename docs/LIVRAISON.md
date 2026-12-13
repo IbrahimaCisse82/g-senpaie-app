@@ -27,7 +27,7 @@ La migration `20261124090000` doit passer en premier : sans elle, tout utilisate
 
 ## 3. Compte de démonstration
 
-Créer l'utilisateur `VITE_DEMO_EMAIL` avec le mot de passe `VITE_DEMO_PASSWORD` (variables du build). Les données de démo sont les
+Le compte `demo@g-senpaie.app` existe déjà (mot de passe public par défaut ; surchargeable par `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD` au build, à créer alors manuellement). Les données de démo sont les
 fiches dont le matricule commence par `DEMO-` ; le bouton « supprimer les données de démo » les efface. Prévoir une remise à zéro périodique.
 
 ## 4. Double authentification

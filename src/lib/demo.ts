@@ -3,7 +3,8 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export const DEMO_EMAIL: string = import.meta.env.VITE_DEMO_EMAIL || "demo@g-senpaie.app";
-const DEMO_PASSWORD: string = import.meta.env.VITE_DEMO_PASSWORD || "";
+// Mot de passe public par défaut (compte partagé, données fictives) : le bouton fonctionne sans configuration.
+const DEMO_PASSWORD: string = import.meta.env.VITE_DEMO_PASSWORD || "DemoGSenPaie2026";
 
 export const estCompteDemo = (email: string | null | undefined) => (email || "").toLowerCase() === DEMO_EMAIL.toLowerCase();
 
