@@ -108,7 +108,7 @@ REVOKE DELETE ON public.employees FROM authenticated, anon;
 -- Un salarié archivé n'accède plus à son espace.
 DROP POLICY IF EXISTS "Employee views self" ON public.employees;
 CREATE POLICY "Employee views self" ON public.employees FOR SELECT TO authenticated
-USING (auth_user_id = auth.uid() AND archived_at IS NULL);
+USING (auth_user_id = auth.uid() AND archived_at IS NULL AND public.is_member_of(entreprise_id));
 
 -- archived_by est renseigné côté base, jamais par le client.
 CREATE OR REPLACE FUNCTION public.employees_archive_par()
