@@ -43,6 +43,13 @@
       "when": 1797095276385,
       "tag": "0005_security_hardening_members_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797179422205,
+      "tag": "0006_logos_no_public_listing",
+      "breakpoints": true
     }
   ]
 }
