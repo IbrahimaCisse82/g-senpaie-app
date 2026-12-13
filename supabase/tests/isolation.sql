@@ -1,7 +1,7 @@
 -- Cloisonnement : un utilisateur ne voit et ne modifie jamais les données d'une autre entreprise,
 -- et ne peut pas s'attribuer lui-même un rôle. Toute anomalie lève une exception (la CI échoue).
 \set ON_ERROR_STOP on
-GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated;
 
 INSERT INTO auth.users (id, email) VALUES
