@@ -14,20 +14,23 @@ export type Database = {
   }
   public: {
     Tables: {
-      audit_log: {
+      ai_usage: {
         Row: {
-          action: string
-          apres: Json | null
-          avant: Json | null
-          created_at: string
-          entreprise_id: string
-          id: number
-          row_id: string | null
-          table_name: string
-          user_id: string | null
+          jour: string
+          n: number
+          user_id: string
         }
-        Insert: never
-        Update: never
+        ComputedFields: never
+        Insert: {
+          jour?: string
+          n?: number
+          user_id: string
+        }
+        Update: {
+          jour?: string
+          n?: number
+          user_id?: string
+        }
         Relationships: []
       }
       attestations_log: {
@@ -65,6 +68,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      audit_log: {
+        Row: {
+          action: string
+          apres: Json | null
+          avant: Json | null
+          created_at: string
+          entreprise_id: string
+          id: number
+          row_id: string | null
+          table_name: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          apres?: Json | null
+          avant?: Json | null
+          created_at?: string
+          entreprise_id: string
+          id?: never
+          row_id?: string | null
+          table_name: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          apres?: Json | null
+          avant?: Json | null
+          created_at?: string
+          entreprise_id?: string
+          id?: never
+          row_id?: string | null
+          table_name?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       avances_pret: {
         Row: {
@@ -446,13 +486,14 @@ export type Database = {
       }
       employees: {
         Row: {
+          adresse: string | null
           archived_at: string | null
           archived_by: string | null
-          adresse: string | null
           auth_user_id: string | null
           avance_caisse: number
           avance_financiere: number
           avance_tabaski: number
+          banque: string | null
           categorie: string | null
           contrat: string | null
           convention: string | null
@@ -466,6 +507,7 @@ export type Database = {
           femmes: number
           fonction: string
           frais_medicaux: number
+          gratification: number
           heures_abs_maladie: number
           heures_absence: number
           hs115: number
@@ -476,12 +518,15 @@ export type Database = {
           ind_kilometrique: number
           lieu_naissance: string | null
           matricule: string
+          mode_paiement: string
           motif_sortie: string | null
           nationalite: string | null
           nb_paniers: number
           nom: string
           prenom: string
+          regul_ir: number
           ret_cooperative: number
+          rib: string | null
           salaire_base: number
           sexe: string
           situation_famille: string | null
@@ -494,13 +539,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          adresse?: string | null
           archived_at?: string | null
           archived_by?: string | null
-          adresse?: string | null
           auth_user_id?: string | null
           avance_caisse?: number
           avance_financiere?: number
           avance_tabaski?: number
+          banque?: string | null
           categorie?: string | null
           contrat?: string | null
           convention?: string | null
@@ -514,6 +560,7 @@ export type Database = {
           femmes?: number
           fonction?: string
           frais_medicaux?: number
+          gratification?: number
           heures_abs_maladie?: number
           heures_absence?: number
           hs115?: number
@@ -524,12 +571,15 @@ export type Database = {
           ind_kilometrique?: number
           lieu_naissance?: string | null
           matricule: string
+          mode_paiement?: string
           motif_sortie?: string | null
           nationalite?: string | null
           nb_paniers?: number
           nom: string
           prenom: string
+          regul_ir?: number
           ret_cooperative?: number
+          rib?: string | null
           salaire_base?: number
           sexe?: string
           situation_famille?: string | null
@@ -541,13 +591,14 @@ export type Database = {
           user_id: string
         }
         Update: {
+          adresse?: string | null
           archived_at?: string | null
           archived_by?: string | null
-          adresse?: string | null
           auth_user_id?: string | null
           avance_caisse?: number
           avance_financiere?: number
           avance_tabaski?: number
+          banque?: string | null
           categorie?: string | null
           contrat?: string | null
           convention?: string | null
@@ -561,6 +612,7 @@ export type Database = {
           femmes?: number
           fonction?: string
           frais_medicaux?: number
+          gratification?: number
           heures_abs_maladie?: number
           heures_absence?: number
           hs115?: number
@@ -571,12 +623,15 @@ export type Database = {
           ind_kilometrique?: number
           lieu_naissance?: string | null
           matricule?: string
+          mode_paiement?: string
           motif_sortie?: string | null
           nationalite?: string | null
           nb_paniers?: number
           nom?: string
           prenom?: string
+          regul_ir?: number
           ret_cooperative?: number
+          rib?: string | null
           salaire_base?: number
           sexe?: string
           situation_famille?: string | null
@@ -863,13 +918,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consommer_quota_ia: { Args: { p_max?: number }; Returns: boolean }
       current_entreprise_id: {
         Args: Record<PropertyKey, never>
         Returns: string
-      }
-      supprimer_donnees_demo: {
-        Args: { p_entreprise: string }
-        Returns: number
       }
       has_role: {
         Args: {
@@ -895,6 +947,10 @@ export type Database = {
       is_own_avance: { Args: { _avance_id: string }; Returns: boolean }
       is_own_employee: { Args: { _employee_id: string }; Returns: boolean }
       my_matricule: { Args: { _entreprise_id: string }; Returns: string }
+      supprimer_donnees_demo: {
+        Args: { p_entreprise: string }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin" | "drh" | "comptable" | "manager" | "employe"
