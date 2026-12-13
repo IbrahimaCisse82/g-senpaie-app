@@ -5,6 +5,9 @@ import { Modal, Field, inputClass } from "./Modal";
 import { EMPTY_EMPLOYEE } from "@/lib/constants";
 import { parseEmployeeFile, downloadImportTemplate, exportEmployeesXlsx, type ImportRowError } from "@/lib/employeeImport";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
+import { construireVirements, virementsCsv, ribValide } from "@/lib/virements";
+import { MOIS } from "@/lib/payroll";
+import { avertir } from "@/lib/dialog";
 
 /** SMIG mensuel de référence Sénégal (FCFA) */
 const SMIG_MENSUEL = 64281;
@@ -20,14 +23,30 @@ interface EmployeeListProps {
   canWrite?: boolean;
   onImport?: (emps: Employee[]) => Promise<void>;
   archived?: (Employee & { archivedAt: string })[];
+  /** Tous les salariés actifs (la liste affichée peut être filtrée par la recherche). */
+  tous?: (Employee & { paie: PayrollResult })[];
   onRestore?: (matricule: string) => Promise<void>;
 }
 
 type SortKey = "nom" | "net" | "brut" | "anciennete";
 type SortDir = "asc" | "desc";
 
-export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit, onDelete, onBulletin, canWrite = true, onImport, archived = [], onRestore }: EmployeeListProps) {
+export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit, onDelete, onBulletin, canWrite = true, onImport, archived = [], onRestore, tous }: EmployeeListProps) {
   const [showArchived, setShowArchived] = useState(false);
+
+  const exporterVirements = async () => {
+    const d = new Date();
+    const periode = `${MOIS[d.getMonth()]} ${d.getFullYear()}`;
+    const r = construireVirements(tous ?? employees, `Salaire ${periode}`);
+    if (!r.lignes.length) { await avertir("Aucun virement à générer : renseignez le RIB des salariés payés par virement.", "Fichier de virements"); return; }
+    const blob = new Blob([virementsCsv(r)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `virements-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}.csv`; a.click();
+    URL.revokeObjectURL(url);
+    const lignes = r.exclus.length ? `\n\nNon inclus (${r.exclus.length}) :\n` + r.exclus.slice(0, 10).map((x) => `• ${x.nom} (${x.matricule}) : ${x.motif}`).join("\n") : "";
+    await avertir(`${r.lignes.length} virement(s) pour un total de ${fmt(r.total)} F.${lignes}`, "Fichier de virements");
+  };
   const [expanded, setExpanded] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
@@ -97,6 +116,11 @@ export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit,
           <div className="text-muted-foreground text-[11px]">{displayed.length} employé{displayed.length > 1 ? "s" : ""} affiché{displayed.length > 1 ? "s" : ""} sur {employees.length}</div>
         </div>
         <div className="flex flex-wrap gap-2">
+          {canWrite && (
+            <button onClick={() => void exporterVirements()} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">
+              🏦 Fichier de virements
+            </button>
+          )}
           <button onClick={() => void exportEmployeesXlsx(employees)} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">
             ⬇ Exporter Excel
           </button>
@@ -344,6 +368,7 @@ export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedM
     if (!form.nom.trim()) e.nom = "Requis";
     if (!form.fonction.trim()) e.fonction = "Requis";
     if (!form.dateEntree) e.dateEntree = "Requis";
+    if (form.rib && !ribValide(form.rib)) e.rib = "RIB / IBAN invalide : IBAN de 28 caractères (SN08…) ou RIB de 24 caractères";
     if (!(form.salaireBase > 0)) e.salaireBase = "Doit être > 0";
     // Contrôle SMIG + minimum conventionnel (bloquant)
     const sb = +form.salaireBase || 0;
@@ -401,6 +426,26 @@ export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedM
           </Field>
           <Field label="Date de naissance">
             <input type="date" value={form.dateNaissance} onChange={(e) => set("dateNaissance", e.target.value)} className={inputClass} />
+          </Field>
+        </div>
+      </div>
+
+      {/* Paiement du salaire */}
+      <div className="mb-5">
+        <div className="text-primary text-xs font-bold mb-3 pb-2 border-b border-border">🏦 Paiement du salaire</div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5">
+          <Field label="Mode de paiement">
+            <select value={form.modePaiement || "virement"} onChange={(e) => set("modePaiement", e.target.value)} className={inputClass}>
+              <option value="virement">Virement</option><option value="especes">Espèces</option><option value="cheque">Chèque</option>
+            </select>
+          </Field>
+          <Field label="Banque">
+            <input type="text" value={form.banque || ""} onChange={(e) => set("banque", e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="RIB / IBAN">
+            <input type="text" value={form.rib || ""} onChange={(e) => set("rib", e.target.value)} placeholder="SN08 … ou 24 caractères"
+              className={`${inputClass} ${errors.rib ? "border-destructive" : ""}`} />
+            {errors.rib && <div className="text-destructive text-[11px] mt-1">⚠ {errors.rib}</div>}
           </Field>
         </div>
       </div>

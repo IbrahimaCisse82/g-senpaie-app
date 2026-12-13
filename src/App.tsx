@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import { MfaGate } from "@/components/MfaGate";
 import { EntrepriseProvider } from "@/hooks/useEntrepriseContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -37,7 +38,7 @@ const App = () => (
             </div>
           }>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<MfaGate><Index /></MfaGate>} />
             <Route path="/landing" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/cgu" element={<CGU />} />

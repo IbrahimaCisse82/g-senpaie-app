@@ -405,7 +405,7 @@ export const STATUT_COLORS: Record<string, string> = {
   "prestataires": "primary",
 };
 
-export type TabId = "dashboard" | "employes" | "cotisations" | "tendances" | "simulateur" | "conges" | "contrats" | "declarations" | "sorties" | "avances" | "equipe" | "conventions" | "entreprise" | "parametres" | "assistant" | "historique" | "audit";
+export type TabId = "dashboard" | "employes" | "cotisations" | "tendances" | "simulateur" | "conges" | "contrats" | "declarations" | "sorties" | "avances" | "equipe" | "conventions" | "entreprise" | "parametres" | "assistant" | "historique" | "audit" | "securite";
 
 export const NAV_ITEMS: { id: TabId; icon: string; label: string }[] = [
   { id: "dashboard",    icon: "◈",  label: "Tableau de bord" },
@@ -423,6 +423,7 @@ export const NAV_ITEMS: { id: TabId; icon: string; label: string }[] = [
   { id: "conventions",  icon: "📋", label: "Conventions" },
   { id: "equipe",       icon: "👥", label: "Équipe" },
   { id: "audit",        icon: "🔍", label: "Journal d'audit" },
+  { id: "securite",     icon: "🔐", label: "Sécurité (2FA)" },
   { id: "entreprise",   icon: "🏢", label: "Entreprise" },
   { id: "parametres",   icon: "⚙",  label: "Paramètres" },
 ];

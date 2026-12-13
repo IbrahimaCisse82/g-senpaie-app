@@ -15,6 +15,9 @@ export interface Employee {
   adresse: string;
   telephone: string;
   email: string;
+  modePaiement?: "virement" | "especes" | "cheque";
+  banque?: string;
+  rib?: string;
   situationFamille: string;
   femmes: number;
   enfants: number;

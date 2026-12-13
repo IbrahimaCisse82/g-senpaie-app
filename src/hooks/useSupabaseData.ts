@@ -29,6 +29,9 @@ function dbToEmployee(row: Record<string, unknown> & { [k: string]: unknown }): 
     adresse: (row.adresse as string) || "",
     telephone: (row.telephone as string) || "",
     email: (row.email as string) || "",
+    modePaiement: ((row.mode_paiement as string) || "virement") as "virement" | "especes" | "cheque",
+    banque: (row.banque as string) || "",
+    rib: (row.rib as string) || "",
     situationFamille: (row.situation_famille as string) || "Célibataire",
     femmes: Number(row.femmes) || 0,
     enfants: Number(row.enfants) || 0,
@@ -75,6 +78,9 @@ function employeeToDb(emp: Employee, userId: string, entrepriseId: string) {
     adresse: emp.adresse,
     telephone: emp.telephone,
     email: emp.email,
+    mode_paiement: emp.modePaiement || "virement",
+    banque: emp.banque || "",
+    rib: (emp.rib || "").replace(/\s+/g, "").toUpperCase(),
     situation_famille: emp.situationFamille,
     femmes: emp.femmes,
     enfants: emp.enfants,
@@ -109,7 +115,7 @@ function employeeToDb(emp: Employee, userId: string, entrepriseId: string) {
 
 /** Erreur PostgREST / Postgres signalant que les colonnes gratification / regul_ir n'existent pas encore */
 export function colonnePrimesAbsente(error: { code?: string; message?: string }): boolean {
-  return (error.code === "PGRST204" || error.code === "42703") && /gratification|regul_ir/.test(error.message || "");
+  return (error.code === "PGRST204" || error.code === "42703") && /gratification|regul_ir|mode_paiement|banque|\brib\b/.test(error.message || "");
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -143,10 +149,10 @@ export function useEmployees(userId: string | undefined, entrepriseId: string | 
     let { error } = await envoyer(row);
     // Base pas encore mise à jour (colonnes gratification / regul_ir absentes) : on enregistre le reste de la fiche
     if (error && colonnePrimesAbsente(error)) {
-      const { gratification: _g, regul_ir: _r, ...sansPrimes } = row;
+      const { gratification: _g, regul_ir: _r, mode_paiement: _m, banque: _b, rib: _rb, ...sansPrimes } = row;
       ({ error } = await envoyer(sansPrimes as typeof row));
-      if (!error && ((emp.gratification || 0) !== 0 || (emp.regulIR || 0) !== 0)) {
-        toast({ title: "Mise à jour de la base requise", description: "La gratification et la régularisation IR n'ont pas été enregistrées : appliquez la mise à jour de la base de données (migration « primes et régularisation »).", variant: "destructive" });
+      if (!error && ((emp.gratification || 0) !== 0 || (emp.regulIR || 0) !== 0 || !!emp.rib || !!emp.banque)) {
+        toast({ title: "Mise à jour de la base requise", description: "La gratification, la régularisation IR ou les coordonnées bancaires n'ont pas été enregistrées : appliquez la mise à jour de la base de données (migration « primes et régularisation »).", variant: "destructive" });
       }
     }
     if (error) { handleError("Sauvegarde employé", error); return; }

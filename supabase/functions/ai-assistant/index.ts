@@ -45,6 +45,10 @@ Deno.serve(async (req) => {
     if (!messagesValides) return refus(400, "Messages invalides");
     // Borne la taille de la requête pour limiter la consommation de crédits IA.
     if (JSON.stringify(messages).length > 60_000) return refus(413, "Conversation trop longue, recommencez une nouvelle discussion.");
+    // Quota quotidien par utilisateur (migration quota_ia). Si la fonction n'existe pas encore, on ne bloque pas.
+    const maxJour = Number(Deno.env.get("AI_DAILY_LIMIT") ?? "100");
+    const { data: autorise, error: errQuota } = await supabase.rpc("consommer_quota_ia", { p_max: maxJour });
+    if (!errQuota && autorise === false) return refus(429, "Limite quotidienne de l'assistant atteinte, réessayez demain.");
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) throw new Error("LOVABLE_API_KEY manquant");
 

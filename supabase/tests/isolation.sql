@@ -141,4 +141,17 @@ DO $$ DECLARE n int; BEGIN
 END $$;
 RESET ROLE;
 
+
+-- ===== Quota IA : la limite est appliquée, le compteur n'est pas accessible aux clients =====
+SELECT pg_temp.connecte('aaaaaaaa-0000-4000-8000-000000000001');
+DO $$
+DECLARE r1 boolean; r2 boolean; r3 boolean; n int;
+BEGIN
+  r1 := public.consommer_quota_ia(2); r2 := public.consommer_quota_ia(2); r3 := public.consommer_quota_ia(2);
+  IF NOT (r1 AND r2 AND NOT r3) THEN RAISE EXCEPTION 'ECHEC quota IA : % % % (attendu t t f)', r1, r2, r3; END IF;
+  SELECT count(*) INTO n FROM public.ai_usage;  -- RLS sans politique : aucune ligne visible
+  IF n <> 0 THEN RAISE EXCEPTION 'ECHEC quota IA : le compteur est lisible par un client (% lignes)', n; END IF;
+END $$;
+RESET ROLE;
+
 SELECT 'ISOLATION OK' AS resultat;

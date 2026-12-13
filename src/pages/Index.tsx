@@ -37,6 +37,7 @@ import { NotificationCenter } from "@/components/senpaie/NotificationCenter";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { employeeSchema, entrepriseSchema, formatZodError } from "@/lib/validation";
 import { buildAlerts } from "@/lib/alerts";
+import { SecuritePage } from "@/components/senpaie/SecuritePage";
 import { AuditPage } from "@/components/senpaie/AuditPage";
 import { DEMO_EMPLOYEES, isDemoEmployee } from "@/lib/demoData";
 import { resteVariables, remiseAZeroVariables, ELEMENTS_VARIABLES } from "@/lib/payroll";
@@ -73,8 +74,8 @@ const Index = () => {
   const ALLOWED_TABS: Record<AppRole, TabId[]> = {
     admin: NAV_ITEMS.map((n) => n.id),
     drh: NAV_ITEMS.filter((n) => n.id !== "equipe").map((n) => n.id),
-    comptable: ["dashboard", "employes", "cotisations", "declarations", "historique", "tendances", "avances", "assistant", "audit"],
-    manager: ["dashboard", "employes", "conges", "assistant"],
+    comptable: ["dashboard", "employes", "cotisations", "declarations", "historique", "tendances", "avances", "assistant", "audit", "securite"],
+    manager: ["dashboard", "employes", "conges", "assistant", "securite"],
     employe: [],
   };
   const allowedTabs = role ? ALLOWED_TABS[role] : NAV_ITEMS.map((n) => n.id);
@@ -367,7 +368,7 @@ const Index = () => {
                 onAdd={() => setShowForm("new")} onEdit={(emp) => setShowForm(emp)}
                 onDelete={(mat) => setShowDel(mat)} onBulletin={(emp) => setShowBulletin(emp)}
                 canWrite={canWriteEmployees}
-                archived={archived} onRestore={async (m) => { await restoreEmployee(m); showToast("♻️ Employé restauré"); }}
+                tous={allPaies} archived={archived} onRestore={async (m) => { await restoreEmployee(m); showToast("♻️ Employé restauré"); }}
                 onImport={canWriteEmployees ? handleImportEmps : undefined} />
             )}
             {activeTab === "cotisations" && <CotisationsTable allPaies={allPaies} totaux={totaux} onOpenRapport={() => setShowRapport(true)} />}
@@ -390,6 +391,7 @@ const Index = () => {
               canEdit={canWriteEmployees} onSaveEmployee={(e) => saveEmployee(e, false)} />}
             {activeTab === "sorties" && <SortiesPage userId={user.id} entrepriseId={entrepriseId} employees={employees} params={params} entreprise={entreprise} />}
             {activeTab === "avances" && <AvancesPage entrepriseId={entrepriseId} employees={employees} />}
+            {activeTab === "securite" && <SecuritePage />}
             {activeTab === "audit" && <AuditPage entrepriseId={entrepriseId} userId={user.id} />}
             {activeTab === "equipe" && <EquipePage userId={user.id} userEmail={user.email || ""} entrepriseId={entrepriseId} role={role} />}
             {activeTab === "conventions" && (

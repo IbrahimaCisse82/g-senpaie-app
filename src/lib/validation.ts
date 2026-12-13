@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ribValide } from "@/lib/virements";
 
 export const employeeSchema = z.object({
   matricule: z.string().trim().min(1, "Matricule requis").max(50),
@@ -12,6 +13,9 @@ export const employeeSchema = z.object({
   enfants: z.coerce.number().int().min(0).max(50),
   telephone: z.string().trim().max(30).optional().default(""),
   email: z.string().trim().email("Email invalide").max(150).optional().or(z.literal("")),
+  modePaiement: z.enum(["virement", "especes", "cheque"]).optional(),
+  banque: z.string().trim().max(100).optional(),
+  rib: z.string().trim().max(40).optional().refine((v) => !v || ribValide(v), "RIB / IBAN invalide"),
 });
 
 export const entrepriseSchema = z.object({
