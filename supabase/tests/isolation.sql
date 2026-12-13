@@ -71,4 +71,74 @@ BEGIN
 END $$;
 RESET ROLE;
 
+
+-- ===== Journal d'audit et archivage =====
+-- Les écritures de A ont été consignées, avec leur auteur.
+DO $$
+DECLARE n int;
+BEGIN
+  SELECT count(*) INTO n FROM public.audit_log WHERE entreprise_id = 'a0000000-0000-4000-8000-00000000000a' AND table_name = 'employees' AND action = 'INSERT' AND user_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  IF n < 1 THEN RAISE EXCEPTION 'ECHEC audit : création du salarié non consignée'; END IF;
+END $$;
+
+-- A archive le salarié : action ARCHIVE, archived_by posé par la base ; le client ne peut pas le falsifier
+SELECT pg_temp.connecte('aaaaaaaa-0000-4000-8000-000000000001');
+UPDATE public.employees SET archived_at = now(), archived_by = 'bbbbbbbb-0000-4000-8000-000000000002' WHERE matricule = 'A-001';
+DELETE FROM public.employees WHERE matricule = 'A-001';  -- plus de suppression : doit ne rien supprimer
+DO $$
+DECLARE n int; a text;
+BEGIN
+  SELECT count(*) INTO n FROM public.employees WHERE matricule = 'A-001';
+  IF n <> 1 THEN RAISE EXCEPTION 'ECHEC : la fiche archivée a été supprimée physiquement'; END IF;
+  SELECT count(*) INTO n FROM public.employees WHERE matricule = 'A-001' AND archived_at IS NOT NULL AND archived_by = 'aaaaaaaa-0000-4000-8000-000000000001';
+  IF n <> 1 THEN RAISE EXCEPTION 'ECHEC : archived_by falsifiable par le client'; END IF;
+  SELECT count(*) INTO n FROM public.audit_log WHERE action = 'ARCHIVE' AND table_name = 'employees';
+  IF n <> 1 THEN RAISE EXCEPTION 'ECHEC audit : archivage non consigné (%)', n; END IF;
+  -- A (admin) lit son journal
+  SELECT count(*) INTO n FROM public.audit_log;
+  IF n < 2 THEN RAISE EXCEPTION 'ECHEC audit : l''administrateur ne lit pas son journal'; END IF;
+END $$;
+
+-- Le journal est immuable, même pour l'administrateur de l'entreprise
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE public.audit_log SET action = 'X';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'ECHEC audit : % ligne(s) du journal modifiées', n; END IF;
+  DELETE FROM public.audit_log;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'ECHEC audit : % ligne(s) du journal supprimées', n; END IF;
+  BEGIN
+    INSERT INTO public.audit_log (entreprise_id, action, table_name) VALUES ('a0000000-0000-4000-8000-00000000000a', 'FAUX', 'employees');
+    RAISE EXCEPTION 'ECHEC audit : écriture directe dans le journal';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+
+-- Même le propriétaire de la table (ou la clé service) est bloqué par le trigger
+DO $$
+BEGIN
+  BEGIN DELETE FROM public.audit_log; RAISE EXCEPTION 'ECHEC audit : suppression par le propriétaire';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN UPDATE public.audit_log SET apres = NULL; RAISE EXCEPTION 'ECHEC audit : modification par le propriétaire';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN TRUNCATE public.audit_log; RAISE EXCEPTION 'ECHEC audit : TRUNCATE par le propriétaire';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+
+-- B ne lit pas le journal de A ; le salarié (rôle employe) de A ne lit aucun journal
+SELECT pg_temp.connecte('bbbbbbbb-0000-4000-8000-000000000002');
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM public.audit_log WHERE entreprise_id = 'a0000000-0000-4000-8000-00000000000a';
+  IF n <> 0 THEN RAISE EXCEPTION 'ECHEC audit : B lit % ligne(s) du journal de A', n; END IF;
+END $$;
+RESET ROLE;
+SELECT pg_temp.connecte('cccccccc-0000-4000-8000-000000000003');
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM public.audit_log;
+  IF n <> 0 THEN RAISE EXCEPTION 'ECHEC audit : un salarié lit % ligne(s) du journal', n; END IF;
+END $$;
+RESET ROLE;
+
 SELECT 'ISOLATION OK' AS resultat;

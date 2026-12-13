@@ -117,13 +117,18 @@ export function colonnePrimesAbsente(error: { code?: string; message?: string })
 // ══════════════════════════════════════════════════════════════
 export function useEmployees(userId: string | undefined, entrepriseId: string | null) {
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [archived, setArchived] = useState<(Employee & { archivedAt: string })[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchEmployees = useCallback(async () => {
     if (!entrepriseId) return;
     const { data, error } = await supabase.from("employees").select("*").eq("entreprise_id" as never, entrepriseId as never);
     if (error) { handleError("Chargement des employés", error); setLoading(false); return; }
-    if (data) setEmployees(data.map(dbToEmployee));
+    if (data) {
+      const lignes = data as unknown as ({ archived_at?: string | null } & Record<string, unknown>)[];
+      setEmployees(lignes.filter((r) => !r.archived_at).map(dbToEmployee));
+      setArchived(lignes.filter((r) => !!r.archived_at).map((r) => ({ ...dbToEmployee(r), archivedAt: String(r.archived_at) })));
+    }
     setLoading(false);
   }, [entrepriseId]);
 
@@ -148,14 +153,25 @@ export function useEmployees(userId: string | undefined, entrepriseId: string | 
     await fetchEmployees();
   }, [userId, entrepriseId, fetchEmployees]);
 
-  const deleteEmployee = useCallback(async (matricule: string) => {
+  // Aucune suppression physique : la fiche est archivée (historique de paie et audit conservés).
+  const changerArchivage = useCallback(async (matricule: string, archive: boolean, libelle: string) => {
     if (!entrepriseId) return;
-    const { error } = await supabase.from("employees").delete().eq("entreprise_id" as never, entrepriseId as never).eq("matricule", matricule);
-    if (error) { handleError("Suppression employé", error); return; }
+    const { error } = await supabase.from("employees").update({ archived_at: archive ? new Date().toISOString() : null } as never)
+      .eq("entreprise_id" as never, entrepriseId as never).eq("matricule", matricule);
+    if (error) { handleError(libelle, error); return; }
+    await fetchEmployees();
+  }, [entrepriseId, fetchEmployees]);
+  const archiveEmployee = useCallback((m: string) => changerArchivage(m, true, "Archivage employé"), [changerArchivage]);
+  const restoreEmployee = useCallback((m: string) => changerArchivage(m, false, "Restauration employé"), [changerArchivage]);
+
+  const removeDemoEmployees = useCallback(async () => {
+    if (!entrepriseId) return;
+    const { error } = await supabase.rpc("supprimer_donnees_demo" as never, { p_entreprise: entrepriseId } as never);
+    if (error) { handleError("Suppression des données de démo", error); return; }
     await fetchEmployees();
   }, [entrepriseId, fetchEmployees]);
 
-  return { employees, loading, saveEmployee, deleteEmployee, refetch: fetchEmployees };
+  return { employees, archived, loading, saveEmployee, archiveEmployee, restoreEmployee, removeDemoEmployees, refetch: fetchEmployees };
 }
 
 // ══════════════════════════════════════════════════════════════

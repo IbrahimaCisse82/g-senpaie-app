@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          apres: Json | null
+          avant: Json | null
+          created_at: string
+          entreprise_id: string
+          id: number
+          row_id: string | null
+          table_name: string
+          user_id: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       attestations_log: {
         Row: {
           created_at: string
@@ -430,6 +446,8 @@ export type Database = {
       }
       employees: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           adresse: string | null
           auth_user_id: string | null
           avance_caisse: number
@@ -476,6 +494,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           adresse?: string | null
           auth_user_id?: string | null
           avance_caisse?: number
@@ -521,6 +541,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           adresse?: string | null
           auth_user_id?: string | null
           avance_caisse?: number
@@ -844,6 +866,10 @@ export type Database = {
       current_entreprise_id: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      supprimer_donnees_demo: {
+        Args: { p_entreprise: string }
+        Returns: number
       }
       has_role: {
         Args: {

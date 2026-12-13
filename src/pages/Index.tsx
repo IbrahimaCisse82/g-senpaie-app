@@ -37,6 +37,7 @@ import { NotificationCenter } from "@/components/senpaie/NotificationCenter";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { employeeSchema, entrepriseSchema, formatZodError } from "@/lib/validation";
 import { buildAlerts } from "@/lib/alerts";
+import { AuditPage } from "@/components/senpaie/AuditPage";
 import { DEMO_EMPLOYEES, isDemoEmployee } from "@/lib/demoData";
 import { resteVariables, remiseAZeroVariables, ELEMENTS_VARIABLES } from "@/lib/payroll";
 import { EmployeePortal } from "@/components/senpaie/EmployeePortal";
@@ -45,7 +46,7 @@ import { estCompteDemo } from "@/lib/demo";
 const Index = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const { entrepriseId, role, loading: entLoading } = useEntrepriseCtx();
-  const { employees, saveEmployee, deleteEmployee, loading: empLoading } = useEmployees(user?.id, entrepriseId);
+  const { employees, archived, saveEmployee, archiveEmployee, restoreEmployee, removeDemoEmployees, loading: empLoading } = useEmployees(user?.id, entrepriseId);
   const { entreprise, saveEntreprise, uploadLogo } = useEntreprise(user?.id, entrepriseId);
   const { params, saveParams, resetParams } = usePayrollParams(user?.id, entrepriseId);
   const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory } = useConventions(user?.id, entrepriseId);
@@ -72,7 +73,7 @@ const Index = () => {
   const ALLOWED_TABS: Record<AppRole, TabId[]> = {
     admin: NAV_ITEMS.map((n) => n.id),
     drh: NAV_ITEMS.filter((n) => n.id !== "equipe").map((n) => n.id),
-    comptable: ["dashboard", "employes", "cotisations", "declarations", "historique", "tendances", "avances", "assistant"],
+    comptable: ["dashboard", "employes", "cotisations", "declarations", "historique", "tendances", "avances", "assistant", "audit"],
     manager: ["dashboard", "employes", "conges", "assistant"],
     employe: [],
   };
@@ -145,9 +146,7 @@ const Index = () => {
   const handleRemoveDemo = async () => {
     setDemoBusy(true);
     try {
-      for (const e of employees.filter((x) => isDemoEmployee(x.matricule))) {
-        await deleteEmployee(e.matricule);
-      }
+      await removeDemoEmployees();
       showToast("🗑 Données de démo supprimées");
     } finally {
       setDemoBusy(false);
@@ -161,24 +160,34 @@ const Index = () => {
       return;
     }
     const isNew = !employees.some((e) => e.matricule === emp.matricule);
+    if (isNew && archived.some((e) => e.matricule === emp.matricule)) {
+      showToast(`⚠️ Le matricule ${emp.matricule} appartient à une fiche archivée : restaurez-la ou choisissez un autre matricule`);
+      return;
+    }
     await saveEmployee(emp, isNew);
     setShowForm(null);
     showToast("✅ Employé enregistré");
   };
 
   const handleDelEmp = async (mat: string) => {
-    await deleteEmployee(mat);
+    await archiveEmployee(mat);
     setShowDel(null);
-    showToast("🗑 Employé supprimé");
+    showToast("📦 Employé archivé (restaurable depuis « Archivés »)");
   };
 
   const handleImportEmps = async (emps: Employee[]) => {
+    let ok = 0;
+    const archives: string[] = [];
     for (const emp of emps) {
       const parsed = employeeSchema.safeParse(emp);
       if (!parsed.success) continue;
+      if (archived.some((a) => a.matricule === emp.matricule)) { archives.push(emp.matricule); continue; }
       await saveEmployee(emp, true);
+      ok++;
     }
-    showToast(`✅ ${emps.length} employé(s) importé(s)`);
+    showToast(archives.length
+      ? `⚠️ ${ok} importé(s) ; ${archives.length} ignoré(s) car archivés : ${archives.slice(0, 3).join(", ")}${archives.length > 3 ? "…" : ""}`
+      : `✅ ${ok} employé(s) importé(s)`);
   };
 
   /**
@@ -358,6 +367,7 @@ const Index = () => {
                 onAdd={() => setShowForm("new")} onEdit={(emp) => setShowForm(emp)}
                 onDelete={(mat) => setShowDel(mat)} onBulletin={(emp) => setShowBulletin(emp)}
                 canWrite={canWriteEmployees}
+                archived={archived} onRestore={async (m) => { await restoreEmployee(m); showToast("♻️ Employé restauré"); }}
                 onImport={canWriteEmployees ? handleImportEmps : undefined} />
             )}
             {activeTab === "cotisations" && <CotisationsTable allPaies={allPaies} totaux={totaux} onOpenRapport={() => setShowRapport(true)} />}
@@ -380,6 +390,7 @@ const Index = () => {
               canEdit={canWriteEmployees} onSaveEmployee={(e) => saveEmployee(e, false)} />}
             {activeTab === "sorties" && <SortiesPage userId={user.id} entrepriseId={entrepriseId} employees={employees} params={params} entreprise={entreprise} />}
             {activeTab === "avances" && <AvancesPage entrepriseId={entrepriseId} employees={employees} />}
+            {activeTab === "audit" && <AuditPage entrepriseId={entrepriseId} userId={user.id} />}
             {activeTab === "equipe" && <EquipePage userId={user.id} userEmail={user.email || ""} entrepriseId={entrepriseId} role={role} />}
             {activeTab === "conventions" && (
               <ConventionsPage
@@ -422,7 +433,7 @@ const Index = () => {
 
       {showForm && (
         <Modal title={showForm === "new" ? "➕ Nouvel Employé" : `✏️ Modifier — ${(showForm as Employee).prenom} ${(showForm as Employee).nom}`} onClose={() => setShowForm(null)} width={740}>
-          <EmployeeForm initial={showForm === "new" ? null : showForm as Employee} onSave={handleSaveEmp} onClose={() => setShowForm(null)} existingMats={employees.map((e) => e.matricule)} conventions={conventions} />
+          <EmployeeForm initial={showForm === "new" ? null : showForm as Employee} onSave={handleSaveEmp} onClose={() => setShowForm(null)} existingMats={employees.map((e) => e.matricule)} archivedMats={archived.map((e) => e.matricule)} conventions={conventions} />
         </Modal>
       )}
       <Suspense fallback={null}>
@@ -430,13 +441,13 @@ const Index = () => {
         {showRapport && <RapportCotisationsModal entrepriseId={entrepriseId} employees={employees} params={params} entreprise={entreprise} onClose={() => setShowRapport(false)} />}
       </Suspense>
       {showDel && (
-        <Modal title="⚠️ Confirmation de suppression" onClose={() => setShowDel(null)} width={420}>
+        <Modal title="📦 Archiver l'employé" onClose={() => setShowDel(null)} width={420}>
           <p className="text-foreground mb-5">
-            Supprimer définitivement <strong className="text-destructive">{employees.find((e) => e.matricule === showDel)?.prenom} {employees.find((e) => e.matricule === showDel)?.nom}</strong> ?
+            Archiver <strong className="text-destructive">{employees.find((e) => e.matricule === showDel)?.prenom} {employees.find((e) => e.matricule === showDel)?.nom}</strong> ? La fiche, ses bulletins et l'historique de paie sont conservés ; le salarié sort des listes, des calculs et de son espace. Action réversible.
           </p>
           <div className="flex gap-3 justify-end">
             <button onClick={() => setShowDel(null)} className="px-4 py-2 bg-transparent border border-muted-foreground text-muted-foreground rounded-lg font-bold text-[13px] cursor-pointer">Annuler</button>
-            <button onClick={() => handleDelEmp(showDel)} className="px-4 py-2 bg-destructive text-foreground rounded-lg font-bold text-[13px] cursor-pointer border-none">Supprimer</button>
+            <button onClick={() => handleDelEmp(showDel)} className="px-4 py-2 bg-destructive text-foreground rounded-lg font-bold text-[13px] cursor-pointer border-none">Archiver</button>
           </div>
         </Modal>
       )}

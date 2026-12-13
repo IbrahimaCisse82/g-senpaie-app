@@ -19,12 +19,15 @@ interface EmployeeListProps {
   onBulletin: (emp: Employee) => void;
   canWrite?: boolean;
   onImport?: (emps: Employee[]) => Promise<void>;
+  archived?: (Employee & { archivedAt: string })[];
+  onRestore?: (matricule: string) => Promise<void>;
 }
 
 type SortKey = "nom" | "net" | "brut" | "anciennete";
 type SortDir = "asc" | "desc";
 
-export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit, onDelete, onBulletin, canWrite = true, onImport }: EmployeeListProps) {
+export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit, onDelete, onBulletin, canWrite = true, onImport, archived = [], onRestore }: EmployeeListProps) {
+  const [showArchived, setShowArchived] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
@@ -109,6 +112,11 @@ export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit,
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); }} />
             </>
           )}
+          {archived.length > 0 && (
+            <button onClick={() => setShowArchived((v) => !v)} aria-pressed={showArchived} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">
+              📦 Archivés ({archived.length})
+            </button>
+          )}
           {canWrite && (
             <button onClick={onAdd} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-bold text-[13px] cursor-pointer border-none whitespace-nowrap">
               + Nouvel Employé
@@ -116,6 +124,22 @@ export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit,
           )}
         </div>
       </div>
+
+      {showArchived && archived.length > 0 && (
+        <div className="bg-card border border-border rounded-lg p-4 mb-4" data-testid="liste-archives">
+          <div className="text-foreground font-bold text-[13px] mb-2">Employés archivés</div>
+          <ul className="divide-y divide-border">
+            {archived.map((a) => (
+              <li key={a.matricule} className="flex justify-between items-center gap-3 py-2 text-[12px]">
+                <span className="text-muted-foreground">{a.prenom} {a.nom} · {a.matricule} · archivé le {new Date(a.archivedAt).toLocaleDateString("fr-FR")}</span>
+                {canWrite && onRestore && (
+                  <button onClick={() => void onRestore(a.matricule)} className="px-3 py-1.5 bg-transparent border border-primary text-primary rounded-lg text-[11px] font-bold cursor-pointer">♻️ Restaurer</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {importReport && (
         <div className="bg-card border border-border rounded-lg p-4 mb-4">
@@ -235,7 +259,7 @@ export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit,
                 <div className="flex gap-1.5 shrink-0">
                   <button onClick={(e) => { e.stopPropagation(); onBulletin(emp); }} className="px-2.5 py-1.5 bg-senpaie-blue text-background rounded-lg text-[11px] font-bold cursor-pointer border-none" title="Bulletin de paie">📄</button>
                   {canWrite && <button onClick={(e) => { e.stopPropagation(); onEdit(emp); }} className="px-2.5 py-1.5 bg-transparent border border-senpaie-yellow text-senpaie-yellow rounded-lg text-[11px] font-bold cursor-pointer" title="Modifier">✏️</button>}
-                  {canWrite && <button onClick={(e) => { e.stopPropagation(); onDelete(emp.matricule); }} className="px-2.5 py-1.5 bg-transparent border border-destructive text-destructive rounded-lg text-[11px] font-bold cursor-pointer" title="Supprimer">🗑</button>}
+                  {canWrite && <button onClick={(e) => { e.stopPropagation(); onDelete(emp.matricule); }} className="px-2.5 py-1.5 bg-transparent border border-destructive text-destructive rounded-lg text-[11px] font-bold cursor-pointer" title="Archiver" aria-label="Archiver">📦</button>}
                 </div>
                 <span className="text-muted-foreground hidden sm:inline">{expanded === emp.matricule ? "▲" : "▼"}</span>
               </div>
@@ -290,10 +314,11 @@ interface EmpFormProps {
   onSave: (emp: Employee) => void;
   onClose: () => void;
   existingMats: string[];
+  archivedMats?: string[];
   conventions: Convention[];
 }
 
-export function EmployeeForm({ initial, onSave, onClose, existingMats, conventions }: EmpFormProps) {
+export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedMats = [], conventions }: EmpFormProps) {
   const [form, setForm] = useState<Employee>({ ...EMPTY_EMPLOYEE, ...initial });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (k: keyof Employee, v: string | number) => setForm((f) => ({ ...f, [k]: v }));
@@ -314,6 +339,7 @@ export function EmployeeForm({ initial, onSave, onClose, existingMats, conventio
     const e: Record<string, string> = {};
     if (!form.matricule.trim()) e.matricule = "Requis";
     if (!initial?.matricule && existingMats.includes(form.matricule.trim())) e.matricule = "Matricule déjà existant";
+    else if (!initial?.matricule && archivedMats.includes(form.matricule.trim())) e.matricule = "Ce matricule appartient à une fiche archivée : restaurez-la ou choisissez un autre matricule";
     if (!form.prenom.trim()) e.prenom = "Requis";
     if (!form.nom.trim()) e.nom = "Requis";
     if (!form.fonction.trim()) e.fonction = "Requis";

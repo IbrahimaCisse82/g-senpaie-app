@@ -8,7 +8,8 @@ npm run build && npx vite preview --port 5201 --host 127.0.0.1 &
 cd e2e
 node tour.cjs            # affiche chacun des 15 modules (ajoutez « mobile » pour le format téléphone)
 node flows.cjs           # bulletin, clôture, déclarations, congés, contrat, STC, avances, paramètres…
-node crud.cjs            # création, validation, doublon, modification, suppression d'un salarié
+node crud.cjs            # création, validation, doublon, modification, archivage, restauration
+node audit.cjs           # journal d'audit : pagination, filtres, détail avant/après
 node portail.cjs         # espace salarié après clôture
 ```
 
