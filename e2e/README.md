@@ -11,6 +11,7 @@ node flows.cjs           # bulletin, clôture, déclarations, congés, contrat, 
 node crud.cjs            # création, validation, doublon, modification, archivage, restauration
 node audit.cjs           # journal d'audit : pagination, filtres, détail avant/après
 node portail.cjs         # espace salarié après clôture
+node historique.cjs      # historique : voir / télécharger / envoyer un bulletin
 ```
 
 Prérequis : Playwright installé (`npm i -g playwright` ou `npx playwright install chromium`).

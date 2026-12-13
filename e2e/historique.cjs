@@ -1,0 +1,21 @@
+// Historique : après une clôture, chaque bulletin peut être affiché/téléchargé et envoyé à son salarié.
+const { chromium } = require('playwright'); const { install, makeDb } = require('./mock.cjs'); const S = __dirname; require('fs').mkdirSync(S + '/sorties', { recursive: true });
+(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1300, height: 900 } });
+ const db = makeDb(), log = []; await install(ctx, db, log); const p = await ctx.newPage(); const errs = [];
+ p.on('pageerror', e => errs.push(e.message.slice(0, 160))); p.on('console', m => { if (m.type() === 'error' && !/net::/.test(m.text())) errs.push(m.text().slice(0, 160)); });
+ const ok = (c, m) => { console.log((c ? 'OK  ' : 'ECHEC ') + m); if (!c) process.exitCode = 1; };
+ await p.goto('http://127.0.0.1:5201/', { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+ await p.locator('button', { hasText: 'Entreprise' }).first().click(); await p.waitForTimeout(800);
+ await p.getByRole('button', { name: /Clôturer le mois/ }).click(); await p.waitForTimeout(500);
+ await p.getByRole('alertdialog').getByRole('button', { name: 'Confirmer' }).click(); await p.waitForTimeout(2000);
+ await p.locator('button', { hasText: 'Historique' }).first().click(); await p.waitForTimeout(1500);
+ const voir = p.getByRole('button', { name: /Voir \/ PDF/ }); ok(await voir.count() > 0, `bouton « Voir / PDF » sur ${await voir.count()} ligne(s)`);
+ await voir.first().click(); await p.waitForTimeout(1200);
+ ok(/NET À PAYER/i.test(await p.locator('body').innerText()), 'le bulletin figé s\'affiche (PDF/CSV disponibles)');
+ await p.screenshot({ path: S + '/sorties/h-bulletin.png' });
+ await p.getByRole('button', { name: '✕' }).evaluate(el => el.click()); await p.waitForTimeout(500);
+ await p.getByRole('button', { name: /Envoyer/ }).first().click(); await p.waitForTimeout(1500);
+ const corps = await p.locator('body').innerText();
+ ok(log.some(l => /envoyer-bulletins/.test(l)) || /adresse e-mail/.test(corps), 'l\'envoi appelle la fonction, ou signale l\'absence d\'e-mail sur la fiche');
+ await p.screenshot({ path: S + '/sorties/h-historique.png', fullPage: true });
+ ok(errs.length === 0, 'aucune erreur JS ' + JSON.stringify(errs)); await b.close(); })();

@@ -373,7 +373,7 @@ const Index = () => {
             )}
             {activeTab === "cotisations" && <CotisationsTable allPaies={allPaies} totaux={totaux} onOpenRapport={() => setShowRapport(true)} />}
             {activeTab === "tendances" && <TendancesPage allPaies={allPaies} totaux={totaux} history={history} />}
-            {activeTab === "historique" && <HistoriquePage entrepriseId={entrepriseId} entrepriseNom={entreprise?.nom ?? ""} employees={employees} canImport={role === "admin" || role === "drh" || role === "comptable" || !role} />}
+            {activeTab === "historique" && <HistoriquePage entrepriseId={entrepriseId} entrepriseNom={entreprise?.nom ?? ""} employees={employees} params={params} entreprise={entreprise} templateId={bulletinTemplateId} canImport={role === "admin" || role === "drh" || role === "comptable" || !role} />}
             {activeTab === "simulateur" && <Simulateur params={params} />}
             {activeTab === "assistant" && <AssistantPage />}
             {activeTab === "conges" && (

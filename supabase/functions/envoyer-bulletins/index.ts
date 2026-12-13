@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await userClient.auth.getUser();
     if (!user) return json({ error: 'Session expirée' }, 401);
 
-    const { entrepriseId, mois, annee, renvoyer } = (await req.json()) ?? {};
+    const { entrepriseId, mois, annee, renvoyer, matricule } = (await req.json()) ?? {};
     if (!entrepriseId || !Number.isInteger(mois) || mois < 0 || mois > 11 || !Number.isInteger(annee)) {
       return json({ error: 'Paramètres invalides' }, 400);
     }
@@ -46,11 +46,14 @@ Deno.serve(async (req) => {
     // Lien fixe vers l'application : jamais dérivé des en-têtes de la requête.
     const lien = 'https://g-senpaie.online/auth';
 
-    const statuts = renvoyer ? ['en_attente', 'echec', 'envoye'] : ['en_attente', 'echec'];
-    const { data: bulletins, error } = await admin.from('bulletins_mois')
+    const statuts = renvoyer ? ['en_attente', 'echec', 'envoye', 'sans_email'] : ['en_attente', 'echec'];
+    // Envoi ciblé : un seul salarié (depuis l'historique) ; sinon tous les bulletins du mois.
+    let requete = admin.from('bulletins_mois')
       .select('id, nom_complet, matricule, statut_envoi')
       .eq('entreprise_id', entrepriseId).eq('mois', mois).eq('annee', annee)
       .in('statut_envoi', statuts);
+    if (typeof matricule === 'string' && matricule) requete = requete.eq('matricule', matricule);
+    const { data: bulletins, error } = await requete;
     if (error) return json({ error: error.message }, 400);
 
     // Destinataire : l'adresse de la fiche salarié, pas la copie modifiable du bulletin.
