@@ -56,22 +56,23 @@ export function DeclarationsPage({ employees, params, entreprise, onSaveEmployee
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [employees, params, mois, annee, bulletinsDuMois, moisEstCloture]);
 
+  // Totaux = somme des lignes arrondies (l'état déclaré doit se recouper à l'unité près)
   const totaux = rows.reduce(
     (s, r) => ({
-      brut: s.brut + r.p.brut,
-      ipresRG_s: s.ipresRG_s + r.p.ipresRG_s,
-      ipresRG_p: s.ipresRG_p + r.p.ipresRG_p,
-      ipresRC_s: s.ipresRC_s + r.p.ipresRC_s,
-      ipresRC_p: s.ipresRC_p + r.p.ipresRC_p,
-      css_af: s.css_af + r.p.css_af,
-      css_at: s.css_at + r.p.css_at,
+      brut: s.brut + Math.round(r.p.brut),
+      ipresRG_s: s.ipresRG_s + Math.round(r.p.ipresRG_s),
+      ipresRG_p: s.ipresRG_p + Math.round(r.p.ipresRG_p),
+      ipresRC_s: s.ipresRC_s + Math.round(r.p.ipresRC_s),
+      ipresRC_p: s.ipresRC_p + Math.round(r.p.ipresRC_p),
+      css_af: s.css_af + Math.round(r.p.css_af),
+      css_at: s.css_at + Math.round(r.p.css_at),
       ir: s.ir + r.p.ir + (r.p.regulIR || 0),
       trimf: s.trimf + r.p.trimf,
       brs: s.brs + (r.p.brs || 0),
       cfce: s.cfce + r.p.cfce,
       ipm_s: s.ipm_s + r.p.ipm_s,
-      chargesPat: s.chargesPat + r.p.chargesPat,
-      net: s.net + r.p.net,
+      chargesPat: s.chargesPat + Math.round(r.p.chargesPat),
+      net: s.net + Math.round(r.p.net),
     }),
     { brut: 0, ipresRG_s: 0, ipresRG_p: 0, ipresRC_s: 0, ipresRC_p: 0, css_af: 0, css_at: 0, ir: 0, trimf: 0, brs: 0, cfce: 0, ipm_s: 0, chargesPat: 0, net: 0 }
   );

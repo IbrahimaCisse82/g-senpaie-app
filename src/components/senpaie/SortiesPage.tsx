@@ -7,7 +7,7 @@ import { useConges, logAttestation } from "@/hooks/useRH";
 import { exportHtmlToPdf } from "@/lib/pdfExport";
 import { Modal, Field, inputClass } from "./Modal";
 import { supabase } from "@/integrations/supabase/client";
-import { escapeStrings, safeImageUrl } from "@/lib/utils";
+import { dateFr, escapeStrings, safeImageUrl } from "@/lib/utils";
 
 interface Props {
   userId: string;
@@ -239,7 +239,7 @@ export function SortiesPage({ userId, entrepriseId, employees, params, entrepris
             <div className="flex justify-between"><span className="text-muted-foreground">Matricule</span><span className="text-foreground font-bold">{showDetails.emp.matricule}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Fonction</span><span className="text-foreground">{showDetails.emp.fonction}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Contrat</span><span className="text-foreground">{showDetails.emp.contrat}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Date d'entrée</span><span className="text-foreground">{showDetails.emp.dateEntree}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Date d'entrée</span><span className="text-foreground">{dateFr(showDetails.emp.dateEntree)}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Statut</span><span className={showDetails.emp.dateSortie ? "text-destructive" : "text-primary"}>{showDetails.emp.dateSortie ? `Sorti(e) le ${showDetails.emp.dateSortie}` : "Actif"}</span></div>
             {showDetails.type && (
               <div className="flex justify-between border-t border-border pt-2 mt-2">
@@ -304,7 +304,7 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
         <b>Employeur :</b> ${hEnt.nom || "—"}${hEnt.ninea ? " · NINEA " + hEnt.ninea : ""}<br/>
         <b>Salarié :</b> ${hEmp.prenom} ${hEmp.nom} · Matricule ${hEmp.matricule}<br/>
         <b>Emploi :</b> ${hEmp.fonction} · <b>Statut :</b> ${hEmp.statut}<br/>
-        <b>Date d'embauche :</b> ${hEmp.dateEntree} · <b>Date de sortie :</b> ${dateFin}<br/>
+        <b>Date d'embauche :</b> ${dateFr(hEmp.dateEntree)} · <b>Date de sortie :</b> ${dateFr(dateFin)}<br/>
         <b>Motif :</b> ${MOTIFS[motif]} · <b>Ancienneté :</b> ${stc.anciennete} an(s)
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:12px;">
@@ -396,9 +396,9 @@ function AttestationModal({ emp, type, params, entreprise, onClose, onGenerated 
   };
 
   const bodies: Record<AttestType, string> = {
-    travail: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, né(e) le ${hEmp.dateNaissance || "—"} à ${hEmp.lieuNaissance || "—"}, est employé(e) au sein de notre entreprise en qualité de <b>${hEmp.fonction}</b> depuis le <b>${hEmp.dateEntree}</b>${hEmp.dateSortie ? ` jusqu'au <b>${hEmp.dateSortie}</b>` : ""} sous contrat <b>${hEmp.contrat}</b>.<br/><br/>La présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.`,
-    salaire: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, matricule ${hEmp.matricule}, employé(e) en qualité de <b>${hEmp.fonction}</b> depuis le <b>${hEmp.dateEntree}</b>, perçoit un salaire brut mensuel de <b>${fmt(paie.brut)} FCFA</b> et un salaire net de <b>${fmt(paie.net)} FCFA</b>.<br/><br/>La présente attestation est délivrée pour servir et valoir ce que de droit.`,
-    presence: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, matricule ${hEmp.matricule}, est effectivement présent(e) au sein de notre entreprise à ce jour, en qualité de <b>${hEmp.fonction}</b> depuis le <b>${hEmp.dateEntree}</b>.<br/><br/>La présente attestation est délivrée pour servir et valoir ce que de droit.`,
+    travail: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, né(e) le ${dateFr(hEmp.dateNaissance)} à ${hEmp.lieuNaissance || "—"}, est employé(e) au sein de notre entreprise en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>${hEmp.dateSortie ? ` jusqu'au <b>${dateFr(hEmp.dateSortie)}</b>` : ""} sous contrat <b>${hEmp.contrat}</b>.<br/><br/>La présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.`,
+    salaire: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, matricule ${hEmp.matricule}, employé(e) en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>, perçoit un salaire brut mensuel de <b>${fmt(paie.brut)} FCFA</b> et un salaire net de <b>${fmt(paie.net)} FCFA</b>.<br/><br/>La présente attestation est délivrée pour servir et valoir ce que de droit.`,
+    presence: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, matricule ${hEmp.matricule}, est effectivement présent(e) au sein de notre entreprise à ce jour, en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>.<br/><br/>La présente attestation est délivrée pour servir et valoir ce que de droit.`,
   };
 
   const exportPdf = async () => {

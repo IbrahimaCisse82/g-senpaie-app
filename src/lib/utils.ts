@@ -38,3 +38,6 @@ export function csvCell(value: unknown): string {
   if (/^[=+@\t\r]/.test(t) || (/^-/.test(t) && !/^-[\d\s.,\u00a0\u202f]+$/.test(t))) t = "'" + t;
   return `"${t.replace(/"/g, '""')}"`;
 }
+
+/** Date AAAA-MM-JJ → JJ/MM/AAAA pour les documents imprimés (vide → « — ») */
+export const dateFr = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d || "—");
