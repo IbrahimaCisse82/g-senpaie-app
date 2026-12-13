@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PayrollParams } from "@/lib/payroll";
 import { CSS_AT_CLASSES } from "@/lib/payroll";
 import { Field, inputClass } from "./Modal";
@@ -15,6 +15,8 @@ interface ParametresProps {
 
 export function Parametres({ params, onSave, onReset, bulletinTemplateId, onBulletinTemplateChange }: ParametresProps) {
   const [local, setLocal] = useState<PayrollParams>(() => JSON.parse(JSON.stringify(params)));
+  // Après une réinitialisation (ou un rechargement des paramètres), le formulaire reprend les valeurs enregistrées
+  useEffect(() => { setLocal(JSON.parse(JSON.stringify(params))); }, [params]);
   const setP = (key: keyof PayrollParams, field: string, value: string) => {
     setLocal((prev) => ({
       ...prev,
