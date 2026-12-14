@@ -15,14 +15,14 @@ export function Simulateur({ params }: SimulateurProps) {
   const [sim, setSim] = useState({
     salaireBase: 300000, anciennete: 5, enfants: 2, femmes: 1,
     statut: "agents de maîtrise", situationFamille: "Marié(e)",
-    hs115: 0, hs140: 0, sursalaire: 0,
+    hs115: 0, hs140: 0, sursalaire: 0, conjointSansRevenu: false,
   });
 
   const [compareMode, setCompareMode] = useState(false);
   const [sim2, setSim2] = useState({
     salaireBase: 500000, anciennete: 10, enfants: 3, femmes: 1,
     statut: "cadres", situationFamille: "Marié(e)",
-    hs115: 0, hs140: 0, sursalaire: 0,
+    hs115: 0, hs140: 0, sursalaire: 0, conjointSansRevenu: false,
   });
 
   const makeEmp = (s: typeof sim) => ({
@@ -76,6 +76,12 @@ export function Simulateur({ params }: SimulateurProps) {
             {["Célibataire", "Marié(e)", "Veuf(ve)", "Divorcé(e)"].map((o) => <option key={o} value={o}>{o}</option>)}
           </select>
         </Field>
+        {s.situationFamille === "Marié(e)" && (
+          <label className="flex items-start gap-2 text-[12px] text-foreground mb-3 cursor-pointer">
+            <input type="checkbox" checked={s.conjointSansRevenu} onChange={(e) => setS((p) => ({ ...p, conjointSansRevenu: e.target.checked }))} className="mt-0.5" />
+            <span>Conjoint sans revenus imposables <span className="text-muted-foreground">(+0,5 part d'IR)</span></span>
+          </label>
+        )}
       </div>
 
       <div className="bg-card rounded-lg p-4 md:p-5">

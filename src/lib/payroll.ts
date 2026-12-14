@@ -20,6 +20,8 @@ export interface Employee {
   rib?: string;
   situationFamille: string;
   femmes: number;
+  /** Conjoint sans revenus imposables : +0,5 part d'IR (CGI art. 174 §3). Facultatif : absent = non. */
+  conjointSansRevenu?: boolean;
   enfants: number;
   fonction: string;
   convention: string;
@@ -280,16 +282,19 @@ export function getRegime(contrat: string | undefined): RegimePaie {
  * Nombre de parts IR (quotient familial) — formule de la fiche personnel de l'Excel :
  * marié(e), ou veuf(ve) avec enfants : 1,5 + 0,5 par enfant ; sinon 1 + 0,5 par enfant ; plafonné à 5.
  */
-export function getPartsIR(situationFamille: string | undefined, enfants: number | undefined): number {
+export function getPartsIR(situationFamille: string | undefined, enfants: number | undefined, conjointSansRevenu = false): number {
   const n = Math.max(0, enfants || 0);
   const sit = normaliserSituation(situationFamille);
   const couple = sit === "Marié(e)" || (sit === "Veuf(ve)" && n > 0);
-  return Math.min((couple ? 1.5 : 1) + n * 0.5, 5);
+  // CGI art. 174 §3 : si un seul conjoint dispose de revenus imposables, il a une demi-part supplémentaire (marié(e) uniquement).
+  const demiPartConjoint = conjointSansRevenu && sit === "Marié(e)" ? 0.5 : 0;
+  return Math.min((couple ? 1.5 : 1) + n * 0.5 + demiPartConjoint, 5);
 }
 
 /** Barème progressif annuel de l'IR (CGI Sénégal) sur le revenu imposable arrondi au millier inférieur */
 export function baremeIR(revenuImposable: number): number {
   const b = revenuImposable;
+  if (b > 50000000) return 18959000 + (b - 50000000) * 0.43; // CGI art. 173 : 43 % au-delà de 50 M
   if (b > 13500000) return 4359000 + (b - 13500000) * 0.40;
   if (b > 8000000) return 2324000 + (b - 8000000) * 0.37;
   if (b > 4000000) return 924000 + (b - 4000000) * 0.35;
@@ -385,7 +390,7 @@ export function calculerPaie(emp: Employee, p: PayrollParams, refDate?: Date): P
   // Impôts — uniquement pour les salariés (CDI / CDD)
   // Le salaire courant est annualisé (× 12) ; la gratification, versée une seule fois, ne l'est pas :
   // son impôt est le supplément d'IR annuel qu'elle provoque (sinon elle serait imposée comme douze versements).
-  const partsIR = getPartsIR(emp.situationFamille, emp.enfants);
+  const partsIR = getPartsIR(emp.situationFamille, emp.enfants, emp.conjointSansRevenu);
   const irCalc = calculerIR(brutCourant, partsIR);
   const irGratification = salarie && gratification > 0
     ? Math.max(0, calculerIRAnnuel(brutCourant * 12 + gratification, partsIR).ir - irCalc.ir * 12) : 0;

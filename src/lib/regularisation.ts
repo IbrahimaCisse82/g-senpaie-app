@@ -52,7 +52,7 @@ export function regularisationIR(
       irRetenu += p.ir;
     }
     if (vus.size === 0) continue;
-    const parts = getPartsIR(emp.situationFamille, emp.enfants);
+    const parts = getPartsIR(emp.situationFamille, emp.enfants, emp.conjointSansRevenu);
     const irDu = calculerIRAnnuel(brutAnnuel, parts).ir;
     lignes.push({
       matricule: emp.matricule, nom: `${emp.prenom} ${emp.nom}`, parts, nbMois: vus.size,

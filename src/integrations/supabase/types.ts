@@ -504,6 +504,7 @@ export type Database = {
           email: string
           enfants: number
           entreprise_id: string | null
+          conjoint_sans_revenu: boolean
           femmes: number
           fonction: string
           frais_medicaux: number
@@ -557,6 +558,7 @@ export type Database = {
           email?: string
           enfants?: number
           entreprise_id?: string | null
+          conjoint_sans_revenu?: boolean
           femmes?: number
           fonction?: string
           frais_medicaux?: number
@@ -609,6 +611,7 @@ export type Database = {
           email?: string
           enfants?: number
           entreprise_id?: string | null
+          conjoint_sans_revenu?: boolean
           femmes?: number
           fonction?: string
           frais_medicaux?: number

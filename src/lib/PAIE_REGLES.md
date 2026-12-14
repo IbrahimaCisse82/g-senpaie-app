@@ -10,6 +10,8 @@ sans que l'ensemble des tests passe.** Si un test échoue, c'est le calcul qu'il
 |---|---|
 | IR : barème sur le revenu annuel entier (abattement 30 % plafonné à 900 000), puis réduction pour charges de famille (10 % à 45 % bornée min/max selon les parts) | Excel SENEXCELPAIE, CGI |
 | Parts IR : marié(e) ou veuf(ve) avec enfants = 1,5 + 0,5/enfant, sinon 1 + 0,5/enfant, plafond 5 | Excel |
+| Conjoint sans revenus imposables (case « Conjoint sans revenus » de la fiche, marié(e) uniquement) : +0,5 part d'IR, plafond 5 parts ; absente par défaut | CGI art. 174 §3 (CGI annoté janvier 2023, à confirmer sur le texte en vigueur) |
+| Barème IR : tranche à 43 % au-delà de 50 000 000 F de revenu imposable | CGI art. 173 |
 | Taux horaire HS = (base + sursalaire) / (40 × 52 / 12) ; absences et maladie / 173,33 | Excel |
 | Ancienneté = années complètes au dernier jour du mois, sans ajouter un jour ; prime nulle avant 2 ans, puis 1 % par année complète × salaire de base, arrondie au franc. Aucun plafond : 2 % à 2 ans, +1 point par an jusqu'à la retraite | Correction client, décembre 2026 |
 | Total charges patronales = somme des lignes patronales arrondies au franc ; taux et assiettes inchangés | Correction client, décembre 2026 |

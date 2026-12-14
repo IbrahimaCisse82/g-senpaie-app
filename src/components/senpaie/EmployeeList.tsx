@@ -345,7 +345,7 @@ interface EmpFormProps {
 export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedMats = [], conventions }: EmpFormProps) {
   const [form, setForm] = useState<Employee>({ ...EMPTY_EMPLOYEE, ...initial });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const set = (k: keyof Employee, v: string | number) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof Employee, v: string | number | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
   const selectedCC = conventions.find((c) => c.nom === form.convention);
   const availableCats = selectedCC ? selectedCC.categories : [];
@@ -465,6 +465,12 @@ export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedM
           <Field label="Nombre d'enfants">
             <input type="number" value={form.enfants} onChange={(e) => set("enfants", e.target.value)} className={inputClass} />
           </Field>
+          {form.situationFamille === "Marié(e)" && (
+            <label className="flex items-start gap-2 text-[12px] text-foreground sm:col-span-3 mb-3 cursor-pointer">
+              <input type="checkbox" checked={!!form.conjointSansRevenu} onChange={(e) => set("conjointSansRevenu", e.target.checked)} className="mt-0.5" />
+              <span>Conjoint sans revenus imposables <span className="text-muted-foreground">(+0,5 part d'IR, CGI art. 174 §3)</span></span>
+            </label>
+          )}
         </div>
       </div>
 
