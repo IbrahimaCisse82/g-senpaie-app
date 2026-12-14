@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { avertir } from "@/lib/dialog";
-import { csvCell } from "@/lib/utils";
+import { csvCell, dateFr } from "@/lib/utils";
 import type { Employee, PayrollParams, PayrollResult, Entreprise } from "@/lib/payroll";
 import { calculerPaie, getAnciennete, fmt, MOIS } from "@/lib/payroll";
 import { getTemplate } from "@/lib/bulletinTemplates";
@@ -195,7 +195,7 @@ export function BulletinModal({ emp: empFiche, params, entreprise, templateId, a
             ["Matricule", emp.matricule], ["Fonction", emp.fonction],
             ["Employé", `${emp.prenom} ${emp.nom}`], ["Catégorie", emp.categorie || "—"],
             ["Convention", emp.convention || "—"], ["Contrat", emp.contrat],
-            ["Date d'entrée", emp.dateEntree], ["Ancienneté", `${anc} an${anc > 1 ? "s" : ""}`],
+            ["Date d'entrée", dateFr(emp.dateEntree)], ["Ancienneté", `${anc} an${anc > 1 ? "s" : ""}`],
           ] as [string, string][]).map(([l, v], i) => (
             <div key={i}>
               <span className="text-senpaie-dim text-[10px]">{l} : </span>

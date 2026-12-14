@@ -1,6 +1,6 @@
 import type { Employee, PayrollResult, Entreprise } from "./payroll";
 import { getAnciennete, fmt, MOIS } from "./payroll";
-import { escapeStrings, safeImageUrl } from "./utils";
+import { escapeStrings, safeImageUrl, dateFr } from "./utils";
 
 // ══════════════════════════════════════════════════════════════
 //  Types
@@ -46,7 +46,7 @@ function infoGrid(emp: Employee, anc: number) {
     ["Matricule", emp.matricule], ["Fonction", emp.fonction],
     ["Nom & Prénom", `${emp.prenom} ${emp.nom}`], ["Catégorie", emp.categorie || "—"],
     ["Convention", emp.convention || "—"], ["Contrat", emp.contrat],
-    ["Date d'entrée", emp.dateEntree], ["Ancienneté", `${anc} an${anc > 1 ? "s" : ""}`],
+    ["Date d'entrée", dateFr(emp.dateEntree)], ["Ancienneté", `${anc} an${anc > 1 ? "s" : ""}`],
     ["Situation fam.", emp.situationFamille], ["Enfants à charge", String(emp.enfants || 0)],
   ];
 }
