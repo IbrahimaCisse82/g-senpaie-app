@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import type { PayrollParams } from "@/lib/payroll";
 import { calculerPaie, fmt, MOIS } from "@/lib/payroll";
 import { EMPTY_EMPLOYEE } from "@/lib/constants";
+import { trouverSursalaire, type ResultatInverse } from "@/lib/netInverse";
 import { Field, inputClass } from "./Modal";
 
 /** Valeur numérique saisie, ramenée dans [min, max] (champ vide ou texte invalide = min) : évite les dates ou calculs impossibles. */
@@ -15,19 +16,20 @@ export function Simulateur({ params }: SimulateurProps) {
   const [sim, setSim] = useState({
     salaireBase: 300000, anciennete: 5, enfants: 2, femmes: 1,
     statut: "agents de maîtrise", situationFamille: "Marié(e)",
-    hs115: 0, hs140: 0, sursalaire: 0, conjointSansRevenu: false,
+    hs115: 0, hs140: 0, sursalaire: 0, conjointSansRevenu: false, netVoulu: "",
   });
 
   const [compareMode, setCompareMode] = useState(false);
   const [sim2, setSim2] = useState({
     salaireBase: 500000, anciennete: 10, enfants: 3, femmes: 1,
     statut: "cadres", situationFamille: "Marié(e)",
-    hs115: 0, hs140: 0, sursalaire: 0, conjointSansRevenu: false,
+    hs115: 0, hs140: 0, sursalaire: 0, conjointSansRevenu: false, netVoulu: "",
   });
 
   const makeEmp = (s: typeof sim) => ({
     ...EMPTY_EMPLOYEE,
     ...s,
+    netVoulu: undefined,
     dateEntree: new Date(Date.now() - s.anciennete * 365.25 * 86400000).toISOString().slice(0, 10),
   });
 
@@ -37,7 +39,14 @@ export function Simulateur({ params }: SimulateurProps) {
   const simEmp2 = useMemo(() => makeEmp(sim2), [sim2]);
   const simRes2 = useMemo(() => calculerPaie(simEmp2, params), [simEmp2, params]);
 
-  const SimPanel = ({ s, setS, res, label }: { s: typeof sim; setS: (fn: (prev: typeof sim) => typeof sim) => void; res: typeof simRes; label: string }) => (
+  // Calcul inverse : sursalaire qui donne le net voulu (le champ vide désactive le calcul)
+  const inverse = (s: typeof sim, emp: typeof simEmp): ResultatInverse | null =>
+    s.netVoulu.trim() === "" ? null : trouverSursalaire(emp, params, Number(s.netVoulu));
+  const inv1 = useMemo(() => inverse(sim, simEmp), [sim.netVoulu, simEmp, params]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inv2 = useMemo(() => inverse(sim2, simEmp2), [sim2.netVoulu, simEmp2, params]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Appelé comme une fonction (pas comme composant) : sinon chaque frappe remonte le panneau et fait perdre le focus.
+  const SimPanel = ({ s, setS, res, label, inv }: { s: typeof sim; setS: (fn: (prev: typeof sim) => typeof sim) => void; res: typeof simRes; label: string; inv: ResultatInverse | null }) => (
     <div className="flex-1 min-w-0">
       <div className="bg-card rounded-lg p-4 md:p-5 mb-3">
         <div className="text-muted-foreground text-[11px] uppercase mb-4">{label}</div>
@@ -64,6 +73,35 @@ export function Simulateur({ params }: SimulateurProps) {
           <Field label="Sursalaire">
             <input type="number" value={s.sursalaire} min={0} onChange={(e) => setS((p) => ({ ...p, sursalaire: borne(e.target.value, 0, 1e9) }))} className={inputClass} />
           </Field>
+        </div>
+
+        <div className="rounded-lg border border-border bg-background p-3 mb-3">
+          <Field label="🎯 Calcul inverse : net voulu (F)">
+            <input type="number" min={0} inputMode="numeric" placeholder="ex. 400000" value={s.netVoulu}
+              onChange={(e) => setS((p) => ({ ...p, netVoulu: e.target.value }))} className={inputClass} />
+          </Field>
+          {inv && !inv.ok && <div className="text-destructive text-[11px]">⚠ {inv.erreur}</div>}
+          {inv && inv.ok && (
+            <div className="text-[12px]">
+              <div className="flex justify-between py-1">
+                <span className="text-muted-foreground">Sursalaire à prévoir</span>
+                <span className="text-primary font-extrabold">{fmt(inv.sursalaire)} F</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-muted-foreground">Brut correspondant</span>
+                <span className="text-foreground">{fmt(inv.brut)} F</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-muted-foreground">Net obtenu</span>
+                <span className="text-foreground">{fmt(inv.net)} F{inv.ecart !== 0 ? ` (écart ${inv.ecart > 0 ? "+" : ""}${inv.ecart} F)` : ""}</span>
+              </div>
+              {inv.plancher && <div className="text-senpaie-yellow text-[11px] mt-1">Le net voulu est inférieur au net sans sursalaire : sursalaire ramené à 0.</div>}
+              <button type="button" onClick={() => setS((p) => ({ ...p, sursalaire: inv.sursalaire, netVoulu: "" }))}
+                className="mt-2 w-full px-3 py-1.5 rounded-lg bg-primary/10 border border-primary text-primary text-[12px] font-bold cursor-pointer">
+                Appliquer ce sursalaire
+              </button>
+            </div>
+          )}
         </div>
 
         <Field label="Statut">
@@ -146,11 +184,11 @@ export function Simulateur({ params }: SimulateurProps) {
       </div>
 
       <div className={`page-section flex flex-col ${compareMode ? "lg:flex-row" : ""} gap-4 [animation-delay:70ms]`}>
-        <SimPanel s={sim} setS={setSim} res={simRes} label={compareMode ? "📊 Scénario A" : "Paramètres de simulation"} />
+        {SimPanel({ s: sim, setS: setSim, res: simRes, inv: inv1, label: compareMode ? "📊 Scénario A" : "Paramètres de simulation" })}
         {compareMode && (
           <>
             <div className="hidden lg:flex items-center text-muted-foreground text-xl">⇄</div>
-            <SimPanel s={sim2} setS={setSim2} res={simRes2} label="📊 Scénario B" />
+            {SimPanel({ s: sim2, setS: setSim2, res: simRes2, inv: inv2, label: "📊 Scénario B" })}
           </>
         )}
       </div>
