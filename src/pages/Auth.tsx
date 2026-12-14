@@ -6,6 +6,7 @@ import { lovable } from "@/integrations/lovable";
 import authBg from "@/assets/auth-bg.jpg";
 import { traduireErreurAuth } from "@/lib/authErreurs";
 import { connexionDemo } from "@/lib/demo";
+import { PasswordInput } from "@/components/senpaie/PasswordInput";
 
 export default function Auth() {
   const { user, loading, signIn, signUp } = useAuth();
@@ -133,7 +134,7 @@ export default function Auth() {
               {mode !== "forgot" && (
                 <div>
                   <label className="text-muted-foreground text-[11px] font-semibold block mb-1.5">Mot de passe</label>
-                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6}
+                  <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     className="w-full bg-background border border-border rounded-lg px-3.5 py-2.5 text-foreground text-[13px] outline-none focus:border-primary transition-colors" />
                 </div>
               )}

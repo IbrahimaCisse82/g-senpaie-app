@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
+import { PasswordInput } from "@/components/senpaie/PasswordInput";
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
@@ -89,8 +90,8 @@ export default function ResetPassword() {
               <h2 className="text-foreground text-lg font-bold mb-2">Nouveau mot de passe</h2>
               <div>
                 <label className="text-muted-foreground text-[11px] font-semibold block mb-1.5">Nouveau mot de passe</label>
-                <input
-                  type="password"
+                <PasswordInput
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -101,8 +102,8 @@ export default function ResetPassword() {
               </div>
               <div>
                 <label className="text-muted-foreground text-[11px] font-semibold block mb-1.5">Confirmer le mot de passe</label>
-                <input
-                  type="password"
+                <PasswordInput
+                  autoComplete="new-password"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="••••••••"
