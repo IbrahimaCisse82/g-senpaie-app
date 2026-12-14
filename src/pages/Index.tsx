@@ -3,7 +3,7 @@ import { confirmer } from "@/lib/dialog";
 import { Navigate } from "react-router-dom";
 import type { Employee, PayrollResult, Convention } from "@/lib/payroll";
 import { calculerPaie, fmt, MOIS } from "@/lib/payroll";
-import { NAV_ITEMS, type TabId } from "@/lib/constants";
+import { NAV_ITEMS, ASSISTANT_IA_ACTIF, type TabId } from "@/lib/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAvances, retenueDuMois } from "@/hooks/useAvances";
@@ -78,7 +78,7 @@ const Index = () => {
     manager: ["dashboard", "employes", "conges", "assistant", "securite"],
     employe: [],
   };
-  const allowedTabs = role ? ALLOWED_TABS[role] : NAV_ITEMS.map((n) => n.id);
+  const allowedTabs = (role ? ALLOWED_TABS[role] : NAV_ITEMS.map((n) => n.id)).filter((t) => ASSISTANT_IA_ACTIF || t !== "assistant");
   const navItems = NAV_ITEMS.filter((n) => allowedTabs.includes(n.id));
   const activeTab: TabId = allowedTabs.includes(tab) ? tab : "dashboard";
   // Les avances créées ou soldées dans « Avances & prêts » doivent se refléter aussitôt sur les nets

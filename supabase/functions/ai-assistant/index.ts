@@ -18,6 +18,10 @@ Réponds en français, de façon concise et structurée (markdown). Si on te dem
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Assistant IA désactivé par défaut (consomme des crédits) : réactiver avec le secret AI_ENABLED=true.
+  if (Deno.env.get("AI_ENABLED") !== "true") {
+    return new Response(JSON.stringify({ error: "Assistant IA désactivé" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
   try {
     // Un simple en-tête ne suffit pas (la clé publique « anon » en est un) : on exige un utilisateur
     // connecté, membre d'une entreprise, pour éviter que n'importe qui consomme les crédits IA.
