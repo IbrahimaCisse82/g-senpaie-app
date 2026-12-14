@@ -50,6 +50,13 @@
       "when": 1797179422205,
       "tag": "0006_logos_no_public_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797281737489,
+      "tag": "0007_self_service_and_mfa_hardening",
+      "breakpoints": true
     }
   ]
 }

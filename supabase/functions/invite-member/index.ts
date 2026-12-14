@@ -50,7 +50,9 @@ Deno.serve(async (req) => {
       token = inserted.token;
     }
 
-    const origin = req.headers.get('origin') ?? req.headers.get('referer')?.replace(/\/$/, '') ?? '';
+    const ORIGINES = ['https://g-senpaie.online', 'https://www.g-senpaie.online', 'https://g-senpaie-app.lovable.app'];
+    const demande = (() => { try { return new URL(req.headers.get('origin') ?? req.headers.get('referer') ?? '').origin; } catch { return ''; } })();
+    const origin = ORIGINES.includes(demande) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(demande) ? demande : ORIGINES[0];
     const inviteUrl = `${origin}/invitation?token=${token}`;
 
     // Send Supabase auth invite email (built-in template) with redirect to the invitation page

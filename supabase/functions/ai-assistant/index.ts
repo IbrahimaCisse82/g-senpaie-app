@@ -59,7 +59,12 @@ Deno.serve(async (req) => {
         model: "openai/gpt-6-astra",
         stream: true,
         instructions: SYSTEM,
-        input: messages.map((m: { role: string; content: string }) => ({ role: m.role, content: m.content })),
+        // Seuls des messages "user" sont transmis : les réponses précédentes sont rejouées comme
+        // contexte cité, pour qu'un appelant ne puisse pas se faire passer pour l'assistant.
+        input: messages.map((m: { role: string; content: string }) => ({
+          role: "user",
+          content: m.role === "assistant" ? `[Réponse précédente de l'assistant, à titre de contexte]\n${m.content}` : m.content,
+        })),
       }),
     });
     if (!r.ok) {

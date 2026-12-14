@@ -946,6 +946,7 @@ export type Database = {
       }
       is_own_avance: { Args: { _avance_id: string }; Returns: boolean }
       is_own_employee: { Args: { _employee_id: string }; Returns: boolean }
+      mfa_satisfait: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_matricule: { Args: { _entreprise_id: string }; Returns: string }
       supprimer_donnees_demo: {
         Args: { p_entreprise: string }
