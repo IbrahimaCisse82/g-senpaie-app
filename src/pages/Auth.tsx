@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import authBg from "@/assets/auth-bg.jpg";
 import { traduireErreurAuth } from "@/lib/authErreurs";
-import { connexionDemo } from "@/lib/demo";
+import { connexionDemo, DEMO_DISPONIBLE } from "@/lib/demo";
 import { PasswordInput } from "@/components/senpaie/PasswordInput";
 
 export default function Auth() {
@@ -168,6 +168,7 @@ export default function Auth() {
                   </svg>
                   Continuer avec Google
                 </button>
+                {DEMO_DISPONIBLE && (<>
                 <button
                   type="button"
                   onClick={handleDemo}
@@ -177,6 +178,7 @@ export default function Auth() {
                   {demoBusy ? "Ouverture de la démo…" : "🧪 Tester la démo (sans inscription)"}
                 </button>
                 <div className="text-muted-foreground text-[10px] text-center mt-1.5">Compte partagé avec des données fictives. N'y saisissez aucune donnée réelle.</div>
+                </>)}
               </>
             )}
 
