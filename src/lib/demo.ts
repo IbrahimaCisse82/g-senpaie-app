@@ -3,9 +3,9 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export const DEMO_EMAIL: string = import.meta.env.VITE_DEMO_EMAIL || "demo@g-senpaie.app";
-// Aucun mot de passe par défaut dans le code : le bouton Démo ne fonctionne que si VITE_DEMO_PASSWORD est défini.
-export const DEMO_DISPONIBLE = !!import.meta.env.VITE_DEMO_PASSWORD;
-const DEMO_PASSWORD: string = import.meta.env.VITE_DEMO_PASSWORD || "";
+// Mot de passe PUBLIC par conception (compte de démonstration partagé, données fictives, tenant isolé). Surchargeable par VITE_DEMO_PASSWORD.
+export const DEMO_DISPONIBLE = true;
+const DEMO_PASSWORD: string = import.meta.env.VITE_DEMO_PASSWORD || "DemoGSenPaie2026";
 
 export const estCompteDemo = (email: string | null | undefined) => (email || "").toLowerCase() === DEMO_EMAIL.toLowerCase();
 
