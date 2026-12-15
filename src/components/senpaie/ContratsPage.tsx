@@ -5,6 +5,7 @@ import { exportHtmlToPdf } from "@/lib/pdfExport";
 import { buildContratHtml, nomFichierContrat, telechargerContratWord, type ContratOptions } from "@/lib/contratTemplates";
 import { fmt } from "@/lib/payroll";
 import { Modal, Field, inputClass } from "./Modal";
+import { confirmer } from "@/lib/dialog";
 import { controlerContrat, periodeEssaiMaxMois } from "@/lib/legal";
 
 interface Props {
@@ -52,7 +53,7 @@ export function ContratsPage({ userId, entrepriseId, employees, entreprise }: Pr
                   <td className="py-1.5 px-3 text-right">
                     <button onClick={() => setAGenerer(c)} className="text-primary font-bold mx-1" title="Télécharger le contrat en PDF ou en Word">⬇️ Télécharger</button>
                     <button onClick={() => setShowForm(c)} className="text-primary mx-1">✏️</button>
-                    <button onClick={() => remove(c.id)} className="text-destructive mx-1">🗑</button>
+                    <button onClick={async () => { if (await confirmer(`Supprimer le contrat ${c.type} de ${emp ? `${emp.nom} ${emp.prenom}` : c.matricule} ? Cette action est définitive.`, { titre: "Supprimer le contrat", confirmer: "Supprimer" })) remove(c.id); }} className="text-destructive mx-1">🗑</button>
                   </td>
                 </tr>
               );

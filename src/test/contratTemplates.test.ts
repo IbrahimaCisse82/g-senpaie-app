@@ -15,6 +15,8 @@ describe("modèles de contrats", () => {
     expect(h).toContain("INDÉTERMINÉE");
     expect(h).toContain("05/01/2026");
     expect(h).not.toContain("MOTIF DU CONTRAT");
+    expect(h).toContain("loi n° 2026-18");
+    expect(h).not.toContain("1977");
     expect(h).toContain("A. Dupont");
   });
   it("CDD : dates de début et de fin, motif, terme", () => {
@@ -24,6 +26,8 @@ describe("modèles de contrats", () => {
     expect(h).toContain("MOTIF DU CONTRAT À DURÉE DÉTERMINÉE");
     expect(h).toContain("Remplacement d&#39;un salarié absent");
     expect(h).toContain("sans préavis");
+    expect(h).toContain("article 100");
+    expect(h).toContain("quatre (4) ans");
   });
   it("CDD sans motif : pointillés à compléter", () => {
     expect(buildContratHtml(emp, c("CDD", { dateFin: "2026-12-31" }), ent)).toContain("...............................");

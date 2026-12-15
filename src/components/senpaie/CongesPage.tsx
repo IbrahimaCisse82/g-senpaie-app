@@ -1,3 +1,4 @@
+import { confirmer } from "@/lib/dialog";
 import { useState, useMemo } from "react";
 import type { Employee } from "@/lib/payroll";
 import { MOIS } from "@/lib/payroll";
@@ -185,7 +186,7 @@ export function CongesPage({ userId, entrepriseId, employees, canWrite = true, o
                   <td className="py-1.5 px-3 text-right">
                     {canWrite ? (<>
                       <button onClick={() => setShowForm(c)} className="text-primary mr-2">✏️</button>
-                      <button onClick={() => remove(c.id)} className="text-destructive">🗑</button>
+                      <button onClick={async () => { if (await confirmer("Supprimer cette demande de congé ? Cette action est définitive.", { titre: "Supprimer la demande", confirmer: "Supprimer" })) remove(c.id); }} className="text-destructive">🗑</button>
                     </>) : <span className="text-muted-foreground">—</span>}
                   </td>
                 </tr>

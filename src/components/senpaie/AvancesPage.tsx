@@ -1,3 +1,4 @@
+import { confirmer } from "@/lib/dialog";
 import { useMemo, useState } from "react";
 import type { Employee } from "@/lib/payroll";
 import { fmt, MOIS } from "@/lib/payroll";
@@ -97,7 +98,7 @@ export function AvancesPage({ entrepriseId, employees }: { entrepriseId: string 
                         <Button size="sm" variant="ghost" onClick={() => setStatut(a.id, "annule")}><Ban className="h-4 w-4" /></Button>
                       </>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => remove(a.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    <Button size="sm" variant="ghost" onClick={async () => { if (await confirmer("Supprimer cette avance et son échéancier ? Cette action est définitive.", { titre: "Supprimer l'avance", confirmer: "Supprimer" })) remove(a.id); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                   </div>
                 </div>
                 <div className="h-1.5 rounded bg-muted overflow-hidden">

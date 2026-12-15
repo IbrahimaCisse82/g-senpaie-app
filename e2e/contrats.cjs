@@ -36,5 +36,10 @@ const S = __dirname; require('fs').mkdirSync(S + '/sorties', { recursive: true }
     await w.saveAs(S + `/sorties/${w.suggestedFilename()}`); console.log('WORD', w.suggestedFilename());
     await p.waitForTimeout(400);
   }
+  await rows.nth(0).getByRole('button', { name: '🗑' }).click(); await p.waitForTimeout(400);
+  const ad = p.getByRole('alertdialog'); console.log('confirmation de suppression affichée:', await ad.count());
+  await ad.getByRole('button', { name: 'Annuler' }).click(); await p.waitForTimeout(400); console.log('après Annuler:', (db.contrats || []).length, 'contrats');
+  await rows.nth(0).getByRole('button', { name: '🗑' }).click(); await p.waitForTimeout(400);
+  await p.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click(); await p.waitForTimeout(900); console.log('après Supprimer:', (db.contrats || []).length, 'contrats');
   console.log('erreurs JS', errs); await b.close();
 })();

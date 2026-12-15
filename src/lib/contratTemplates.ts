@@ -71,7 +71,7 @@ function remunerationLignes(emp: Employee, c: Contrat) {
   return { base, sur, transport, autres, total: base + sur + transport + autres };
 }
 
-const REF_CODE = "de la législation sociale sénégalaise (Code du travail en vigueur), de la Convention collective applicable et des règlements qui en découlent";
+const REF_CODE = "de la législation sociale sénégalaise (loi n° 2026-18 portant Code du travail), de la Convention collective applicable et des règlements qui en découlent";
 
 // ─────────────────────────── CDI / CDD ───────────────────────────
 function contratTravail(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOptions): string {
@@ -81,7 +81,7 @@ function contratTravail(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOp
   let n = 0;
   const A = (titre: string, corps: string) => art(++n, titre, corps);
   const duree = cdd
-    ? `Le présent contrat est conclu pour une <b>durée déterminée</b>, du <b>${dateFr(c.dateDebut)}</b> au <b>${dateFr(c.dateFin)}</b>. Il prend fin de plein droit à l'échéance du terme, sans préavis, sous réserve des indemnités éventuellement prévues par la loi. Il ne peut être renouvelé que dans les conditions et limites fixées par le Code du travail, par accord écrit des parties.`
+    ? `Le présent contrat est conclu pour une <b>durée déterminée</b>, du <b>${dateFr(c.dateDebut)}</b> au <b>${dateFr(c.dateFin)}</b>. Il prend fin de plein droit à l'échéance du terme, sans préavis, sous réserve des indemnités éventuellement prévues par la loi. Conformément à l'article 100 du Code du travail, sa durée ne peut excéder deux (2) ans ; il n'est renouvelable qu'une seule fois, par accord écrit des parties déposé à l'inspection du travail avant son exécution (art. 103), et la durée cumulée des contrats à durée déterminée ne peut excéder quatre (4) ans, au-delà de quoi le contrat est réputé à durée indéterminée (art. 101).`
     : `Le présent contrat est conclu pour une <b>durée indéterminée</b>. Il prend effet à compter du <b>${dateFr(c.dateDebut)}</b>.`;
 
   const parts: string[] = [
