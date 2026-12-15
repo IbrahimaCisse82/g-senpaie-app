@@ -52,3 +52,20 @@ describe("import des salariés", () => {
     expect(r.errors.map((e) => e.message).join(" | ")).toMatch(/doublon.*salaire de base invalide/);
   });
 });
+
+describe("Import : conjoint sans revenus", () => {
+  it("lit la colonne Oui/Non, ne l'accepte que pour un(e) marié(e) et reste compatible avec les anciens fichiers", async () => {
+    const csv = [
+      "Matricule;Prenom;Nom;Situation famille;Date entree (AAAA-MM-JJ);Salaire de base;Statut;Conjoint sans revenus (Oui/Non)",
+      "M1;Awa;Diop;Marié(e);2020-01-06;250000;employés;Oui",
+      "D1;Omar;Fall;Divorcé(e);2020-01-06;250000;employés;Oui",
+      "M2;Ibou;Sow;Marié(e);2020-01-06;250000;employés;Non",
+    ].join("\n");
+    const r = await parseEmployeeFile(fichier(csv, "c.csv", "text/csv"), []);
+    expect(r.errors).toEqual([]);
+    expect(r.employees.map((e) => !!e.conjointSansRevenu)).toEqual([true, false, false]);
+    const ancien = "Matricule;Prenom;Nom;Situation famille;Date entree (AAAA-MM-JJ);Salaire de base;Statut\nM3;A;B;Marié(e);2020-01-06;250000;employés";
+    const r2 = await parseEmployeeFile(fichier(ancien, "a.csv", "text/csv"), []);
+    expect(!!r2.employees[0].conjointSansRevenu).toBe(false);
+  });
+});

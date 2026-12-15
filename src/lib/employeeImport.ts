@@ -4,7 +4,7 @@ import { EMPTY_EMPLOYEE } from "@/lib/constants";
 import { normaliserStatut, normaliserSituation, STATUTS } from "./payroll";
 
 /** Colonnes du modèle d'import (libellé → clé Employee) */
-export const IMPORT_COLUMNS: { header: string; key: keyof Employee; type: "text" | "number" }[] = [
+export const IMPORT_COLUMNS: { header: string; key: keyof Employee; type: "text" | "number" | "bool" }[] = [
   { header: "Matricule", key: "matricule", type: "text" },
   { header: "Prenom", key: "prenom", type: "text" },
   { header: "Nom", key: "nom", type: "text" },
@@ -23,6 +23,7 @@ export const IMPORT_COLUMNS: { header: string; key: keyof Employee; type: "text"
   { header: "Date entree (AAAA-MM-JJ)", key: "dateEntree", type: "text" },
   { header: "Salaire de base", key: "salaireBase", type: "number" },
   { header: "Sursalaire", key: "sursalaire", type: "number" },
+  { header: "Conjoint sans revenus (Oui/Non)", key: "conjointSansRevenu", type: "bool" },
 ];
 
 export interface ImportRowError { ligne: number; message: string }
@@ -55,7 +56,7 @@ export async function downloadImportTemplate() {
   const headers = IMPORT_COLUMNS.map((c) => c.header);
   const example = [
     "EMP001", "Fatou", "Diop", "F", "1992-04-15", "770000000", "fatou.diop@exemple.sn",
-    "Marié(e)", 0, 2, "Comptable", "COMMERCE", "M1", "employés", "CDI", "2020-01-06", 250000, 50000,
+    "Marié(e)", 0, 2, "Comptable", "COMMERCE", "M1", "employés", "CDI", "2020-01-06", 250000, 50000, "Non",
   ];
   await telechargerXlsx("modele_import_employes.xlsx", "Employés", [headers, example]);
 }
@@ -64,7 +65,7 @@ export async function downloadImportTemplate() {
 export async function exportEmployeesXlsx(employees: Employee[]) {
   const lignes: Cellule[][] = [
     IMPORT_COLUMNS.map((c) => c.header),
-    ...employees.map((e) => IMPORT_COLUMNS.map((c) => (e[c.key] ?? "") as string | number)),
+    ...employees.map((e) => IMPORT_COLUMNS.map((c) => (c.type === "bool" ? (e[c.key] ? "Oui" : "Non") : (e[c.key] ?? "")) as string | number)),
   ];
   await telechargerXlsx(`employes_${new Date().toISOString().slice(0, 10)}.xlsx`, "Employés", lignes);
 }
@@ -86,7 +87,8 @@ export async function parseEmployeeFile(file: Pick<File, "name" | "type" | "text
     const emp: Employee = { ...EMPTY_EMPLOYEE };
     for (const col of IMPORT_COLUMNS) {
       const v = get(col.header);
-      if (col.type === "number") (emp[col.key] as number) = num(v);
+      if (col.type === "bool") (emp[col.key] as boolean) = /^(oui|o|yes|y|true|vrai|1|x)$/i.test(txt(v));
+      else if (col.type === "number") (emp[col.key] as number) = num(v);
       else (emp[col.key] as string) = txt(v);
     }
     emp.dateNaissance = toDate(get("Date naissance (AAAA-MM-JJ)"));
@@ -95,6 +97,8 @@ export async function parseEmployeeFile(file: Pick<File, "name" | "type" | "text
     // Valeurs canoniques : « Cadre », « CADRES », « Mariée »… sont reconnues par le moteur de paie
     emp.statut = normaliserStatut(emp.statut) || "employés";
     emp.situationFamille = normaliserSituation(emp.situationFamille) || "Célibataire";
+    // La case « conjoint sans revenus » n'a de sens que pour un(e) marié(e) (CGI art. 174 §3)
+    if (emp.conjointSansRevenu && emp.situationFamille !== "Marié(e)") emp.conjointSansRevenu = false;
     if (emp.statut && !(STATUTS as readonly string[]).includes(emp.statut)) {
       errors.push({ ligne, message: `${emp.matricule || "?"} : statut « ${emp.statut} » inconnu (attendu : ${STATUTS.join(", ")})` }); return;
     }
