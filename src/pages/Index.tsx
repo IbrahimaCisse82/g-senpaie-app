@@ -3,7 +3,7 @@ import { confirmer } from "@/lib/dialog";
 import { Navigate } from "react-router-dom";
 import type { Employee, PayrollResult, Convention } from "@/lib/payroll";
 import { calculerPaie, fmt, MOIS } from "@/lib/payroll";
-import { NAV_ITEMS, ASSISTANT_IA_ACTIF, type TabId } from "@/lib/constants";
+import { NAV_ITEMS, NAV_GROUPES, ASSISTANT_IA_ACTIF, type TabId } from "@/lib/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAvances, retenueDuMois } from "@/hooks/useAvances";
@@ -17,6 +17,7 @@ import { EmployeeList, EmployeeForm } from "@/components/senpaie/EmployeeList";
 const BulletinModal = lazy(() => import("@/components/senpaie/BulletinModal").then((m) => ({ default: m.BulletinModal })));
 const ClotureMoisPanel = lazy(() => import("@/components/senpaie/ClotureMoisPanel"));
 const Parametres = lazy(() => import("@/components/senpaie/Parametres").then((m) => ({ default: m.Parametres })));
+import { SaisieMoisPage } from "@/components/senpaie/SaisieMoisPage";
 const Simulateur = lazy(() => import("@/components/senpaie/Simulateur").then((m) => ({ default: m.Simulateur })));
 const CotisationsTable = lazy(() => import("@/components/senpaie/CotisationsTable").then((m) => ({ default: m.CotisationsTable })));
 const RapportCotisationsModal = lazy(() => import("@/components/senpaie/RapportCotisationsModal").then((m) => ({ default: m.RapportCotisationsModal })));
@@ -263,8 +264,12 @@ const Index = () => {
         {!isMobile && <NotificationCenter alerts={alerts} align="left" />}
       </div>
       <nav className="flex-1 py-2.5 overflow-y-auto">
-        {navItems.map((n) => (
-          <button key={n.id} onClick={() => handleTabChange(n.id)}
+        {navItems.map((n, i) => (
+          <div key={n.id}>
+          {(i === 0 || NAV_GROUPES[navItems[i - 1].id] !== NAV_GROUPES[n.id]) && (
+            <div className="px-5 pt-3 pb-1 text-[9px] font-black tracking-[2px] text-muted-foreground/70 uppercase">{NAV_GROUPES[n.id]}</div>
+          )}
+          <button onClick={() => handleTabChange(n.id)}
             className={`group w-full text-left px-5 py-3 border-none cursor-pointer text-xs flex items-center justify-between transition-all duration-200 ${
               activeTab === n.id
                 ? "bg-primary/10 text-primary border-l-[3px] border-l-primary"
@@ -274,6 +279,7 @@ const Index = () => {
             {n.id === "employes" && <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-[10px] font-black">{employees.length}</span>}
             {n.id === "conventions" && <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-[10px] font-black">{conventions.length}</span>}
           </button>
+          </div>
         ))}
       </nav>
       <div className="px-5 py-3.5 border-t border-border space-y-2">
@@ -371,6 +377,7 @@ const Index = () => {
                 tous={allPaies} archived={archived} onRestore={async (m) => { await restoreEmployee(m); showToast("♻️ Employé restauré"); }}
                 onImport={canWriteEmployees ? handleImportEmps : undefined} />
             )}
+            {activeTab === "saisie" && <SaisieMoisPage employees={employees} params={params} canWrite={canWriteEmployees} onSave={async (e) => { await saveEmployee(e, false); }} />}
             {activeTab === "cotisations" && <CotisationsTable allPaies={allPaies} totaux={totaux} onOpenRapport={() => setShowRapport(true)} />}
             {activeTab === "tendances" && <TendancesPage allPaies={allPaies} totaux={totaux} history={history} />}
             {activeTab === "historique" && <HistoriquePage entrepriseId={entrepriseId} entrepriseNom={entreprise?.nom ?? ""} employees={employees} params={params} entreprise={entreprise} templateId={bulletinTemplateId} canImport={role === "admin" || role === "drh" || role === "comptable" || !role} />}
