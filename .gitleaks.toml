@@ -1,0 +1,6 @@
+title = "G-SenPaie"
+[extend]
+useDefault = true
+[allowlist]
+description = "Clés publiques Supabase (anon / publishable) : conçues pour être dans le navigateur ; la sécurité repose sur les règles d'accès par ligne."
+paths = ['''^\.env$''']
