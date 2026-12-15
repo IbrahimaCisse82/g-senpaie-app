@@ -12,6 +12,7 @@ node crud.cjs            # création, validation, doublon, modification, archiva
 node audit.cjs           # journal d'audit : pagination, filtres, détail avant/après
 node portail.cjs         # espace salarié après clôture
 node historique.cjs      # historique : voir / télécharger / envoyer un bulletin
+node contrats.cjs        # contrats CDI / CDD / stage : création, téléchargement PDF et Word
 ```
 
 Prérequis : Playwright installé (`npm i -g playwright` ou `npx playwright install chromium`).
