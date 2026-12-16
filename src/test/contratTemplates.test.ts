@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildContratHtml, nomFichierContrat } from "@/lib/contratTemplates";
+import { buildContratHtml, champsManquantsContrat, nomFichierContrat } from "@/lib/contratTemplates";
 import { DEMO_EMPLOYEES } from "@/lib/demoData";
 import type { Contrat } from "@/hooks/useRH";
 import type { Entreprise } from "@/lib/payroll";
@@ -59,5 +59,52 @@ describe("modèles de contrats", () => {
   });
   it("nom de fichier sans caractères spéciaux", () => {
     expect(nomFichierContrat({ type: "CDD", matricule: "A/01 é" }, "pdf")).toBe("contrat_CDD_A01.pdf");
+  });
+});
+
+describe("contrat prêt à signer : données issues de l'application", () => {
+  const entC = { ...ent, representant: "Awa Ndiaye", qualiteRepresentant: "Gérante", formeJuridique: "SARL", capital: "1 000 000 FCFA" } as Entreprise;
+  const empC = { ...emp, numeroCni: "1 234 5678 91011", filiationPere: "Mamadou Diallo", filiationMere: "Fatou Sow", lieuNaissance: "Dakar", telephone: "770000001" };
+  const complet = (type: Contrat["type"], extra: Partial<Contrat> = {}): Contrat => ({ ...base, type, dateFin: type === "CDI" ? null : "2026-12-31", lieuSignature: "Dakar", dateSignature: "2026-01-02", motif: "Surcroît d'activité", diplome: "Licence", mission: "Développeur", horaires: "Lundi au vendredi, 9h-17h", ...extra });
+
+  it("CDI complet : rien ne manque, aucun pointillé dans le document", () => {
+    expect(champsManquantsContrat(empC, complet("CDI"), entC)).toEqual([]);
+    const h = buildContratHtml(empC, complet("CDI"), entC);
+    expect(h).not.toContain("...............");
+    expect(h).toContain("Awa Ndiaye");
+    expect(h).toContain("Gérante");
+    expect(h).toContain("SARL au capital de 1 000 000 FCFA");
+    expect(h).toContain("Mamadou Diallo");
+    expect(h).toContain("1 234 5678 91011");
+    expect(h).toContain("02/01/2026");
+  });
+  it("CDD complet : le motif vient de la fiche contrat", () => {
+    expect(champsManquantsContrat(empC, complet("CDD"), entC)).toEqual([]);
+    const h = buildContratHtml(empC, complet("CDD"), entC);
+    expect(h).toContain("Surcroît d&#39;activité");
+    expect(h).not.toContain("...............");
+  });
+  it("Stage complet : diplôme, mission, horaires, télétravail issus de la fiche", () => {
+    const c = complet("Stage", { teletravail: true });
+    expect(champsManquantsContrat(empC, c, entC)).toEqual([]);
+    const h = buildContratHtml(empC, c, entC);
+    expect(h).not.toContain("...............");
+    expect(h).toContain("Licence");
+    expect(h).toContain("Lundi au vendredi, 9h-17h");
+    expect(h).toContain("télétravail");
+  });
+  it("signale précisément ce qui manque et où le saisir", () => {
+    const m = champsManquantsContrat({ ...empC, numeroCni: "", filiationMere: "" }, complet("CDD", { motif: "" }), { ...entC, representant: "" });
+    expect(m).toEqual(expect.arrayContaining([
+      { libelle: "Représentant légal", ou: "entreprise" },
+      { libelle: "Numéro de carte d'identité", ou: "salarie" },
+      { libelle: "Filiation : nom de la mère", ou: "salarie" },
+      { libelle: "Motif du CDD", ou: "contrat" },
+    ]));
+  });
+  it("Stage : la filiation n'est pas exigée, le téléphone et les horaires le sont", () => {
+    const m = champsManquantsContrat({ ...empC, filiationPere: "", telephone: "" }, complet("Stage", { horaires: "" }), entC).map((x) => x.libelle);
+    expect(m).toContain("Téléphone"); expect(m).toContain("Horaires du stage");
+    expect(m).not.toContain("Filiation : nom du père");
   });
 });

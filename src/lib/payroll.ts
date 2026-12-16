@@ -22,6 +22,11 @@ export interface Employee {
   femmes: number;
   /** Conjoint sans revenus imposables : +0,5 part d'IR (CGI art. 174 §3). Facultatif : absent = non. */
   conjointSansRevenu?: boolean;
+  /** État civil pour les contrats de travail (facultatif pour la paie) */
+  numeroCni?: string;
+  filiationPere?: string;
+  filiationMere?: string;
+  residence?: string;
   enfants: number;
   fonction: string;
   convention: string;
@@ -199,6 +204,11 @@ export interface Entreprise {
   ninea: string;
   rccm: string;
   bulletinTemplate: string;
+  /** Informations des contrats de travail (facultatives pour la paie) */
+  formeJuridique?: string;
+  capital?: string;
+  representant?: string;
+  qualiteRepresentant?: string;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

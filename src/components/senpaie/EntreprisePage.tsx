@@ -99,6 +99,18 @@ export function EntreprisePage({ entreprise, onSave, onUploadLogo }: EntrepriseP
         </div>
       </div>
 
+      {/* Contrats de travail */}
+      <div className="bg-card rounded-lg p-5 border border-border mt-4">
+        <div className="text-primary text-xs font-bold mb-1 pb-2 border-b border-border">📄 Contrats de travail</div>
+        <div className="text-muted-foreground text-[11px] mb-3">Ces informations figurent sur les contrats CDI, CDD et stage téléchargés.</div>
+        <div className="grid grid-cols-2 gap-x-5">
+          <Field label="Forme juridique"><input value={form.formeJuridique || ""} onChange={(e) => set("formeJuridique", e.target.value)} className={inputClass} placeholder="ex: SARL" /></Field>
+          <Field label="Capital social"><input value={form.capital || ""} onChange={(e) => set("capital", e.target.value)} className={inputClass} placeholder="ex: 1 000 000 FCFA" /></Field>
+          <Field label="Représentant légal (signataire)"><input value={form.representant || ""} onChange={(e) => set("representant", e.target.value)} className={inputClass} placeholder="Prénom et nom" /></Field>
+          <Field label="Qualité du représentant"><input value={form.qualiteRepresentant || ""} onChange={(e) => set("qualiteRepresentant", e.target.value)} className={inputClass} placeholder="ex: Directeur Général" /></Field>
+        </div>
+      </div>
+
       {/* Aperçu */}
       <div className="mt-4 bg-card rounded-lg p-4 border border-border">
         <div className="text-muted-foreground text-[11px] font-bold uppercase tracking-wider mb-3">Aperçu du bulletin</div>

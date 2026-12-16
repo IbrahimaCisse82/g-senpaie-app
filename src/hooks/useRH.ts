@@ -89,6 +89,16 @@ export interface Contrat {
   lieuTravail: string;
   remuneration: number;
   clausesParticulieres: string;
+  /** Données du document (facultatives pour la paie) */
+  motif?: string;
+  diplome?: string;
+  mission?: string;
+  teletravail?: boolean;
+  horaires?: string;
+  lieuSignature?: string;
+  dateSignature?: string | null;
+  /** Date de la dernière édition du contrat (document remis pour signature) */
+  genereLe?: string | null;
 }
 
 export function useContrats(userId: string | undefined, entrepriseId: string | null) {
@@ -110,6 +120,14 @@ export function useContrats(userId: string | undefined, entrepriseId: string | n
       lieuTravail: r.lieu_travail || "",
       remuneration: Number(r.remuneration) || 0,
       clausesParticulieres: r.clauses_particulieres || "",
+      motif: (r as { motif?: string }).motif || "",
+      diplome: (r as { diplome?: string }).diplome || "",
+      mission: (r as { mission?: string }).mission || "",
+      teletravail: (r as { teletravail?: boolean }).teletravail === true,
+      horaires: (r as { horaires?: string }).horaires || "",
+      lieuSignature: (r as { lieu_signature?: string }).lieu_signature || "",
+      dateSignature: (r as { date_signature?: string | null }).date_signature || null,
+      genereLe: (r as { genere_le?: string | null }).genere_le || null,
     })));
     setLoading(false);
   }, [entrepriseId]);
@@ -129,6 +147,14 @@ export function useContrats(userId: string | undefined, entrepriseId: string | n
       lieu_travail: c.lieuTravail,
       remuneration: c.remuneration,
       clauses_particulieres: c.clausesParticulieres,
+      motif: c.motif || "",
+      diplome: c.diplome || "",
+      mission: c.mission || "",
+      teletravail: !!c.teletravail,
+      horaires: c.horaires || "",
+      lieu_signature: c.lieuSignature || "",
+      date_signature: c.dateSignature || null,
+      genere_le: null, // toute modification invalide l'édition précédente : le contrat est à régénérer
     };
     const { error } = c.id
       ? await supabase.from("contrats").update(row).eq("id", c.id)
@@ -143,7 +169,14 @@ export function useContrats(userId: string | undefined, entrepriseId: string | n
     await fetchAll();
   }, [fetchAll]);
 
-  return { contrats, loading, save, remove };
+  /** Enregistre la date d'édition du contrat (document remis pour signature) */
+  const marquerGenere = useCallback(async (id: string) => {
+    const { error } = await supabase.from("contrats").update({ genere_le: new Date().toISOString() } as never).eq("id", id);
+    if (error) { handleError("Enregistrement de l'édition du contrat", error); return; }
+    await fetchAll();
+  }, [fetchAll]);
+
+  return { contrats, loading, save, remove, marquerGenere };
 }
 
 // ══════════════════════════════════════════════════════════════

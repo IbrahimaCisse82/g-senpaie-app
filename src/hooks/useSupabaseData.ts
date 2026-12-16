@@ -35,6 +35,10 @@ function dbToEmployee(row: Record<string, unknown> & { [k: string]: unknown }): 
     situationFamille: (row.situation_famille as string) || "Célibataire",
     femmes: Number(row.femmes) || 0,
     conjointSansRevenu: row.conjoint_sans_revenu === true,
+    numeroCni: (row.numero_cni as string) || "",
+    filiationPere: (row.filiation_pere as string) || "",
+    filiationMere: (row.filiation_mere as string) || "",
+    residence: (row.residence as string) || "",
     enfants: Number(row.enfants) || 0,
     fonction: row.fonction as string,
     convention: (row.convention as string) || "",
@@ -85,6 +89,10 @@ function employeeToDb(emp: Employee, userId: string, entrepriseId: string) {
     situation_famille: emp.situationFamille,
     femmes: emp.femmes,
     conjoint_sans_revenu: !!emp.conjointSansRevenu,
+    numero_cni: emp.numeroCni || "",
+    filiation_pere: emp.filiationPere || "",
+    filiation_mere: emp.filiationMere || "",
+    residence: emp.residence || "",
     enfants: emp.enfants,
     fonction: emp.fonction,
     convention: emp.convention,
@@ -199,6 +207,10 @@ export function useEntreprise(userId: string | undefined, entrepriseId: string |
           telephone: data.telephone || "", email: data.email || "",
           ninea: data.ninea || "", rccm: data.rccm || "",
           bulletinTemplate: (data as { bulletin_template?: string }).bulletin_template || "classique",
+          formeJuridique: (data as { forme_juridique?: string }).forme_juridique || "",
+          capital: (data as { capital?: string }).capital || "",
+          representant: (data as { representant_nom?: string }).representant_nom || "",
+          qualiteRepresentant: (data as { representant_qualite?: string }).representant_qualite || "Directeur Général",
         });
       }
       setLoading(false);
@@ -221,8 +233,12 @@ export function useEntreprise(userId: string | undefined, entrepriseId: string |
 
   const saveEntreprise = useCallback(async (ent: Entreprise) => {
     if (!userId || !entrepriseId) return;
-    const { bulletinTemplate, ...rest } = ent;
-    const dbRow = { ...rest, bulletin_template: bulletinTemplate };
+    const { bulletinTemplate, formeJuridique, capital, representant, qualiteRepresentant, ...rest } = ent;
+    const dbRow = {
+      ...rest, bulletin_template: bulletinTemplate,
+      forme_juridique: formeJuridique || "", capital: capital || "",
+      representant_nom: representant || "", representant_qualite: qualiteRepresentant || "Directeur Général",
+    };
     const { error } = await supabase.from("entreprises").update(dbRow).eq("id", entrepriseId);
     if (error) { handleError("Sauvegarde entreprise", error); return; }
     setEntreprise(ent);

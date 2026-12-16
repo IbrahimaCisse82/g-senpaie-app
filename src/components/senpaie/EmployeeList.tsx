@@ -427,6 +427,10 @@ export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedM
           <Field label="Date de naissance">
             <input type="date" value={form.dateNaissance} onChange={(e) => set("dateNaissance", e.target.value)} className={inputClass} />
           </Field>
+          <Field label="N° carte d'identité (contrat)"><input value={form.numeroCni || ""} onChange={(e) => set("numeroCni", e.target.value)} className={inputClass} /></Field>
+          <Field label="Résidence habituelle (si différente de l'adresse)"><input value={form.residence || ""} onChange={(e) => set("residence", e.target.value)} className={inputClass} /></Field>
+          <Field label="Filiation : nom du père (contrat)"><input value={form.filiationPere || ""} onChange={(e) => set("filiationPere", e.target.value)} className={inputClass} /></Field>
+          <Field label="Filiation : nom de la mère (contrat)"><input value={form.filiationMere || ""} onChange={(e) => set("filiationMere", e.target.value)} className={inputClass} /></Field>
         </div>
       </div>
 

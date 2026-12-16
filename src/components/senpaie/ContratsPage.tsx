@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Employee, Entreprise } from "@/lib/payroll";
 import { useContrats, type Contrat } from "@/hooks/useRH";
 import { exportHtmlToPdf } from "@/lib/pdfExport";
-import { buildContratHtml, nomFichierContrat, telechargerContratWord, type ContratOptions } from "@/lib/contratTemplates";
+import { buildContratHtml, champsManquantsContrat, nomFichierContrat, telechargerContratWord } from "@/lib/contratTemplates";
 import { fmt } from "@/lib/payroll";
 import { Modal, Field, inputClass } from "./Modal";
 import { confirmer } from "@/lib/dialog";
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function ContratsPage({ userId, entrepriseId, employees, entreprise }: Props) {
-  const { contrats, save, remove } = useContrats(userId, entrepriseId);
+  const { contrats, save, remove, marquerGenere } = useContrats(userId, entrepriseId);
   const [showForm, setShowForm] = useState<Contrat | "new" | null>(null);
   const [aGenerer, setAGenerer] = useState<Contrat | null>(null);
 
@@ -47,12 +47,12 @@ export function ContratsPage({ userId, entrepriseId, employees, entreprise }: Pr
               return (
                 <tr key={c.id} className="border-b border-border">
                   <td className="py-1.5 px-3">{emp ? `${emp.nom} ${emp.prenom}` : c.matricule}</td>
-                  <td className="py-1.5 px-3"><span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold">{c.type}</span></td>
+                  <td className="py-1.5 px-3"><span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold">{c.type}</span>{c.genereLe && <span className="ml-2 text-[10px] text-muted-foreground" title="Contrat édité pour signature">📄 édité le {new Date(c.genereLe).toLocaleDateString("fr-FR")}</span>}</td>
                   <td className="py-1.5 px-3">{c.dateDebut}{c.dateFin ? ` → ${c.dateFin}` : " · durée indéterminée"}</td>
                   <td className="py-1.5 px-3 text-right">{fmt(c.remuneration)} F</td>
                   <td className="py-1.5 px-3 text-right">
                     <button onClick={() => setAGenerer(c)} className="text-primary font-bold mx-1" title="Télécharger le contrat en PDF ou en Word">⬇️ Télécharger</button>
-                    <button onClick={() => setShowForm(c)} className="text-primary mx-1">✏️</button>
+                    <button onClick={async () => { if (!c.genereLe || await confirmer("Ce contrat a déjà été édité pour signature. Le modifier oblige à le régénérer et à refaire signer la nouvelle version. Continuer ?", { titre: "Modifier un contrat édité", confirmer: "Modifier" })) setShowForm(c); }} className="text-primary mx-1">✏️</button>
                     <button onClick={async () => { if (await confirmer(`Supprimer le contrat ${c.type} de ${emp ? `${emp.nom} ${emp.prenom}` : c.matricule} ? Cette action est définitive.`, { titre: "Supprimer le contrat", confirmer: "Supprimer" })) remove(c.id); }} className="text-destructive mx-1">🗑</button>
                   </td>
                 </tr>
@@ -64,7 +64,7 @@ export function ContratsPage({ userId, entrepriseId, employees, entreprise }: Pr
 
       {aGenerer && (() => {
         const emp = employees.find((e) => e.matricule === aGenerer.matricule);
-        return emp ? <GenererContratModal emp={emp} contrat={aGenerer} entreprise={entreprise} onClose={() => setAGenerer(null)} /> : null;
+        return emp ? <GenererContratModal emp={emp} contrat={aGenerer} entreprise={entreprise} onClose={() => setAGenerer(null)} onModifier={() => { setAGenerer(null); setShowForm(aGenerer); }} onGenere={marquerGenere} /> : null;
       })()}
 
       {showForm && (
@@ -80,52 +80,60 @@ export function ContratsPage({ userId, entrepriseId, employees, entreprise }: Pr
   );
 }
 
-const CLE_REP = "gsenpaie.contrat.representant";
+const OU: Record<string, string> = {
+  entreprise: "Menu Entreprise › « Contrats de travail » et coordonnées",
+  salarie: "Fiche du salarié (Employés › ✏️)",
+  contrat: "Contrat (bouton ✏️ de cette page)",
+};
 
-function GenererContratModal({ emp, contrat, entreprise, onClose }: { emp: Employee; contrat: Contrat; entreprise: Entreprise; onClose: () => void }) {
-  const memo = (() => { try { return JSON.parse(localStorage.getItem(CLE_REP) || "{}") as { representant?: string; qualite?: string }; } catch { return {}; } })();
-  const [representant, setRep] = useState(memo.representant || "");
-  const [qualite, setQualite] = useState(memo.qualite || "Directeur Général");
-  const [motifCdd, setMotif] = useState("");
-  const [diplome, setDiplome] = useState("");
-  const [mission, setMission] = useState(emp.fonction || "");
-  const [teletravail, setTele] = useState(false);
+function GenererContratModal({ emp, contrat, entreprise, onClose, onModifier, onGenere }: {
+  emp: Employee; contrat: Contrat; entreprise: Entreprise; onClose: () => void; onModifier: () => void; onGenere: (id: string) => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState("");
-  const cdd = contrat.type === "CDD";
-  const stage = contrat.type === "Stage";
-  const options: ContratOptions = { representant, qualiteRepresentant: qualite, motifCdd, diplome, missionStage: mission, teletravail };
-  const manque = cdd && !motifCdd.trim() ? "Le motif du CDD est obligatoire." : "";
+  const manquants = champsManquantsContrat(emp, contrat, entreprise);
+  const complet = manquants.length === 0;
+  const groupes = (["entreprise", "salarie", "contrat"] as const).map((ou) => ({ ou, champs: manquants.filter((m) => m.ou === ou) })).filter((g) => g.champs.length > 0);
 
-  const memoriser = () => { try { localStorage.setItem(CLE_REP, JSON.stringify({ representant, qualite })); } catch { /* stockage indisponible */ } };
+  // Le téléchargement vaut remise du contrat pour signature : la date d'édition est enregistrée.
   const pdf = async () => {
-    setBusy(true); setErreur(""); memoriser();
-    try { await exportHtmlToPdf(buildContratHtml(emp, contrat, entreprise, options), nomFichierContrat(contrat, "pdf"), { paginerParBlocs: true }); onClose(); }
-    catch { setErreur("Impossible de générer le PDF. Réessayez ou téléchargez la version Word."); }
+    setBusy(true); setErreur("");
+    try {
+      await exportHtmlToPdf(buildContratHtml(emp, contrat, entreprise), nomFichierContrat(contrat, "pdf"), { paginerParBlocs: true });
+      await onGenere(contrat.id); onClose();
+    } catch { setErreur("Impossible de générer le PDF. Réessayez ou téléchargez la version Word."); }
     finally { setBusy(false); }
   };
-  const word = () => { memoriser(); telechargerContratWord(buildContratHtml(emp, contrat, entreprise, options), nomFichierContrat(contrat, "doc")); onClose(); };
+  const word = async () => {
+    telechargerContratWord(buildContratHtml(emp, contrat, entreprise), nomFichierContrat(contrat, "doc"));
+    await onGenere(contrat.id); onClose();
+  };
 
   return (
-    <Modal title={`Télécharger le contrat ${contrat.type} — ${emp.nom} ${emp.prenom}`} onClose={onClose} width={560}>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Représentant de l'employeur"><input value={representant} onChange={(e) => setRep(e.target.value)} className={inputClass} placeholder="Nom et prénom" /></Field>
-        <Field label="Qualité"><input value={qualite} onChange={(e) => setQualite(e.target.value)} className={inputClass} /></Field>
-      </div>
-      {cdd && <Field label="Motif du CDD (obligatoire)"><textarea value={motifCdd} onChange={(e) => setMotif(e.target.value)} rows={2} className={inputClass} placeholder="Ex. : remplacement de M. X absent ; surcroît temporaire d'activité ; mission déterminée…" /></Field>}
-      {stage && (
-        <>
-          <Field label="Mission / poste du stagiaire"><input value={mission} onChange={(e) => setMission(e.target.value)} className={inputClass} /></Field>
-          <Field label="Diplôme préparé ou obtenu"><input value={diplome} onChange={(e) => setDiplome(e.target.value)} className={inputClass} placeholder="Ex. : Licence professionnelle en génie logiciel" /></Field>
-          <label className="flex items-center gap-2 text-[12px] text-foreground mb-3"><input type="checkbox" checked={teletravail} onChange={(e) => setTele(e.target.checked)} /> Stage effectué en télétravail</label>
-        </>
+    <Modal title={`Contrat ${contrat.type} — ${emp.nom} ${emp.prenom}`} onClose={onClose} width={560}>
+      {complet ? (
+        <div className="text-[12px] text-foreground mb-3">
+          <div className="text-primary font-bold mb-1">✅ Toutes les informations sont renseignées.</div>
+          Le contrat est généré à partir des fiches de l'application, sans champ à compléter : il est prêt à être imprimé et signé.
+          {contrat.genereLe && <div className="text-muted-foreground text-[11px] mt-1">Dernière édition le {new Date(contrat.genereLe).toLocaleDateString("fr-FR")}.</div>}
+        </div>
+      ) : (
+        <div className="text-[12px] text-foreground mb-3">
+          <div className="text-destructive font-bold mb-2">⛔ Informations manquantes : à compléter avant de télécharger.</div>
+          {groupes.map((g) => (
+            <div key={g.ou} className="mb-2">
+              <div className="text-muted-foreground text-[11px]">{OU[g.ou]}</div>
+              <ul className="list-disc ml-5">{g.champs.map((c) => <li key={c.libelle}>{c.libelle}</li>)}</ul>
+            </div>
+          ))}
+        </div>
       )}
-      <div className="text-muted-foreground text-[10px] mb-2">Ces informations figurent uniquement dans le document téléchargé. Les champs laissés vides apparaissent en pointillés, à compléter à la main.</div>
-      {(manque || erreur) && <div className="text-destructive text-[11px] mb-2">{manque || erreur}</div>}
-      <div className="flex gap-3 justify-end mt-3">
-        <button onClick={onClose} className="px-4 py-2 border border-muted-foreground text-muted-foreground rounded-lg font-bold text-[13px]">Annuler</button>
-        <button onClick={word} disabled={!!manque} className="px-4 py-2 border border-primary text-primary rounded-lg font-bold text-[13px] disabled:opacity-40">📄 Word (modifiable)</button>
-        <button onClick={pdf} disabled={busy || !!manque} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-bold text-[13px] disabled:opacity-40">{busy ? "Génération…" : "⬇️ PDF"}</button>
+      {erreur && <div className="text-destructive text-[11px] mb-2">{erreur}</div>}
+      <div className="flex gap-3 justify-end mt-3 flex-wrap">
+        <button onClick={onClose} className="px-4 py-2 border border-muted-foreground text-muted-foreground rounded-lg font-bold text-[13px]">Fermer</button>
+        {!complet && manquants.some((m) => m.ou === "contrat") && <button onClick={onModifier} className="px-4 py-2 border border-primary text-primary rounded-lg font-bold text-[13px]">✏️ Compléter le contrat</button>}
+        <button onClick={word} disabled={!complet} className="px-4 py-2 border border-primary text-primary rounded-lg font-bold text-[13px] disabled:opacity-40">📄 Word (modifiable)</button>
+        <button onClick={pdf} disabled={busy || !complet} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-bold text-[13px] disabled:opacity-40">{busy ? "Génération…" : "⬇️ PDF à signer"}</button>
       </div>
     </Modal>
   );
@@ -147,6 +155,13 @@ function ContratForm({ initial, employees, autresContrats = [], onClose, onSave 
   const [lieuTravail, setLT] = useState(initial?.lieuTravail || "Dakar");
   const [remuneration, setRem] = useState(initial?.remuneration || (() => { const e = empDe(initial?.matricule || employees[0]?.matricule || ""); return e ? (e.salaireBase || 0) + (e.sursalaire || 0) : 0; })());
   const [clausesParticulieres, setCP] = useState(initial?.clausesParticulieres || "");
+  const [motif, setMotif] = useState(initial?.motif || "");
+  const [diplome, setDiplome] = useState(initial?.diplome || "");
+  const [mission, setMission] = useState(initial?.mission || empDe(initial?.matricule || employees[0]?.matricule || "")?.fonction || "");
+  const [teletravail, setTele] = useState(initial?.teletravail || false);
+  const [horaires, setHoraires] = useState(initial?.horaires || "");
+  const [lieuSignature, setLS] = useState(initial?.lieuSignature || "Dakar");
+  const [dateSignature, setDS] = useState(initial?.dateSignature || "");
 
   const controle = controlerContrat(
     { id: initial?.id, matricule, type, dateDebut, dateFin: dateFin || null, periodeEssaiMois },
@@ -179,6 +194,22 @@ function ContratForm({ initial, employees, autresContrats = [], onClose, onSave 
         <Field label="Rémunération brute (FCFA)"><input type="number" value={remuneration} onChange={(e) => setRem(+e.target.value)} className={inputClass} /></Field>
       </div>
       <Field label="Lieu de travail"><input value={lieuTravail} onChange={(e) => setLT(e.target.value)} className={inputClass} /></Field>
+      {type === "CDD" && <Field label="Motif du CDD (obligatoire)"><textarea value={motif} onChange={(e) => setMotif(e.target.value)} rows={2} className={inputClass} placeholder="Ex. : remplacement de M. X absent ; surcroît temporaire d'activité ; mission déterminée…" /></Field>}
+      {type === "Stage" && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Mission / poste du stagiaire"><input value={mission} onChange={(e) => setMission(e.target.value)} className={inputClass} /></Field>
+            <Field label="Diplôme préparé ou obtenu"><input value={diplome} onChange={(e) => setDiplome(e.target.value)} className={inputClass} placeholder="Ex. : Licence en génie logiciel" /></Field>
+          </div>
+          <label className="flex items-center gap-2 text-[12px] text-foreground mb-3"><input type="checkbox" checked={teletravail} onChange={(e) => setTele(e.target.checked)} /> Stage effectué en télétravail</label>
+        </>
+      )}
+      {type !== "CDI" && <Field label={type === "Stage" ? "Horaires du stage (obligatoire)" : "Horaires de travail (facultatif)"}><input value={horaires} onChange={(e) => setHoraires(e.target.value)} className={inputClass} placeholder="Ex. : du lundi au vendredi, de 9h à 17h" /></Field>}
+      {type === "CDI" && <Field label="Horaires de travail (facultatif)"><input value={horaires} onChange={(e) => setHoraires(e.target.value)} className={inputClass} placeholder="Vide = 40 heures par semaine" /></Field>}
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Lieu de signature"><input value={lieuSignature} onChange={(e) => setLS(e.target.value)} className={inputClass} /></Field>
+        <Field label="Date de signature"><input type="date" value={dateSignature || ""} onChange={(e) => setDS(e.target.value)} className={inputClass} /></Field>
+      </div>
       <Field label="Clauses particulières"><textarea value={clausesParticulieres} onChange={(e) => setCP(e.target.value)} className={inputClass} rows={3} /></Field>
       {(controle.erreurs.length > 0 || controle.alertes.length > 0) && (
         <div className="mt-2 space-y-1 text-[11px]">
@@ -188,7 +219,9 @@ function ContratForm({ initial, employees, autresContrats = [], onClose, onSave 
       )}
       <div className="flex gap-3 justify-end mt-3">
         <button onClick={onClose} className="px-4 py-2 border border-muted-foreground text-muted-foreground rounded-lg font-bold text-[13px]">Annuler</button>
-        <button onClick={() => onSave({ id: initial?.id, matricule, type, dateDebut, dateFin: dateFin || null, periodeEssaiMois, lieuTravail, remuneration, clausesParticulieres })}
+        <button onClick={() => onSave({ id: initial?.id, matricule, type, dateDebut, dateFin: dateFin || null, periodeEssaiMois, lieuTravail, remuneration, clausesParticulieres,
+          motif: type === "CDD" ? motif : "", diplome: type === "Stage" ? diplome : "", mission: type === "Stage" ? mission : "", teletravail: type === "Stage" && teletravail,
+          horaires, lieuSignature, dateSignature: dateSignature || dateDebut || null, genereLe: initial?.genereLe ?? null })}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-bold text-[13px] disabled:opacity-40" disabled={!matricule || !dateDebut || ((type === "Stage") && !dateFin) || controle.erreurs.length > 0}>
           💾 Enregistrer
         </button>

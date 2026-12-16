@@ -20,6 +20,10 @@ export interface ContratOptions {
   teletravail?: boolean;
   /** Lieu de signature, par défaut Dakar */
   lieuSignature?: string;
+  /** Date de signature (AAAA-MM-JJ), par défaut la date de début */
+  dateSignature?: string;
+  /** Horaires de travail ou de stage */
+  horaires?: string;
 }
 
 const PT = "...............................";
@@ -60,7 +64,7 @@ function representant(ent: Entreprise, o: ContratOptions) {
 
 function employeurPhrase(ent: Entreprise, o: ContratOptions): string {
   const { rep, qualite } = representant(ent, o);
-  return `L'entreprise <b>${e(ent.nom || PT)}</b>${ent.ninea ? `, NINEA ${e(ent.ninea)}` : ""}${ent.rccm ? `, RCCM ${e(ent.rccm)}` : ""}, dont le siège se trouve à ${v(ent.adresse)}, représentée aux fins des présentes par ${rep ? `M. <b>${e(rep)}</b>` : PT}, en sa qualité de <b>${e(qualite)}</b>`;
+  return `L'entreprise <b>${e(ent.nom || PT)}</b>${ent.formeJuridique ? `, ${e(ent.formeJuridique)}${ent.capital ? ` au capital de ${e(ent.capital)}` : ""}` : ""}${ent.ninea ? `, NINEA ${e(ent.ninea)}` : ""}${ent.rccm ? `, RCCM ${e(ent.rccm)}` : ""}, dont le siège se trouve à ${v(ent.adresse)}, représentée aux fins des présentes par ${rep ? `M. <b>${e(rep)}</b>` : PT}, en sa qualité de <b>${e(qualite)}</b>`;
 }
 
 function remunerationLignes(emp: Employee, c: Contrat) {
@@ -92,14 +96,16 @@ function contratTravail(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOp
     blk(`<p style="text-align:center;margin:0;"><b>ET</b></p>`),
     blk(`Nom et prénoms du travailleur : ${v(`${emp.nom} ${emp.prenom}`)}<br/>
       Date et lieu de naissance : ${v(`${dateFr(emp.dateNaissance)}${emp.lieuNaissance ? " à " + emp.lieuNaissance : ""}`)}<br/>
+      Fils/Fille de : ${v(emp.filiationPere)} et de ${v(emp.filiationMere)}<br/>
+      Carte nationale d'identité n° : ${v(emp.numeroCni)}<br/>
       Nationalité : ${v(emp.nationalite)}<br/>
       Situation de famille : ${v(emp.situationFamille)}${emp.enfants ? `, ${e(emp.enfants)} enfant(s)` : ""}<br/>
-      Adresse complète : ${v(emp.adresse)}<br/>
+      Adresse complète : ${v(emp.residence || emp.adresse)}<br/>
       Profession : ${v(emp.fonction)}<br/>
       Date de l'engagement : <b>${dateFr(c.dateDebut)}</b><br/>
       Classification professionnelle : ${v(emp.categorie)}<br/>
       Convention collective : ${v(emp.convention)}<br/>
-      Durée de travail : <b>${cdd ? `déterminée (jusqu'au ${dateFr(c.dateFin)})` : "indéterminée"}</b> — 40 heures par semaine (173,33 heures par mois)<br/>
+      Durée de travail : <b>${cdd ? `déterminée (jusqu'au ${dateFr(c.dateFin)})` : "indéterminée"}</b> — ${o.horaires?.trim() ? e(o.horaires.trim()) : "40 heures par semaine (173,33 heures par mois)"}<br/>
       Ci-après dénommé(e) « <b>Le Travailleur</b> », <b>D'AUTRE PART,</b>`),
     blk(`<b>Il a été convenu et arrêté ce qui suit :</b>`),
     A("OBJET DU CONTRAT", `Le présent contrat a pour objet de définir les droits et les obligations des contractants pendant la durée des fonctions que le travailleur exercera au service de l'entreprise au regard ${REF_CODE}.`),
@@ -126,7 +132,7 @@ function contratTravail(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOp
   }
   parts.push(
     A("LITIGES – CONTESTATIONS", `Toutes contestations, tous litiges relatifs à l'interprétation ou à l'exécution du présent contrat doivent faire l'objet d'un règlement amiable. Au cas où un tel règlement ne peut être obtenu à propos du différend, compétence est donnée aux juridictions sociales de Dakar.`),
-    blk(`<div style="text-align:right;">Fait en <b>quatre (4) exemplaires</b> à ${e(lieu)}, le ${dateFr(c.dateDebut)}.</div>`),
+    blk(`<div style="text-align:right;">Fait en <b>quatre (4) exemplaires</b> à ${e(lieu)}, le ${dateFr(o.dateSignature || c.dateDebut)}.</div>`),
     signatures([
       { titre: "Le Travailleur", note: "(Signature précédée de la mention manuscrite « Lu et approuvé »)" },
       { titre: "L'Inspecteur du Travail" },
@@ -150,8 +156,8 @@ function contratStage(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOpti
   let n = 0;
   const A = (titre: string, corps: string) => art(++n, titre, corps);
   const mode = o.teletravail
-    ? `Le stage s'effectuera exclusivement en <b>télétravail</b>. ${Stag} réalisera ses missions depuis son lieu de résidence ou tout autre lieu approprié garantissant des conditions optimales de confidentialité, de sécurité et de productivité. ${Stag} demeure tenu${f ? "e" : ""} de se rendre disponible à distance durant les plages horaires convenues avec l'Employeur et de répondre promptement à ses sollicitations. ${f ? "Elle" : "Il"} pourra être exceptionnellement convoqué${f ? "e" : ""} à participer, en présentiel, à des réunions, entretiens professionnels ou activités liées au projet, sur demande préalable de l'Employeur.`
-    : `Le stage s'effectuera en <b>présentiel</b> à ${v(c.lieuTravail)}, selon les horaires de travail en vigueur dans l'entreprise. ${Stag} respectera le règlement intérieur et les consignes de sécurité de l'Employeur.`;
+    ? `Le stage s'effectuera exclusivement en <b>télétravail</b>. ${Stag} réalisera ses missions depuis son lieu de résidence ou tout autre lieu approprié garantissant des conditions optimales de confidentialité, de sécurité et de productivité. ${Stag} demeure tenu${f ? "e" : ""} de se rendre disponible à distance durant les plages horaires suivantes : ${v(o.horaires)}, et de répondre promptement aux sollicitations de l'Employeur. ${f ? "Elle" : "Il"} pourra être exceptionnellement convoqué${f ? "e" : ""} à participer, en présentiel, à des réunions, entretiens professionnels ou activités liées au projet, sur demande préalable de l'Employeur.`
+    : `Le stage s'effectuera en <b>présentiel</b> à ${v(c.lieuTravail)}, selon les horaires suivants : ${v(o.horaires)}. ${Stag} respectera le règlement intérieur et les consignes de sécurité de l'Employeur.`;
 
   const signatureBloc = signatures([
     { titre: "Pour l'Employeur", note: `${nomEmployeur}<br/>Nom : ${rep ? e(rep) : PT}<br/>Fonction : ${e(qualite)}<br/>Signature &amp; cachet` },
@@ -166,9 +172,9 @@ function contratStage(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOpti
     blk(`<b>ET</b>`),
     blk(`${civ} : ${v(`${emp.nom} ${emp.prenom}`)}<br/>
       Né${f ? "e" : ""} le : ${v(dateFr(emp.dateNaissance) === "—" ? "" : dateFr(emp.dateNaissance))}${emp.lieuNaissance ? ` à <b>${e(emp.lieuNaissance)}</b>` : ""}<br/>
-      Demeurant : ${v(emp.adresse)}<br/>
+      Demeurant : ${v(emp.residence || emp.adresse)}<br/>
       Téléphone : ${v(emp.telephone)}<br/>
-      Carte d'identité n° : ${PT}<br/>
+      Carte d'identité n° : ${v(emp.numeroCni)}<br/>
       <i>D'autre part,</i>`),
     A("Objet", `Le présent contrat a pour objet de définir les conditions selon lesquelles ${stag} effectuera un stage en entreprise au sein de ${nomEmployeur} en qualité de ${v(mission)}, en vue de sa montée en compétence professionnelle.`),
     A("Durée", `DURÉE : du <b>${dateFr(c.dateDebut)}</b> au <b>${dateFr(c.dateFin)}</b>.<br/>DIPLÔME PRÉPARÉ OU OBTENU : ${v(o.diplome)}.`),
@@ -181,7 +187,7 @@ function contratStage(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOpti
     A("Clause particulière", `Le présent contrat ne constitue pas une garantie d'embauche permanente. Toutefois, en cas de performance jugée satisfaisante et selon les besoins de l'entreprise, une proposition de contrat permanent pourra être envisagée. À défaut, ${stag} devra cesser ses fonctions à l'issue du présent contrat de stage.${c.clausesParticulieres?.trim() ? `<br/>${e(c.clausesParticulieres.trim()).replace(/\n/g, "<br/>")}` : ""}`),
     A("Clause de confidentialité", `Le présent contrat de stage est assorti d'un Accord de Confidentialité (Annexe 1). Cet accord entre en vigueur automatiquement et immédiatement à la date de signature du présent contrat, et s'applique pendant toute la durée du stage ainsi qu'après sa cessation, conformément aux dispositions dudit accord. La signature du présent contrat vaut acceptation intégrale des obligations de confidentialité par ${stag}.`),
     A("Droit applicable", `Le présent contrat est régi par le droit sénégalais. Tout litige sera soumis aux juridictions compétentes de Dakar.`),
-    blk(`<b>SIGNATURES</b><br/>Fait à ${e(lieu)}, le ${dateFr(c.dateDebut)}<br/>En deux (2) exemplaires originaux`),
+    blk(`<b>SIGNATURES</b><br/>Fait à ${e(lieu)}, le ${dateFr(o.dateSignature || c.dateDebut)}<br/>En deux (2) exemplaires originaux`),
     signatureBloc,
   ].join("");
 
@@ -200,16 +206,52 @@ function contratStage(emp: Employee, c: Contrat, ent: Entreprise, o: ContratOpti
     A("Durée et maintien de l'obligation", `L'obligation de confidentialité demeure en vigueur durant le stage et pendant trois (3) ans après sa cessation, quelle qu'en soit la cause.`),
     A("Sanctions en cas de violation", `Toute divulgation non autorisée pourra entraîner : la rupture immédiate du stage, sans préavis ; des poursuites civiles et/ou pénales ; la réparation financière du préjudice subi.`),
     A("Loi applicable et juridiction", `Le présent Accord est régi par le droit sénégalais. Les Parties s'efforceront de résoudre à l'amiable tout différend avant recours aux juridictions compétentes de Dakar.`),
-    blk(`<b>SIGNATURES</b><br/>Fait à ${e(lieu)}, le ${dateFr(c.dateDebut)}<br/>En deux (2) exemplaires originaux`),
+    blk(`<b>SIGNATURES</b><br/>Fait à ${e(lieu)}, le ${dateFr(o.dateSignature || c.dateDebut)}<br/>En deux (2) exemplaires originaux`),
     signatureBloc,
   ].join("");
 
   return `<div class="page" style="${STYLE.page}">${principal}</div><div class="page" style="${STYLE.page}">${annexe}</div>`;
 }
 
+/** Toutes les données du contrat viennent de l'application (fiches entreprise, salarié et contrat) ; `options` peut les remplacer. */
+function optionsDepuisDonnees(c: Contrat, ent: Entreprise, options: ContratOptions): ContratOptions {
+  return {
+    representant: ent.representant, qualiteRepresentant: ent.qualiteRepresentant,
+    motifCdd: c.motif, diplome: c.diplome, missionStage: c.mission, teletravail: c.teletravail,
+    lieuSignature: c.lieuSignature, horaires: c.horaires, dateSignature: c.dateSignature || undefined,
+    ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)),
+  };
+}
+
 /** HTML du contrat (CDI, CDD ou Stage) prêt à être converti en PDF ou en document Word */
 export function buildContratHtml(emp: Employee, c: Contrat, ent: Entreprise, options: ContratOptions = {}): string {
-  return c.type === "Stage" ? contratStage(emp, c, ent, options) : contratTravail(emp, c, ent, options);
+  const o = optionsDepuisDonnees(c, ent, options);
+  return c.type === "Stage" ? contratStage(emp, c, ent, o) : contratTravail(emp, c, ent, o);
+}
+
+export type OuSaisir = "entreprise" | "salarie" | "contrat";
+export interface ChampManquant { libelle: string; ou: OuSaisir }
+
+/** Informations indispensables pour que le contrat soit complet et prêt à signer (aucun pointillé). */
+export function champsManquantsContrat(emp: Employee, c: Contrat, ent: Entreprise): ChampManquant[] {
+  const m: ChampManquant[] = [];
+  const vide = (x: unknown) => !String(x ?? "").trim();
+  const cdd = c.type === "CDD", stage = c.type === "Stage";
+  const E = (libelle: string, x: unknown) => { if (vide(x)) m.push({ libelle, ou: "entreprise" }); };
+  const S = (libelle: string, x: unknown) => { if (vide(x)) m.push({ libelle, ou: "salarie" }); };
+  const C = (libelle: string, x: unknown) => { if (vide(x)) m.push({ libelle, ou: "contrat" }); };
+  E("Nom de l'entreprise", ent.nom); E("Adresse du siège", ent.adresse); E("NINEA", ent.ninea); E("RCCM", ent.rccm);
+  E("Représentant légal", ent.representant); E("Qualité du représentant", ent.qualiteRepresentant);
+  S("Date de naissance", emp.dateNaissance); S("Lieu de naissance", emp.lieuNaissance); S("Nationalité", emp.nationalite);
+  S("Adresse", emp.adresse); S("Numéro de carte d'identité", emp.numeroCni); S("Poste / fonction", emp.fonction);
+  if (stage) S("Téléphone", emp.telephone); else { S("Filiation : nom du père", emp.filiationPere); S("Filiation : nom de la mère", emp.filiationMere); }
+  C("Date de début", c.dateDebut); C("Lieu de travail", c.lieuTravail);
+  if (!(c.remuneration > 0)) m.push({ libelle: "Rémunération", ou: "contrat" });
+  if (cdd || stage) C("Date de fin", c.dateFin);
+  if (cdd) C("Motif du CDD", c.motif);
+  if (stage) { C("Diplôme préparé ou obtenu", c.diplome); C("Mission du stagiaire", c.mission); C("Horaires du stage", c.horaires); }
+  C("Lieu de signature", c.lieuSignature); C("Date de signature", c.dateSignature);
+  return m;
 }
 
 /** Nom de fichier : contrat_CDI_MATRICULE (sans caractères spéciaux) */

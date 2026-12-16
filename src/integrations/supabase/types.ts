@@ -299,6 +299,14 @@ export type Database = {
           type: string
           updated_at: string
           user_id: string
+          diplome: string
+          genere_le: string | null
+          horaires: string
+          lieu_signature: string
+          date_signature: string | null
+          mission: string
+          motif: string
+          teletravail: boolean
         }
         ComputedFields: never
         Insert: {
@@ -315,6 +323,14 @@ export type Database = {
           type?: string
           updated_at?: string
           user_id: string
+          diplome?: string
+          genere_le?: string | null
+          horaires?: string
+          lieu_signature?: string
+          date_signature?: string | null
+          mission?: string
+          motif?: string
+          teletravail?: boolean
         }
         Update: {
           clauses_particulieres?: string | null
@@ -330,6 +346,14 @@ export type Database = {
           type?: string
           updated_at?: string
           user_id?: string
+          diplome?: string
+          genere_le?: string | null
+          horaires?: string
+          lieu_signature?: string
+          date_signature?: string | null
+          mission?: string
+          motif?: string
+          teletravail?: boolean
         }
         Relationships: [
           {
@@ -537,6 +561,10 @@ export type Database = {
           telephone: string | null
           updated_at: string
           user_id: string
+          numero_cni: string
+          filiation_pere: string
+          filiation_mere: string
+          residence: string
         }
         ComputedFields: never
         Insert: {
@@ -591,6 +619,10 @@ export type Database = {
           telephone?: string | null
           updated_at?: string
           user_id: string
+          numero_cni?: string
+          filiation_pere?: string
+          filiation_mere?: string
+          residence?: string
         }
         Update: {
           adresse?: string | null
@@ -644,6 +676,10 @@ export type Database = {
           telephone?: string | null
           updated_at?: string
           user_id?: string
+          numero_cni?: string
+          filiation_pere?: string
+          filiation_mere?: string
+          residence?: string
         }
         Relationships: [
           {
@@ -753,6 +789,10 @@ export type Database = {
           telephone: string | null
           updated_at: string
           user_id: string
+          forme_juridique: string
+          capital: string
+          representant_nom: string
+          representant_qualite: string
         }
         ComputedFields: never
         Insert: {
@@ -768,6 +808,10 @@ export type Database = {
           telephone?: string | null
           updated_at?: string
           user_id: string
+          forme_juridique?: string
+          capital?: string
+          representant_nom?: string
+          representant_qualite?: string
         }
         Update: {
           adresse?: string | null
@@ -782,6 +826,10 @@ export type Database = {
           telephone?: string | null
           updated_at?: string
           user_id?: string
+          forme_juridique?: string
+          capital?: string
+          representant_nom?: string
+          representant_qualite?: string
         }
         Relationships: []
       }
