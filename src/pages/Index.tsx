@@ -41,6 +41,7 @@ import { buildAlerts } from "@/lib/alerts";
 import { SecuritePage } from "@/components/senpaie/SecuritePage";
 import { AuditPage } from "@/components/senpaie/AuditPage";
 import { DEMO_EMPLOYEES, isDemoEmployee } from "@/lib/demoData";
+import { sansContratValide } from "@/lib/contratValide";
 import { resteVariables, remiseAZeroVariables, ELEMENTS_VARIABLES } from "@/lib/payroll";
 import { EmployeePortal } from "@/components/senpaie/EmployeePortal";
 import { estCompteDemo } from "@/lib/demo";
@@ -54,7 +55,7 @@ const Index = () => {
   const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory } = useConventions(user?.id, entrepriseId);
   const { history, saveSnapshot, deleteSnapshot } = usePayrollHistory(user?.id, entrepriseId);
   const { conges } = useConges(user?.id, entrepriseId);
-  const { contrats } = useContrats(user?.id, entrepriseId);
+  const { contrats, loading: contratsLoading } = useContrats(user?.id, entrepriseId);
   const { avances, refetch: refreshAvances } = useAvances(entrepriseId);
   const isMobile = useIsMobile();
   const { theme, toggleTheme } = useTheme();
@@ -208,6 +209,13 @@ const Index = () => {
         showToast(`🔒 ${MOIS[mois]} ${annee} est déjà clôturé. Rouvrez-le depuis le tableau de bord pour le refaire.`);
         return;
       }
+    }
+    // Aucun bulletin sans contrat valide : la clôture est refusée tant qu'un salarié n'en a pas
+    if (contratsLoading) { showToast("⏳ Chargement des contrats en cours, réessayez dans un instant."); return; }
+    const sansContrat = sansContratValide(allPaies, contrats, mois, annee, isDemoEmployee);
+    if (sansContrat.length) {
+      showToast(`⛔ Clôture impossible : pas de contrat valide en ${MOIS[mois]} ${annee} pour ${sansContrat.map((e) => `${e.prenom} ${e.nom}`).join(", ")}. Créez ou prolongez leur contrat dans « Contrats ».`);
+      return;
     }
     if (!(await confirmer(`Clôturer ${MOIS[mois]} ${annee} et figer ${allPaies.length} bulletin(s) ?\nLes absences, heures supplémentaires et paniers saisis seront remis à zéro pour le mois suivant.`))) return;
     await saveSnapshot(mois, annee, totaux, allPaies.length);
@@ -372,7 +380,14 @@ const Index = () => {
             {activeTab === "employes" && (
               <EmployeeList employees={filtered} search={search} onSearchChange={setSearch}
                 onAdd={() => setShowForm("new")} onEdit={(emp) => setShowForm(emp)}
-                onDelete={(mat) => setShowDel(mat)} onBulletin={(emp) => setShowBulletin(emp)}
+                onDelete={(mat) => setShowDel(mat)} onBulletin={(emp) => {
+                  const d = new Date();
+                  if (!contratsLoading && sansContratValide([emp], contrats, d.getMonth(), d.getFullYear(), isDemoEmployee).length) {
+                    showToast(`⛔ Aucun bulletin pour ${emp.prenom} ${emp.nom} : pas de contrat valide en ${MOIS[d.getMonth()]} ${d.getFullYear()}. Créez-le dans « Contrats ».`);
+                    return;
+                  }
+                  setShowBulletin(emp);
+                }}
                 canWrite={canWriteEmployees}
                 tous={allPaies} archived={archived} onRestore={async (m) => { await restoreEmployee(m); showToast("♻️ Employé restauré"); }}
                 onImport={canWriteEmployees ? handleImportEmps : undefined} />
