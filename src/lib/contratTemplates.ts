@@ -244,7 +244,7 @@ export function champsManquantsContrat(emp: Employee, c: Contrat, ent: Entrepris
   E("Représentant légal", ent.representant); E("Qualité du représentant", ent.qualiteRepresentant);
   S("Date de naissance", emp.dateNaissance); S("Lieu de naissance", emp.lieuNaissance); S("Nationalité", emp.nationalite);
   S("Adresse", emp.adresse); S("Numéro de carte d'identité", emp.numeroCni); S("Poste / fonction", emp.fonction);
-  if (stage) S("Téléphone", emp.telephone); else { S("Filiation : nom du père", emp.filiationPere); S("Filiation : nom de la mère", emp.filiationMere); }
+  if (stage) S("Téléphone", emp.telephone); else { S("Classification professionnelle (catégorie)", emp.categorie); S("Filiation : nom du père", emp.filiationPere); S("Filiation : nom de la mère", emp.filiationMere); }
   C("Date de début", c.dateDebut); C("Lieu de travail", c.lieuTravail);
   if (!(c.remuneration > 0)) m.push({ libelle: "Rémunération", ou: "contrat" });
   if (cdd || stage) C("Date de fin", c.dateFin);
