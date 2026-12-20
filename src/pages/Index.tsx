@@ -101,6 +101,15 @@ const Index = () => {
   // Compte de démonstration : les salariés d'exemple sont chargés automatiquement à la première ouverture
   const compteDemo = estCompteDemo(user?.email);
   const demoChargee = useRef(false);
+  // Démo partagée : remise à zéro au plus une fois par 24 h (côté base) ; si elle a eu lieu, on recharge les données affichées
+  const demoReinit = useRef(false);
+  useEffect(() => {
+    if (!compteDemo || !entrepriseId || demoReinit.current) return;
+    demoReinit.current = true;
+    supabase.rpc("reinitialiser_compte_demo" as never).then(({ data, error }) => {
+      if (!error && data === true) window.location.reload();
+    });
+  }, [compteDemo, entrepriseId]);
   useEffect(() => {
     if (!compteDemo || empLoading || !entrepriseId || employees.length > 0 || demoChargee.current) return;
     demoChargee.current = true;

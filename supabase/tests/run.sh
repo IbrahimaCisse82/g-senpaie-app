@@ -11,3 +11,4 @@ for f in $(ls ../migrations/*.sql | sort); do
 done
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f isolation.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f attaque.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f demo.sql
