@@ -17,7 +17,6 @@ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS
 DECLARE
   v_ent uuid[];
   v_derniere timestamptz;
-  t text;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id = auth.uid() AND lower(email) = 'demo@g-senpaie.app') THEN
     RAISE EXCEPTION 'Réservé au compte de démonstration' USING ERRCODE = 'insufficient_privilege';
@@ -28,11 +27,12 @@ BEGIN
   SELECT array_agg(entreprise_id) INTO v_ent FROM public.entreprise_members WHERE user_id = auth.uid();
   IF v_ent IS NULL THEN RETURN false; END IF;
 
-  FOREACH t IN ARRAY ARRAY['contrats','conges','avances_pret','bulletins_mois','payroll_history','attestations_log'] LOOP
-    IF to_regclass('public.' || t) IS NOT NULL THEN
-      EXECUTE format('DELETE FROM public.%I WHERE entreprise_id = ANY($1)', t) USING v_ent;
-    END IF;
-  END LOOP;
+  DELETE FROM public.contrats        WHERE entreprise_id = ANY(v_ent);
+  DELETE FROM public.conges          WHERE entreprise_id = ANY(v_ent);
+  DELETE FROM public.avances_pret    WHERE entreprise_id = ANY(v_ent);
+  DELETE FROM public.bulletins_mois  WHERE entreprise_id = ANY(v_ent);
+  DELETE FROM public.payroll_history WHERE entreprise_id = ANY(v_ent);
+  DELETE FROM public.attestations_log WHERE entreprise_id = ANY(v_ent);
   DELETE FROM public.employees WHERE entreprise_id = ANY(v_ent) AND matricule NOT LIKE 'DEMO-%';
 
   INSERT INTO public.demo_reset (id, derniere_at) VALUES (true, now())
