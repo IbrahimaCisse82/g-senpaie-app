@@ -13,7 +13,8 @@ import { useConges, useContrats } from "@/hooks/useRH";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTheme } from "@/hooks/useTheme";
 import { Dashboard } from "@/components/senpaie/Dashboard";
-import { EmployeeList, EmployeeForm } from "@/components/senpaie/EmployeeList";
+import { EmployeeList } from "@/components/senpaie/EmployeeList";
+import { EmployeeForm } from "@/components/senpaie/EmployeeForm";
 const BulletinModal = lazy(() => import("@/components/senpaie/BulletinModal").then((m) => ({ default: m.BulletinModal })));
 const ClotureMoisPanel = lazy(() => import("@/components/senpaie/ClotureMoisPanel"));
 const Parametres = lazy(() => import("@/components/senpaie/Parametres").then((m) => ({ default: m.Parametres })));
@@ -42,6 +43,7 @@ import { SecuritePage } from "@/components/senpaie/SecuritePage";
 import { AuditPage } from "@/components/senpaie/AuditPage";
 import { DEMO_EMPLOYEES, isDemoEmployee } from "@/lib/demoData";
 import { sansContratValide } from "@/lib/contratValide";
+import { figerBulletinsMois, solderEcheancesRetenues } from "@/lib/cloture";
 import { resteVariables, remiseAZeroVariables, ELEMENTS_VARIABLES } from "@/lib/payroll";
 import { EmployeePortal } from "@/components/senpaie/EmployeePortal";
 import { estCompteDemo } from "@/lib/demo";
@@ -220,30 +222,11 @@ const Index = () => {
     if (!(await confirmer(`Clôturer ${MOIS[mois]} ${annee} et figer ${allPaies.length} bulletin(s) ?\nLes absences, heures supplémentaires et paniers saisis seront remis à zéro pour le mois suivant.`))) return;
     await saveSnapshot(mois, annee, totaux, allPaies.length);
     if (entrepriseId && allPaies.length) {
-      const payload = allPaies.map((e) => ({
-        entreprise_id: entrepriseId, mois, annee,
-        matricule: e.matricule,
-        nom_complet: `${e.prenom} ${e.nom}`,
-        email: e.email?.trim() || null,
-        brut: Math.round(e.paie.brut),
-        net: Math.round(e.paie.net),
-        // Montants figés + éléments variables saisis ce mois-là (heures, paniers…) pour réafficher le bulletin à l'identique
-        data: JSON.parse(JSON.stringify({ ...e.paie, variables: Object.fromEntries(ELEMENTS_VARIABLES.map((k) => [k, e[k] || 0])) })),
-        statut_envoi: e.email?.trim() ? "en_attente" : "sans_email",
-      }));
-      const { error } = await supabase.from("bulletins_mois").upsert(payload as never, { onConflict: "entreprise_id,mois,annee,matricule" });
-      if (error) { showToast("⚠️ Bulletins non archivés : " + error.message); return; }
+      const erreur = await figerBulletinsMois(entrepriseId, mois, annee, allPaies);
+      if (erreur) { showToast("⚠️ Bulletins non archivés : " + erreur); return; }
     }
     // Les échéances retenues sur les bulletins figés sont marquées payées ; une avance entièrement remboursée est soldée
-    const echeancesRetenues = avances.filter((a) => a.statut === "en_cours")
-      .flatMap((a) => a.echeances.filter((ec) => ec.statut === "en_attente" && ec.mois === mois + 1 && ec.annee === annee).map((ec) => ({ ec, a })));
-    if (echeancesRetenues.length) {
-      await supabase.from("echeances_avance").update({ statut: "paye" } as never).in("id", echeancesRetenues.map((x) => x.ec.id));
-      const soldees = [...new Set(echeancesRetenues.map((x) => x.a))].filter((a) =>
-        a.echeances.every((ec) => ec.statut === "paye" || echeancesRetenues.some((x) => x.ec.id === ec.id)));
-      if (soldees.length) await supabase.from("avances_pret").update({ statut: "solde" } as never).in("id", soldees.map((a) => a.id));
-      await refreshAvances();
-    }
+    if (await solderEcheancesRetenues(avances, mois, annee)) await refreshAvances();
     const aRemettre = employees.filter((e) => resteVariables(e));
     for (const e of aRemettre) await saveEmployee(remiseAZeroVariables(e), false);
     showToast(`💾 ${MOIS[mois]} ${annee} clôturé · ${allPaies.length} bulletin(s) figés${aRemettre.length ? ` · ${aRemettre.length} fiche(s) remise(s) à zéro` : ""}`);

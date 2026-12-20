@@ -51,7 +51,10 @@ const S = __dirname; require('fs').mkdirSync(S + '/sorties', { recursive: true }
     const sel = p.locator('select').first(); await sel.selectOption({ index: 1 }); await p.locator('input[type=date]').first().fill('2026-01-05'); await p.waitForTimeout(300);
     await p.getByRole('button', { name: /Enregistrer/ }).last().click(); await p.waitForTimeout(1200);
     const n = (db.contrats || []).length; const pdfBtn = p.locator('main button', { hasText: /PDF|📄|⬇/ }).first();
-    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), pdfBtn.click()]); return n + ' contrat(s), ' + d.suggestedFilename();
+    // Fiches incomplètes : le téléchargement doit être refusé et les informations manquantes listées (le cas complet est couvert par contrats.cjs)
+    await pdfBtn.click(); await p.waitForTimeout(500);
+    const bloque = await p.getByRole('button', { name: /PDF à signer/ }).isDisabled(); const liste = await p.locator('body').innerText();
+    if (!bloque || !/manquantes/i.test(liste)) throw new Error('le contrat incomplet devrait être bloqué'); return n + ' contrat(s), téléchargement bloqué tant que les infos manquent';
   });
   await step('Sorties : STC + PDF', async () => {
     await go('Sorties & STC'); await p.locator('main button', { hasText: /Diallo|Ndiaye|Sarr|Fall|Gueye/ }).first().click(); await p.waitForTimeout(900);
@@ -65,6 +68,6 @@ const S = __dirname; require('fs').mkdirSync(S + '/sorties', { recursive: true }
   await step('Paramètres : enregistrer', async () => { await go('Paramètres'); await p.locator('main button', { hasText: 'Enregistrer' }).first().click(); await p.waitForTimeout(1000); return (db.payroll_params || []).length + ' ligne(s) params'; });
   await step('Entreprise : enregistrer', async () => { await go('Entreprise'); await p.locator('main button', { hasText: /nregistrer/ }).first().click(); await p.waitForTimeout(1000); return db.entreprises[0].nom; });
   await step('Équipe', async () => { await go('Équipe'); return (await p.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 90); });
-  await step('Assistant IA : question', async () => { await go('Assistant IA'); const ta = p.locator('main textarea, main input[type=text]').first(); await ta.fill('Quel est le SMIG ?'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); return (await p.locator('main').innerText()).replace(/\s+/g, ' ').slice(-120); });
+  await step('Assistant IA : question', async () => { if (!(await p.getByText('Assistant IA').count())) return 'module désactivé (ASSISTANT_IA_ACTIF), ignoré'; await go('Assistant IA'); const ta = p.locator('main textarea, main input[type=text]').first(); await ta.fill('Quel est le SMIG ?'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); return (await p.locator('main').innerText()).replace(/\s+/g, ' ').slice(-120); });
   console.log('FIN erreurs JS:', errs.length); errs.slice(0, 6).forEach(e => console.log(' ', e)); await b.close();
 })();
