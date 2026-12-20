@@ -57,7 +57,7 @@ const Index = () => {
   const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory } = useConventions(user?.id, entrepriseId);
   const { history, saveSnapshot, deleteSnapshot } = usePayrollHistory(user?.id, entrepriseId);
   const { conges } = useConges(user?.id, entrepriseId);
-  const { contrats, loading: contratsLoading } = useContrats(user?.id, entrepriseId);
+  const { contrats, loading: contratsLoading, refetch: refetchContrats } = useContrats(user?.id, entrepriseId);
   const { avances, refetch: refreshAvances } = useAvances(entrepriseId);
   const isMobile = useIsMobile();
   const { theme, toggleTheme } = useTheme();
@@ -250,6 +250,8 @@ const Index = () => {
   };
 
   const handleTabChange = (id: TabId) => {
+    // Les contrats créés ou modifiés dans leur page doivent compter tout de suite pour la règle « pas de bulletin sans contrat valide »
+    if (tab === "contrats") void refetchContrats();
     setTab(id);
     if (isMobile) setSidebarOpen(false);
   };

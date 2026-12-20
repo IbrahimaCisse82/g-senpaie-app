@@ -176,7 +176,7 @@ export function useContrats(userId: string | undefined, entrepriseId: string | n
     await fetchAll();
   }, [fetchAll]);
 
-  return { contrats, loading, save, remove, marquerGenere };
+  return { contrats, loading, save, remove, marquerGenere, refetch: fetchAll };
 }
 
 // ══════════════════════════════════════════════════════════════
