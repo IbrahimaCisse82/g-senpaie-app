@@ -1,5 +1,6 @@
 import type { Employee, PayrollResult } from "./payroll";
 import { fmt } from "./payroll";
+import { SMIG_MENSUEL } from "./constants";
 import type { Conge, Contrat } from "@/hooks/useRH";
 
 export type AlertType = "warning" | "danger" | "info";
@@ -10,7 +11,7 @@ export interface AppAlert {
   message: string;
 }
 
-const SMIG = 64281;
+const SMIG = SMIG_MENSUEL;
 
 /**
  * Construit la liste unifiée des alertes de l'application.

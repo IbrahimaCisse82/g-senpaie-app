@@ -2,11 +2,8 @@ import { useState } from "react";
 import type { Employee, Convention } from "@/lib/payroll";
 import { fmt } from "@/lib/payroll";
 import { Modal, Field, inputClass } from "./Modal";
-import { EMPTY_EMPLOYEE } from "@/lib/constants";
+import { EMPTY_EMPLOYEE, SMIG_MENSUEL } from "@/lib/constants";
 import { ribValide } from "@/lib/virements";
-
-/** SMIG mensuel de référence Sénégal (FCFA) */
-const SMIG_MENSUEL = 64281;
 
 // ── Employee Form ─────────────────────────────────────────────────────────────
 interface EmpFormProps {

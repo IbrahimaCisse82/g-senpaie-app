@@ -440,3 +440,10 @@ export const NAV_ITEMS: { id: TabId; icon: string; label: string }[] = [
   { id: "audit",        icon: "🔍", label: "Journal d'audit" },
   { id: "securite",     icon: "🔐", label: "Sécurité (2FA)" },
 ].filter((n) => ASSISTANT_IA_ACTIF || n.id !== "assistant") as { id: TabId; icon: string; label: string }[];
+
+/**
+ * SMIG mensuel (FCFA), secteur non agricole, applicable depuis le 1er juillet 2023
+ * (décret n° 2023-1710 du 7 août 2023 ; montant annoncé en Conseil des ministres du 14 juin 2023).
+ * Le minimum conventionnel de la catégorie est en pratique plus élevé.
+ */
+export const SMIG_MENSUEL = 64223;
