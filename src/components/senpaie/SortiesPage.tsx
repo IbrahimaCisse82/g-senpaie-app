@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import type { Employee, PayrollParams, Entreprise } from "@/lib/payroll";
 import { calculerPaie, fmt } from "@/lib/payroll";
-import { calculerSTC, calculerSTCNet, soldeConges } from "@/lib/legal";
+import { calculerSTC, calculerSTCNet, soldeConges, type MotifSortie } from "@/lib/legal";
 import type { Conge } from "@/hooks/useRH";
 import { useConges, logAttestation } from "@/hooks/useRH";
 import { exportHtmlToPdf } from "@/lib/pdfExport";
@@ -286,15 +286,16 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
   // Données saisies échappées avant insertion dans le HTML (protection XSS)
   const hEmp = escapeStrings(emp);
   const hEnt = { ...escapeStrings(entreprise), logo: safeImageUrl(entreprise.logo) };
-  const [motif, setMotif] = useState<"licenciement" | "demission" | "retraite" | "fin_cdd">("licenciement");
+  const [motif, setMotif] = useState<MotifSortie>("licenciement");
+  const [licencieEnConge, setLicencieEnConge] = useState(false);
   const [dateFin, setDateFin] = useState(emp.dateSortie || new Date().toISOString().slice(0, 10));
   const paie = useMemo(() => calculerPaie(emp, params, new Date(dateFin)), [emp, params, dateFin]);
   const [inclureSalaire, setInclureSalaire] = useState(true);
   // Solde de congés à la date de sortie (reprise de solde comprise)
   const conge = useMemo(() => soldeConges(emp, conges, new Date(dateFin)), [emp, conges, dateFin]);
-  const stc = useMemo(() => calculerSTC(emp, paie, conge.pris, motif, dateFin, conge.acquis), [emp, paie, conge, motif, dateFin]);
+  const stc = useMemo(() => calculerSTC(emp, paie, conge.pris, motif, dateFin, conge.acquis, licencieEnConge), [emp, paie, conge, motif, dateFin, licencieEnConge]);
   const net = useMemo(() => calculerSTCNet(stc, emp, paie, params, dateFin, inclureSalaire), [stc, emp, paie, params, dateFin, inclureSalaire]);
-  const MOTIFS: Record<typeof motif, string> = { licenciement: "Licenciement", demission: "Démission", retraite: "Départ à la retraite", fin_cdd: "Fin de CDD" };
+  const MOTIFS: Record<typeof motif, string> = { licenciement: "Licenciement", licenciement_eco: "Licenciement économique", demission: "Démission", retraite: "Départ à la retraite", fin_cdd: "Fin de CDD" };
 
   const exportPdf = async () => {
     const html = `<div class="page" style="font-family:Arial,sans-serif;padding:30px;color:#111;background:#fff;width:734px;">
@@ -311,7 +312,7 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
         <thead><tr style="background:#f0f0f0;"><th style="border:1px solid #999;padding:6px;text-align:left;">Élément</th><th style="border:1px solid #999;padding:6px;text-align:right;">Montant (FCFA)</th></tr></thead>
         <tbody>
           ${net.salaireProrata ? `<tr><td style="border:1px solid #999;padding:5px;">Salaire du mois de sortie (${net.joursTravaillesDernierMois} j / 30)</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(net.salaireProrata)}</td></tr>` : ""}
-          <tr><td style="border:1px solid #999;padding:5px;">Indemnité compensatrice de préavis (${stc.preavisMois} mois)</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(stc.indPreavis)}</td></tr>
+          <tr><td style="border:1px solid #999;padding:5px;">Indemnité compensatrice de préavis (${stc.preavisMois} mois${stc.preavisDouble ? ", doublée : licenciement pendant un congé, art. 147" : ""})</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(stc.indPreavis)}</td></tr>
           <tr><td style="border:1px solid #999;padding:5px;">Indemnité compensatrice de congés payés (${Math.max(0, stc.joursCongesAcquis - stc.joursCongesPris)} j)</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(stc.indCongesNonPris)}</td></tr>
           <tr style="background:#f7f7f7;font-weight:bold;"><td style="border:1px solid #999;padding:5px;">Total soumis à l'IR et aux cotisations</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(net.brutSoumis)}</td></tr>
           <tr><td style="border:1px solid #999;padding:5px;">– Impôt sur le revenu (IR)</td><td style="border:1px solid #999;padding:5px;text-align:right;">– ${fmt(net.ir)}</td></tr>
@@ -319,12 +320,13 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
           <tr><td style="border:1px solid #999;padding:5px;">– IPRES part salariale</td><td style="border:1px solid #999;padding:5px;text-align:right;">– ${fmt(net.ipres)}</td></tr>
           ${net.ipm ? `<tr><td style="border:1px solid #999;padding:5px;">– IPM part salariale</td><td style="border:1px solid #999;padding:5px;text-align:right;">– ${fmt(net.ipm)}</td></tr>` : ""}
           <tr><td style="border:1px solid #999;padding:5px;">${motif === "retraite" ? "Indemnité de départ à la retraite" : "Indemnité de licenciement"} (non soumise, montant légal)</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(net.indemniteNonSoumise)}</td></tr>
+          ${stc.indSpeciale ? `<tr><td style="border:1px solid #999;padding:5px;">Indemnité spéciale d'un mois de salaire brut (licenciement économique, art. 156)</td><td style="border:1px solid #999;padding:5px;text-align:right;">${fmt(stc.indSpeciale)}</td></tr>` : ""}
           <tr style="background:#e8f5e9;font-weight:bold;"><td style="border:1px solid #999;padding:6px;">NET À PAYER</td><td style="border:1px solid #999;padding:6px;text-align:right;">${fmt(net.netAPayer)}</td></tr>
         </tbody>
       </table>
       <p style="font-size:10px;color:#555;margin-top:6px;">Salaire de référence : ${fmt(stc.salaireMoyenMensuel)} FCFA/mois · ancienneté ${stc.anciennete} an(s). Retenues calculées comme une paie mensuelle ; la régularisation annuelle de l'IR intervient sur la déclaration annuelle des salaires.</p>
       <div style="margin-top:30px;font-size:11px;">
-        Le présent reçu est délivré pour solde de tout compte. Toute contestation devra intervenir dans les délais légaux.<br/><br/><br/>
+        Le présent reçu atteste du paiement des sommes ci-dessus. Conformément à l'article 204 du Code du travail, la mention « pour solde de tout compte » ne vaut pas renonciation du salarié à ses droits : les sommes qui lui seraient encore dues restent exigibles dans les délais légaux.<br/><br/><br/>
         Fait à ${hEnt.adresse || "Dakar"}, le ${new Date().toLocaleDateString("fr-FR")}<br/><br/><br/>
         <table style="width:100%;"><tr><td style="width:50%;">Signature de l'employeur</td><td style="width:50%;">Signature du salarié<br/>(« Lu et approuvé, bon pour solde de tout compte »)</td></tr></table>
       </div>
@@ -339,6 +341,7 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
         <Field label="Motif de sortie">
           <select value={motif} onChange={(e) => setMotif(e.target.value as typeof motif)} className={inputClass}>
             <option value="licenciement">Licenciement</option>
+            <option value="licenciement_eco">Licenciement économique</option>
             <option value="demission">Démission</option>
             <option value="retraite">Retraite</option>
             <option value="fin_cdd">Fin de CDD</option>
@@ -346,6 +349,12 @@ function STCModal({ emp, params, entreprise, conges, onClose, onGenerated }: {
         </Field>
         <Field label="Date de fin"><input type="date" value={dateFin} onChange={(e) => setDateFin(e.target.value)} className={inputClass} /></Field>
       </div>
+      {(motif === "licenciement" || motif === "licenciement_eco") && (
+        <label className="flex items-center gap-2 text-[11px] text-muted-foreground mt-2 cursor-pointer">
+          <input type="checkbox" checked={licencieEnConge} onChange={(e) => setLicencieEnConge(e.target.checked)} />
+          Licenciement notifié pendant un congé du salarié (indemnité de préavis doublée, art. 147)
+        </label>
+      )}
       <label className="flex items-center gap-2 text-[11px] text-muted-foreground mt-2 cursor-pointer">
         <input type="checkbox" checked={inclureSalaire} onChange={(e) => setInclureSalaire(e.target.checked)} />
         Inclure le salaire du mois de sortie (décocher s'il a déjà été payé par la paie mensuelle)
@@ -396,7 +405,7 @@ function AttestationModal({ emp, type, params, entreprise, onClose, onGenerated 
   };
 
   const bodies: Record<AttestType, string> = {
-    travail: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, né(e) le ${dateFr(hEmp.dateNaissance)} à ${hEmp.lieuNaissance || "—"}, est employé(e) au sein de notre entreprise en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>${hEmp.dateSortie ? ` jusqu'au <b>${dateFr(hEmp.dateSortie)}</b>` : ""} sous contrat <b>${hEmp.contrat}</b>.<br/><br/>La présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.`,
+    travail: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, né(e) le ${dateFr(hEmp.dateNaissance)} à ${hEmp.lieuNaissance || "—"}, est employé(e) au sein de notre entreprise en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>${hEmp.dateSortie ? ` jusqu'au <b>${dateFr(hEmp.dateSortie)}</b>` : ""} sous contrat <b>${hEmp.contrat}</b>${hEmp.convention ? `, classé(e) en catégorie <b>${hEmp.categorie || "—"}</b> de la convention collective applicable (<b>${String(hEmp.convention).replace(/_/g, " ")}</b>)` : ""}.<br/><br/>Emploi tenu : <b>${hEmp.fonction}</b>, du ${dateFr(hEmp.dateEntree)} ${hEmp.dateSortie ? `au ${dateFr(hEmp.dateSortie)}` : "à ce jour"}.<br/><br/>La présente attestation, établie conformément à l'article 140 du Code du travail, est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.`,
     salaire: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, matricule ${hEmp.matricule}, employé(e) en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>, perçoit un salaire brut mensuel de <b>${fmt(paie.brut)} FCFA</b> et un salaire net de <b>${fmt(paie.net)} FCFA</b>.<br/><br/>La présente attestation est délivrée pour servir et valoir ce que de droit.`,
     presence: `Je soussigné(e), responsable de la société <b>${hEnt.nom || "—"}</b>, atteste par la présente que <b>${hEmp.prenom} ${hEmp.nom}</b>, matricule ${hEmp.matricule}, est effectivement présent(e) au sein de notre entreprise à ce jour, en qualité de <b>${hEmp.fonction}</b> depuis le <b>${dateFr(hEmp.dateEntree)}</b>.<br/><br/>La présente attestation est délivrée pour servir et valoir ce que de droit.`,
   };

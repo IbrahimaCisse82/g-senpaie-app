@@ -158,17 +158,25 @@ export interface SoldeToutCompte {
   indPreavis: number;
   indCongesNonPris: number;
   indLicenciement: number;
+  /** Indemnité spéciale d'un mois de salaire brut : licenciement économique (art. 156) ou fermeture totale (art. 162), Code du travail 2026 */
+  indSpeciale: number;
+  /** Indemnité de préavis doublée car le licenciement intervient pendant un congé (art. 147) */
+  preavisDouble: boolean;
   totalBrut: number;
 }
+
+export type MotifSortie = "licenciement" | "licenciement_eco" | "demission" | "retraite" | "fin_cdd";
 
 export function calculerSTC(
   emp: Employee,
   paie: PayrollResult,
   joursCongesPris: number,
-  motif: "licenciement" | "demission" | "retraite" | "fin_cdd",
+  motif: MotifSortie,
   dateFin?: string,
   /** Jours acquis déjà calculés (reprise de solde comprise) ; à défaut, droit acquis depuis l'embauche */
   joursAcquisCalcules?: number,
+  /** Licenciement notifié pendant un congé du salarié : l'indemnité de préavis est doublée (art. 147) */
+  licencieEnConge = false,
 ): SoldeToutCompte {
   const ref = dateFin ? new Date(dateFin) : new Date();
   const anciennete = getAnciennete(emp.dateEntree, ref);
@@ -176,8 +184,11 @@ export function calculerSTC(
   const joursCongesAcquis = joursAcquisCalcules ?? droitCongesAcquis(emp.dateEntree, ref);
   const preavisMois = dureePreavisMois(emp.statut, anciennete);
   // Pas d'indemnité de préavis si démission ; pas d'indemnité de licenciement si démission ou fin de CDD normale.
-  const indPreavis = motif === "demission" ? 0 : indemnitePreavis(smm, preavisMois);
-  const indLic = motif === "licenciement" || motif === "retraite" ? indemniteLicenciement(smm, anciennete) : 0;
+  const licenciement = motif === "licenciement" || motif === "licenciement_eco";
+  const preavisDouble = licenciement && licencieEnConge;
+  const indPreavis = motif === "demission" ? 0 : indemnitePreavis(smm, preavisMois) * (preavisDouble ? 2 : 1);
+  const indLic = licenciement || motif === "retraite" ? indemniteLicenciement(smm, anciennete) : 0;
+  const indSpeciale = motif === "licenciement_eco" ? smm : 0;
   const indCongesNonPris = indemniteCongesNonPris(smm, joursCongesAcquis, joursCongesPris);
 
   return {
@@ -189,7 +200,9 @@ export function calculerSTC(
     indPreavis,
     indCongesNonPris,
     indLicenciement: indLic,
-    totalBrut: indPreavis + indCongesNonPris + indLic,
+    indSpeciale,
+    preavisDouble,
+    totalBrut: indPreavis + indCongesNonPris + indLic + indSpeciale,
   };
 }
 
@@ -346,7 +359,8 @@ export interface STCNet {
  * - ces sommes représentent plusieurs mois de salaire : elles sont étalées sur le nombre de mois équivalent
  *   (brut soumis / salaire mensuel, au moins 1), l'impôt et les cotisations plafonnées étant calculés
  *   sur un mois puis multipliés — sans quoi le tout serait imposé comme un seul très gros salaire ;
- * - l'indemnité de licenciement ou de retraite, au montant légal, est exonérée d'IR et de cotisations.
+ * - l'indemnité de licenciement ou de retraite, au montant légal, est exonérée d'IR et de cotisations ;
+ * - l'indemnité spéciale d'un mois (licenciement économique) est traitée comme une indemnité de licenciement (à valider).
  * La régularisation annuelle de l'IR reste à effectuer sur la déclaration annuelle.
  */
 export function calculerSTCNet(
@@ -372,8 +386,8 @@ export function calculerSTCNet(
   const totalRetenues = ir + trimf + ipres + ipm;
   return {
     salaireProrata, joursTravaillesDernierMois: inclureSalaireDuMois ? jours : 0,
-    brutSoumis, indemniteNonSoumise: stc.indLicenciement,
+    brutSoumis, indemniteNonSoumise: stc.indLicenciement + stc.indSpeciale,
     ir, trimf, ipres, ipm, totalRetenues, moisEquivalents,
-    netAPayer: Math.round(brutSoumis - totalRetenues + stc.indLicenciement),
+    netAPayer: Math.round(brutSoumis - totalRetenues + stc.indLicenciement + stc.indSpeciale),
   };
 }
