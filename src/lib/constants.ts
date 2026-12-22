@@ -78,7 +78,7 @@ export const DEFAULT_CONVENTIONS: Convention[] = [
       { id: "c9",  code: "7_ème B",  libelle: "7ème catégorie B",   statut: "agents de maîtrise",   salaireMinima: 113984 },
       { id: "c10", code: "8_ème A",  libelle: "8ème catégorie A",   statut: "agents de maîtrise",   salaireMinima: 115718 },
       { id: "c11", code: "8_ème B",  libelle: "8ème catégorie B",   statut: "agents de maîtrise",   salaireMinima: 123484 },
-      { id: "c12", code: "8_ème C",  libelle: "8ème catégorie C",   statut: "cadres",               salaireMinima: 124254 },
+      { id: "c12", code: "8_ème C",  libelle: "8ème catégorie C",   statut: "cadres",               salaireMinima: 124255 },
       { id: "c13", code: "9_ème A",  libelle: "9ème catégorie A",   statut: "cadres",               salaireMinima: 125543 },
       { id: "c14", code: "9_ème B",  libelle: "9ème catégorie B",   statut: "cadres",               salaireMinima: 132498 },
       { id: "c15", code: "10_ème A", libelle: "10ème catégorie A",  statut: "cadres",               salaireMinima: 141024 },
