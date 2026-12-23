@@ -18,6 +18,7 @@ const Confidentialite = lazy(() => import("./pages/Confidentialite"));
 const ProtectionDonnees = lazy(() => import("./pages/ProtectionDonnees"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Invitation = lazy(() => import("./pages/Invitation"));
+const Backoffice = lazy(() => import("./pages/Backoffice"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => (
             <Route path="/protection-donnees" element={<ProtectionDonnees />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/invitation" element={<Invitation />} />
+            <Route path="/backoffice" element={<MfaGate><Backoffice /></MfaGate>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { normaliserParams } from "@/lib/payroll";
+import { normaliserParams, appliquerTauxOfficiels } from "@/lib/payroll";
 import type { Employee, PayrollParams, Entreprise, Convention, ConventionCategory } from "@/lib/payroll";
 import { DEFAULT_PARAMS, DEFAULT_ENTREPRISE, DEFAULT_CONVENTIONS } from "@/lib/constants";
 import { toast } from "@/hooks/use-toast";
@@ -251,38 +251,50 @@ export function useEntreprise(userId: string | undefined, entrepriseId: string |
 // usePayrollParams
 // ══════════════════════════════════════════════════════════════
 export function usePayrollParams(userId: string | undefined, entrepriseId: string | null) {
-  const [params, setParams] = useState<PayrollParams>(DEFAULT_PARAMS);
+  const [propres, setPropres] = useState<PayrollParams>(DEFAULT_PARAMS);
+  const [officiels, setOfficiels] = useState<Partial<PayrollParams> | null>(null);
+  const [suivre, setSuivre] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!entrepriseId) return;
     supabase.from("payroll_params").select("*").eq("entreprise_id" as never, entrepriseId as never).maybeSingle().then(({ data, error }) => {
       if (error) { handleError("Chargement paramètres", error); setLoading(false); return; }
-      if (data?.params) setParams(normaliserParams(data.params as unknown as Partial<PayrollParams>, DEFAULT_PARAMS));
+      if (data?.params) setPropres(normaliserParams(data.params as unknown as Partial<PayrollParams>, DEFAULT_PARAMS));
+      setSuivre(Boolean((data as { suivre_taux_officiels?: boolean } | null)?.suivre_taux_officiels));
       setLoading(false);
+    });
+    // Taux officiels de la plateforme (lecture seule ; absents = aucune surcharge)
+    supabase.from("taux_officiels" as never).select("params").maybeSingle().then(({ data }) => {
+      setOfficiels(((data as { params?: Partial<PayrollParams> } | null)?.params) ?? null);
     });
   }, [entrepriseId]);
 
-  const saveParams = useCallback(async (p: PayrollParams) => {
+  const params = useMemo(() => (suivre ? appliquerTauxOfficiels(propres, officiels) : propres), [propres, officiels, suivre]);
+
+  const saveParams = useCallback(async (p: PayrollParams, suivreOfficiels: boolean = suivre) => {
     if (!userId || !entrepriseId) return;
     const { data: existing, error: fetchErr } = await supabase.from("payroll_params").select("id").eq("entreprise_id" as never, entrepriseId as never).maybeSingle();
     if (fetchErr) { handleError("Vérification paramètres", fetchErr); return; }
 
+    const contenu = JSON.parse(JSON.stringify(p));
     const { error } = existing
-      ? await supabase.from("payroll_params").update({ params: JSON.parse(JSON.stringify(p)) }).eq("entreprise_id" as never, entrepriseId as never)
-      : await supabase.from("payroll_params").insert([{ user_id: userId, entreprise_id: entrepriseId, params: JSON.parse(JSON.stringify(p)) } as never]);
+      ? await supabase.from("payroll_params").update({ params: contenu, suivre_taux_officiels: suivreOfficiels } as never).eq("entreprise_id" as never, entrepriseId as never)
+      : await supabase.from("payroll_params").insert([{ user_id: userId, entreprise_id: entrepriseId, params: contenu, suivre_taux_officiels: suivreOfficiels } as never]);
     if (error) { handleError("Sauvegarde paramètres", error); return; }
-    setParams(p);
-  }, [userId, entrepriseId]);
+    setPropres(p);
+    setSuivre(suivreOfficiels);
+  }, [userId, entrepriseId, suivre]);
 
   const resetParams = useCallback(async () => {
     if (!entrepriseId) return;
-    const { error } = await supabase.from("payroll_params").update({ params: JSON.parse(JSON.stringify(DEFAULT_PARAMS)) }).eq("entreprise_id" as never, entrepriseId as never);
+    const { error } = await supabase.from("payroll_params").update({ params: JSON.parse(JSON.stringify(DEFAULT_PARAMS)), suivre_taux_officiels: false } as never).eq("entreprise_id" as never, entrepriseId as never);
     if (error) { handleError("Réinitialisation paramètres", error); return; }
-    setParams(DEFAULT_PARAMS);
+    setPropres(DEFAULT_PARAMS);
+    setSuivre(false);
   }, [entrepriseId]);
 
-  return { params, loading, saveParams, resetParams };
+  return { params, loading, saveParams, resetParams, suivreOfficiels: suivre, officielsDisponibles: officiels !== null && Object.keys(officiels).length > 0 };
 }
 
 // ══════════════════════════════════════════════════════════════

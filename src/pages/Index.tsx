@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react";
 import { confirmer } from "@/lib/dialog";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
 import type { Employee, PayrollResult, Convention } from "@/lib/payroll";
 import { calculerPaie, fmt, MOIS } from "@/lib/payroll";
 import { NAV_ITEMS, NAV_GROUPES, ASSISTANT_IA_ACTIF, type TabId } from "@/lib/constants";
@@ -39,6 +39,7 @@ import { NotificationCenter } from "@/components/senpaie/NotificationCenter";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { employeeSchema, entrepriseSchema, formatZodError } from "@/lib/validation";
 import { buildAlerts } from "@/lib/alerts";
+import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { SecuritePage } from "@/components/senpaie/SecuritePage";
 import { AuditPage } from "@/components/senpaie/AuditPage";
 import { DEMO_EMPLOYEES, isDemoEmployee } from "@/lib/demoData";
@@ -53,7 +54,8 @@ const Index = () => {
   const { entrepriseId, role, loading: entLoading } = useEntrepriseCtx();
   const { employees, archived, saveEmployee, archiveEmployee, restoreEmployee, removeDemoEmployees, loading: empLoading } = useEmployees(user?.id, entrepriseId);
   const { entreprise, saveEntreprise, uploadLogo } = useEntreprise(user?.id, entrepriseId);
-  const { params, saveParams, resetParams } = usePayrollParams(user?.id, entrepriseId);
+  const { isAdmin: isPlatformAdmin } = usePlatformAdmin(user?.id);
+  const { params, saveParams, resetParams, suivreOfficiels, officielsDisponibles } = usePayrollParams(user?.id, entrepriseId);
   const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory } = useConventions(user?.id, entrepriseId);
   const { history, saveSnapshot, deleteSnapshot } = usePayrollHistory(user?.id, entrepriseId);
   const { conges } = useConges(user?.id, entrepriseId);
@@ -290,6 +292,7 @@ const Index = () => {
         </button>
         <div className="text-muted-foreground text-[10px] truncate">{user.email}</div>
         {role && <div className="text-primary text-[10px] font-bold uppercase">{ROLE_LABEL[role]}</div>}
+        {isPlatformAdmin && <Link to="/backoffice" className="block w-full text-center px-3 py-1.5 bg-secondary text-foreground rounded-lg text-[11px] font-bold border border-border hover:bg-accent transition-colors">🛠️ Backoffice</Link>}
         <button onClick={signOut} className="w-full px-3 py-1.5 bg-transparent border border-destructive text-destructive rounded-lg text-[11px] font-bold cursor-pointer hover:bg-destructive/10 transition-colors">
           🚪 Déconnexion
         </button>
@@ -443,7 +446,7 @@ const Index = () => {
                 canClose={role === "admin" || role === "drh" || role === "comptable"}
               />
             )}
-            {activeTab === "parametres" && <Parametres params={params} onSave={async (p) => { await saveParams(p); showToast("✅ Paramètres enregistrés"); }} onReset={async () => { await resetParams(); showToast("↺ Paramètres réinitialisés"); }} bulletinTemplateId={bulletinTemplateId} onBulletinTemplateChange={handleTemplateChange} />}
+            {activeTab === "parametres" && <Parametres params={params} suivreOfficiels={suivreOfficiels} officielsDisponibles={officielsDisponibles} onSave={async (p, suivre) => { await saveParams(p, suivre); showToast("✅ Paramètres enregistrés"); }} onReset={async () => { await resetParams(); showToast("↺ Paramètres réinitialisés"); }} bulletinTemplateId={bulletinTemplateId} onBulletinTemplateChange={handleTemplateChange} />}
             </div>
           </Suspense>
         )}

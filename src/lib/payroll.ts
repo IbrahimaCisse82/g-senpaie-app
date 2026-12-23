@@ -507,6 +507,29 @@ export function normaliserParams(saved: Partial<PayrollParams> | null | undefine
   return out;
 }
 
+/** Cotisations pouvant être pilotées par les taux officiels de la plateforme (backoffice) */
+export const CLES_TAUX_OFFICIELS = ["CFCE", "BRS", "IPRES_RG", "IPRES_RCC", "CSS_AF", "CSS_AT", "IPM"] as const;
+
+/**
+ * Applique les taux officiels (backoffice) aux paramètres d'une entreprise qui a choisi de les suivre.
+ * Seules les clés renseignées par la plateforme sont appliquées. Pour CSS_AT, le taux reste celui de la
+ * classe de risque de l'entreprise (1/3/5 %) : seul le plafond est piloté par la plateforme.
+ */
+export function appliquerTauxOfficiels(params: PayrollParams, officiels: Partial<PayrollParams> | null | undefined): PayrollParams {
+  const out = JSON.parse(JSON.stringify(params)) as PayrollParams;
+  if (!officiels) return out;
+  for (const key of CLES_TAUX_OFFICIELS) {
+    const o = officiels[key] as Partial<CotisationParam> | undefined;
+    if (!o || typeof o !== "object") continue;
+    const cible = out[key] as CotisationParam;
+    for (const champ of ["taux", "tauxSalarial", "tauxPatronal", "plafond"] as const) {
+      if (key === "CSS_AT" && champ !== "plafond") continue;
+      if (champ in o && (o[champ] === null || typeof o[champ] === "number")) (cible as unknown as Record<string, unknown>)[champ] = o[champ];
+    }
+  }
+  return out;
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 //  Formatters
 // ══════════════════════════════════════════════════════════════════════════════
