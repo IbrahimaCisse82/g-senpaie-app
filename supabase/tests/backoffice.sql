@@ -126,3 +126,19 @@ BEGIN
   END LOOP;
 END $$;
 \echo backoffice v3 OK
+
+-- Promotion jusqu'au 31/03/2027 : toute nouvelle entreprise reçoit l'abonnement « promo »
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+INSERT INTO public.entreprises (id, user_id, nom) VALUES ('b5000000-0000-4000-8000-000000000005','b2000000-0000-4000-8000-000000000002','Cliente PROMO');
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  IF current_date <= DATE '2027-03-31' AND NOT EXISTS (SELECT 1 FROM public.backoffice_entreprises() WHERE id='b5000000-0000-4000-8000-000000000005' AND plan_id='promo' AND statut_abonnement='essai' AND essai_fin = DATE '2027-03-31') THEN
+    RAISE EXCEPTION 'promotion non appliquée à la nouvelle entreprise';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.annonces WHERE titre='Promotion de lancement' AND active) THEN RAISE EXCEPTION 'annonce promo publiée sans décision'; END IF;
+END $$;
+RESET ROLE;
+\echo promo OK
