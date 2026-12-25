@@ -64,7 +64,7 @@ export default function Landing() {
       {/* Navigation */}
       <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
-          <span className="text-primary text-lg font-black tracking-[3px]">G-SENPAIE</span>
+          <span className="text-primary text-base md:text-lg font-black tracking-[2px] md:tracking-[3px] whitespace-nowrap">G-SENPAIE</span>
           <nav className="hidden md:flex gap-6 text-[12px] text-muted-foreground">
             <a href="#fonctionnalites" className="hover:text-primary">Fonctionnalités</a>
             <a href="#fonctionnement" className="hover:text-primary">Comment ça marche</a>
@@ -72,8 +72,8 @@ export default function Landing() {
             <a href="#faq" className="hover:text-primary">FAQ</a>
           </nav>
           <div className="flex gap-2">
-            <Link to="/auth" className="px-3 md:px-4 py-2 text-primary border border-primary rounded-lg text-[12px] font-bold hover:bg-primary/10">Se connecter</Link>
-            <Link to="/auth" className="px-3 md:px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[12px] font-bold hover:opacity-90">Essai gratuit</Link>
+            <Link to="/auth" className="px-3 md:px-4 py-2 text-primary border border-primary rounded-lg text-[11px] md:text-[12px] font-bold hover:bg-primary/10 whitespace-nowrap">Connexion</Link>
+            <Link to="/auth" className="px-3 md:px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[11px] md:text-[12px] font-bold hover:opacity-90 whitespace-nowrap">Essai gratuit</Link>
           </div>
         </div>
       </header>
@@ -95,25 +95,15 @@ export default function Landing() {
         </div>
         <p className="text-muted-foreground text-[11px] mt-4">Gratuit jusqu'au 31 mars 2027 · Sans carte bancaire · Données hébergées de façon sécurisée</p>
 
-        {/* Aperçu bulletin */}
-        <div className="mt-12 max-w-3xl mx-auto bg-card border border-border rounded-2xl p-4 md:p-6 text-left shadow-2xl shadow-primary/5">
-          <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
-            <div>
-              <div className="text-[10px] text-muted-foreground">Bulletin de paie · Mars</div>
-              <div className="font-bold text-sm">Awa Diop · Comptable</div>
-            </div>
-            <span className="text-[10px] font-bold text-primary border border-primary/40 rounded-full px-2 py-1">Calculé automatiquement</span>
+        {/* Aperçu réel de l'application */}
+        <div className="mt-12 max-w-4xl mx-auto bg-card border border-border rounded-2xl overflow-hidden shadow-2xl shadow-primary/10">
+          <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-border bg-secondary/60">
+            <span className="w-2.5 h-2.5 rounded-full bg-destructive/70" /><span className="w-2.5 h-2.5 rounded-full bg-[hsl(45,97%,56%)]/70" /><span className="w-2.5 h-2.5 rounded-full bg-primary/70" />
+            <span className="ml-3 text-[10px] text-muted-foreground">g-senpaie.online</span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-            {[["Salaire brut", "450 000"], ["Cotisations", "− 61 200"], ["IR + TRIMF", "− 38 400"], ["Net à payer", "350 400"]].map(([l, v], i) => (
-              <div key={l} className={`rounded-lg p-3 ${i === 3 ? "bg-primary/10 border border-primary/30" : "bg-secondary"}`}>
-                <div className="text-[10px] text-muted-foreground mb-1">{l}</div>
-                <div className={`font-black text-sm ${i === 3 ? "text-primary" : ""}`}>{v} <span className="text-[9px] font-normal">F</span></div>
-              </div>
-            ))}
-          </div>
-          <p className="text-[10px] text-muted-foreground mt-3">Exemple illustratif : montants fictifs.</p>
+          <img src="/captures/tableau-de-bord.jpg" alt="Tableau de bord G-SENPAIE : masse salariale, brut, net et charges patronales" className="w-full h-auto block" />
         </div>
+        <p className="text-[10px] text-muted-foreground mt-3">Capture de l'application avec des données fictives.</p>
       </section>
 
       {/* Bande de confiance */}
@@ -146,7 +136,7 @@ export default function Landing() {
       </section>
 
       {/* Fonctionnalités */}
-      <section id="fonctionnalites" className="max-w-6xl mx-auto px-4 md:px-6 py-12">
+      <section id="fonctionnalites" className="scroll-mt-20 max-w-6xl mx-auto px-4 md:px-6 py-12">
         <div className="text-center mb-10">
           <h2 className="text-2xl font-black mb-2">Tout pour gérer la paie, rien de superflu</h2>
           <p className="text-muted-foreground text-sm">Des bulletins à la sortie d'un salarié, en un seul outil.</p>
@@ -163,8 +153,30 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Aperçu de l'application */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-12">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-black mb-2">L'application en images</h2>
+          <p className="text-muted-foreground text-sm">Des écrans clairs, pensés pour la paie de tous les jours.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-5">
+          {[
+            ["bulletins", "/captures/bulletin.jpg", "Le bulletin de paie"],
+            ["declarations", "/captures/declarations.jpg", "Les déclarations IPRES / CSS"],
+            ["conventions-collectives", "/captures/conventions.jpg", "Les conventions collectives"],
+          ].map(([slug, src, legende]) => (
+            <Link key={slug} to={`/fonctionnalites/${slug}`} className="group block">
+              <div className="border border-border rounded-xl overflow-hidden bg-card group-hover:border-primary/50 transition-colors h-64">
+                <img src={src} alt={legende} loading="lazy" className="w-full h-full object-cover object-top" />
+              </div>
+              <div className="text-xs font-bold mt-2 group-hover:text-primary">{legende} →</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Comment ça marche */}
-      <section id="fonctionnement" className="max-w-6xl mx-auto px-4 md:px-6 py-16">
+      <section id="fonctionnement" className="scroll-mt-20 max-w-6xl mx-auto px-4 md:px-6 py-16">
         <h2 className="text-2xl font-black text-center mb-10">Prêt en trois étapes</h2>
         <div className="grid md:grid-cols-3 gap-6">
           {STEPS.map((s) => (
@@ -178,7 +190,7 @@ export default function Landing() {
       </section>
 
       {/* Tarifs */}
-      <section id="tarifs" className="max-w-6xl mx-auto px-4 md:px-6 py-16">
+      <section id="tarifs" className="scroll-mt-20 max-w-6xl mx-auto px-4 md:px-6 py-16">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-black mb-2">Des tarifs simples, selon la taille de votre équipe</h2>
           <p className="text-muted-foreground text-sm mb-5">Toutes les offres incluent le calcul conforme et les taux à jour. Prix en FCFA par mois, hors taxes.</p>
@@ -190,13 +202,13 @@ export default function Landing() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {PLANS.map((p) => (
             <div key={p.nom} className={`relative bg-card rounded-xl p-5 flex flex-col border ${p.vedette ? "border-primary shadow-lg shadow-primary/10" : "border-border"}`}>
-              {p.vedette && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-black px-3 py-1 rounded-full">Le plus choisi</span>}
+              {p.vedette && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-primary text-primary-foreground text-[10px] font-black px-3 py-1 rounded-full">Recommandé</span>}
               <h3 className="font-black text-sm mb-1">{p.nom}</h3>
               <div className="mb-3 min-h-[3.2rem]">
                 {p.prix === null ? <div className="text-lg font-black">Sur devis</div>
                   : p.prix === 0 ? <div className="text-2xl font-black">Gratuit</div>
                   : <>
-                    <div className="text-2xl font-black">{fcfa(annuel ? Math.round(p.prix * 0.8) : p.prix)} <span className="text-[10px] font-normal text-muted-foreground">F / mois</span></div>
+                    <div className="text-xl xl:text-2xl font-black whitespace-nowrap">{fcfa(annuel ? Math.round(p.prix * 0.8) : p.prix)} <span className="text-[10px] font-normal text-muted-foreground">F/mois</span></div>
                     {annuel && <div className="text-[10px] text-muted-foreground">facturé {fcfa(Math.round(p.prix * 0.8) * 12)} F par an</div>}
                   </>}
               </div>
@@ -231,7 +243,7 @@ export default function Landing() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="max-w-3xl mx-auto px-4 md:px-6 py-16">
+      <section id="faq" className="scroll-mt-20 max-w-3xl mx-auto px-4 md:px-6 py-16">
         <h2 className="text-2xl font-black text-center mb-8">Questions fréquentes</h2>
         <div className="space-y-3">
           {FAQ.map((f, i) => (
