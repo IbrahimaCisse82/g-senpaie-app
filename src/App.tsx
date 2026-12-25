@@ -13,6 +13,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Landing = lazy(() => import("./pages/Landing"));
+const Fonctionnalite = lazy(() => import("./pages/Fonctionnalite"));
 const CGU = lazy(() => import("./pages/CGU"));
 const Confidentialite = lazy(() => import("./pages/Confidentialite"));
 const ProtectionDonnees = lazy(() => import("./pages/ProtectionDonnees"));
@@ -41,6 +42,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<MfaGate><Index /></MfaGate>} />
             <Route path="/landing" element={<Landing />} />
+            <Route path="/fonctionnalites/:slug" element={<Fonctionnalite />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/cgu" element={<CGU />} />
             <Route path="/confidentialite" element={<Confidentialite />} />

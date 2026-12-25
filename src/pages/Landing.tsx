@@ -1,17 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-
-const FEATURES = [
-  { icon: "📄", title: "Bulletins de paie conformes", desc: "IR, TRIMF, IPRES, CSS, CFCE, calculés selon la législation sénégalaise. PDF prêts à remettre, envoi par e-mail en un clic." },
-  { icon: "🏛️", title: "Taux légaux toujours à jour", desc: "Quand un taux ou un plafond change, il est mis à jour une seule fois pour toutes les entreprises qui le suivent. Fini les recalculs à la main." },
-  { icon: "⚖️", title: "24 conventions collectives", desc: "Barèmes de salaires minima, catégories professionnelles, primes d'ancienneté : commerce, BTP, hôtellerie, industries alimentaires et plus." },
-  { icon: "🚪", title: "Sorties et solde de tout compte", desc: "Licenciement, démission, fin de contrat : préavis, indemnités, certificat de travail et STC selon le Code du travail." },
-  { icon: "🌴", title: "Congés, avances et prêts", desc: "Suivi des congés, des avances sur salaire et des remboursements de prêt, déduits automatiquement du bulletin." },
-  { icon: "📤", title: "Déclarations et exports", desc: "États pour l'IPRES, la CSS, l'administration fiscale, exports CSV et PDF, historique des clôtures mensuelles." },
-  { icon: "🏢", title: "Multi-entreprises et équipes", desc: "Un cabinet gère plusieurs entreprises. Rôles distincts : administrateur, DRH, comptable, manager, employé." },
-  { icon: "🔒", title: "Sécurité et confidentialité", desc: "Accès isolé par entreprise, double authentification, journal d'audit. Vos données de paie ne sont visibles que par vous." },
-];
+import { FONCTIONNALITES } from "@/data/fonctionnalites";
 
 const STEPS = [
   { n: "1", title: "Créez votre entreprise", desc: "Inscription en 2 minutes. Renseignez votre convention collective et vos paramètres." },
@@ -162,12 +152,13 @@ export default function Landing() {
           <p className="text-muted-foreground text-sm">Des bulletins à la sortie d'un salarié, en un seul outil.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="bg-card border border-border rounded-xl p-5 hover:border-primary/40 transition-colors">
+          {FONCTIONNALITES.map((f) => (
+            <Link key={f.slug} to={`/fonctionnalites/${f.slug}`} className="group bg-card border border-border rounded-xl p-5 hover:border-primary/60 hover:-translate-y-0.5 transition-all flex flex-col">
               <div className="text-2xl mb-3">{f.icon}</div>
-              <h3 className="font-bold text-sm mb-2">{f.title}</h3>
-              <p className="text-muted-foreground text-xs leading-relaxed">{f.desc}</p>
-            </div>
+              <h3 className="font-bold text-sm mb-2">{f.titre}</h3>
+              <p className="text-muted-foreground text-xs leading-relaxed flex-1">{f.resume}</p>
+              <span className="text-primary text-[11px] font-bold mt-4 group-hover:underline">En savoir plus →</span>
+            </Link>
           ))}
         </div>
       </section>
