@@ -35,3 +35,33 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 \echo backoffice OK
+
+-- Backoffice v2
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  BEGIN PERFORM * FROM public.backoffice_entreprises(); RAISE EXCEPTION 'BRECHE : liste entreprises ouverte au client'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM * FROM public.backoffice_utilisateurs(''); RAISE EXCEPTION 'BRECHE : liste utilisateurs ouverte'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.backoffice_set_admin('client@t', true); RAISE EXCEPTION 'BRECHE : auto-promotion par fonction'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.backoffice_log('x','x','{}'); RAISE EXCEPTION 'BRECHE : écriture directe du journal'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF (SELECT count(*) FROM public.backoffice_audit) <> 0 THEN RAISE EXCEPTION 'BRECHE : client lit le journal'; END IF;
+  IF (SELECT count(*) FROM public.taux_officiels_historique) <> 0 THEN RAISE EXCEPTION 'BRECHE : client lit l historique'; END IF;
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  UPDATE public.taux_officiels SET reference='v2';
+  IF (SELECT count(*) FROM public.taux_officiels_historique) < 1 THEN RAISE EXCEPTION 'historique non alimenté'; END IF;
+  IF (SELECT count(*) FROM public.backoffice_audit WHERE action='taux_publies') < 1 THEN RAISE EXCEPTION 'journal non alimenté'; END IF;
+  PERFORM * FROM public.backoffice_entreprises();
+  IF NOT EXISTS (SELECT 1 FROM public.backoffice_utilisateurs('client')) THEN RAISE EXCEPTION 'recherche utilisateur vide'; END IF;
+  PERFORM public.backoffice_set_admin('client@t', true);
+  IF NOT (SELECT admin_plateforme FROM public.backoffice_utilisateurs('client@t')) THEN RAISE EXCEPTION 'ajout admin KO'; END IF;
+  BEGIN PERFORM public.backoffice_set_admin('plat@t', false); RAISE EXCEPTION 'retrait de soi autorisé'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'retrait%' THEN RAISE; END IF; END;
+  PERFORM public.backoffice_set_admin('client@t', false);
+  IF (SELECT admin_plateforme FROM public.backoffice_utilisateurs('client@t')) THEN RAISE EXCEPTION 'retrait admin KO'; END IF;
+  BEGIN PERFORM public.backoffice_set_admin('plat@t', false); RAISE EXCEPTION 'dernier admin retirable'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'dernier%' THEN RAISE; END IF; END;
+END $$;
+RESET ROLE;
+\echo backoffice v2 OK
