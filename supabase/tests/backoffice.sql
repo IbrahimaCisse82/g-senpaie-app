@@ -142,3 +142,11 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 \echo promo OK
+
+-- Grille tarifaire
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.plans WHERE id IN ('decouverte','essentiel','pro','business','cabinet') AND actif) <> 5 THEN RAISE EXCEPTION 'grille tarifaire incomplète'; END IF;
+  IF (SELECT prix_mensuel FROM public.plans WHERE id='business') <> 110000 THEN RAISE EXCEPTION 'prix du plan business incorrect'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.plans WHERE id='promo' AND actif) THEN RAISE EXCEPTION 'plan promo supprimé'; END IF;
+END $$;
+\echo plans OK
