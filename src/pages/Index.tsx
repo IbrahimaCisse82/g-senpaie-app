@@ -127,7 +127,7 @@ const Index = () => {
     </div>
   );
 
-  if (!user) return <Navigate to="/auth" replace />;
+  if (!user) return <Navigate to="/landing" replace />;
   if (suspension?.suspendue) return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 font-mono">
       <div className="max-w-md bg-card border border-destructive rounded-lg p-6 text-center">

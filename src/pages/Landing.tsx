@@ -1,133 +1,297 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
 
 const FEATURES = [
-  { icon: "📊", title: "Bulletins de paie", desc: "Génération automatique conforme au droit sénégalais avec IR, TRIMF, IPRES, CSS et CFCE." },
-  { icon: "👥", title: "Gestion des employés", desc: "Fichier complet : état civil, contrats, conventions collectives, catégories professionnelles." },
-  { icon: "🏛️", title: "Cotisations sociales", desc: "Calcul automatique de toutes les cotisations salariales et patronales avec plafonds réglementaires." },
-  { icon: "📈", title: "Tendances & rapports", desc: "Suivi mensuel de la masse salariale, export CSV et PDF, historique des clôtures." },
-  { icon: "⚖️", title: "Conventions collectives", desc: "Commerce, BTP, Industries Alimentaires, Hôtellerie et plus, avec grilles de salaires minima." },
-  { icon: "🔒", title: "Sécurité des données", desc: "Données chiffrées, accès isolé par utilisateur, hébergement sécurisé conforme RGPD." },
+  { icon: "📄", title: "Bulletins de paie conformes", desc: "IR, TRIMF, IPRES, CSS, CFCE, calculés selon la législation sénégalaise. PDF prêts à remettre, envoi par e-mail en un clic." },
+  { icon: "🏛️", title: "Taux légaux toujours à jour", desc: "Quand un taux ou un plafond change, il est mis à jour une seule fois pour toutes les entreprises qui le suivent. Fini les recalculs à la main." },
+  { icon: "⚖️", title: "24 conventions collectives", desc: "Barèmes de salaires minima, catégories professionnelles, primes d'ancienneté : commerce, BTP, hôtellerie, industries alimentaires et plus." },
+  { icon: "🚪", title: "Sorties et solde de tout compte", desc: "Licenciement, démission, fin de contrat : préavis, indemnités, certificat de travail et STC selon le Code du travail." },
+  { icon: "🌴", title: "Congés, avances et prêts", desc: "Suivi des congés, des avances sur salaire et des remboursements de prêt, déduits automatiquement du bulletin." },
+  { icon: "📤", title: "Déclarations et exports", desc: "États pour l'IPRES, la CSS, l'administration fiscale, exports CSV et PDF, historique des clôtures mensuelles." },
+  { icon: "🏢", title: "Multi-entreprises et équipes", desc: "Un cabinet gère plusieurs entreprises. Rôles distincts : administrateur, DRH, comptable, manager, employé." },
+  { icon: "🔒", title: "Sécurité et confidentialité", desc: "Accès isolé par entreprise, double authentification, journal d'audit. Vos données de paie ne sont visibles que par vous." },
 ];
+
+const STEPS = [
+  { n: "1", title: "Créez votre entreprise", desc: "Inscription en 2 minutes. Renseignez votre convention collective et vos paramètres." },
+  { n: "2", title: "Ajoutez vos salariés", desc: "Saisie simple de chaque fiche : contrat, salaire, catégorie, situation familiale." },
+  { n: "3", title: "Lancez la paie du mois", desc: "Les bulletins sont calculés, vérifiés et envoyés. Vous clôturez le mois, c'est fait." },
+];
+
+type Plan = { nom: string; prix: number | null; salaries: string; users: string; features: string[]; cta: string; vedette?: boolean };
+
+const PLANS: Plan[] = [
+  { nom: "Découverte", prix: 0, salaries: "Jusqu'à 3 salariés", users: "1 utilisateur", features: ["Bulletins conformes", "Taux légaux à jour", "Export PDF"], cta: "Commencer gratuitement" },
+  { nom: "Essentiel", prix: 15000, salaries: "Jusqu'à 15 salariés", users: "3 utilisateurs", features: ["Tout Découverte", "Congés, avances, prêts", "Envoi des bulletins par e-mail", "Support par e-mail"], cta: "Choisir Essentiel" },
+  { nom: "Pro", prix: 40000, salaries: "Jusqu'à 50 salariés", users: "10 utilisateurs", features: ["Tout Essentiel", "Sorties et solde de tout compte", "Déclarations et exports", "Support prioritaire"], cta: "Choisir Pro", vedette: true },
+  { nom: "Business", prix: 110000, salaries: "Jusqu'à 200 salariés", users: "Utilisateurs illimités", features: ["Tout Pro", "Multi-entreprises", "Interlocuteur dédié"], cta: "Choisir Business" },
+  { nom: "Cabinet / Groupe", prix: null, salaries: "Plus de 200 salariés", users: "Sur mesure", features: ["Cabinets de paie", "Groupes d'entreprises", "Accompagnement à la mise en route"], cta: "Demander un devis" },
+];
+
+const COMPARE: [string, boolean[]][] = [
+  ["Calcul IR, TRIMF, IPRES, CSS, CFCE", [true, true, true, true, true]],
+  ["Taux légaux mis à jour", [true, true, true, true, true]],
+  ["Congés, avances, prêts", [false, true, true, true, true]],
+  ["Sorties et solde de tout compte", [false, false, true, true, true]],
+  ["Déclarations et exports", [false, false, true, true, true]],
+  ["Plusieurs entreprises", [false, false, false, true, true]],
+];
+
+const FAQ = [
+  { q: "Les calculs sont-ils conformes à la loi sénégalaise ?", a: "Oui. G-SENPAIE applique le Code du travail, le Code général des impôts et les taux de l'IPRES, de la CSS et de la CFCE. Faites toujours valider vos paramètres par votre expert-comptable ou juriste, comme pour tout logiciel de paie." },
+  { q: "Que se passe-t-il quand un taux légal change ?", a: "Nous mettons à jour les taux officiels sur la plateforme. Les entreprises qui suivent les taux officiels les reçoivent automatiquement, sans rien ressaisir. Vous pouvez aussi garder vos propres paramètres." },
+  { q: "Comment payer mon abonnement ?", a: "Par Wave, Orange Money, Free Money ou carte bancaire. Le paiement en ligne arrive prochainement ; en attendant, la promotion de lancement est gratuite." },
+  { q: "Puis-je annuler à tout moment ?", a: "Oui. Il n'y a pas d'engagement en paiement mensuel. En paiement annuel, vous bénéficiez de 20 % de réduction." },
+  { q: "Mes données sont-elles protégées ?", a: "Les données de chaque entreprise sont isolées des autres, l'accès se fait par compte nominatif avec double authentification possible, et les actions sensibles sont journalisées." },
+  { q: "Les prix incluent-ils la TVA ?", a: "Les prix affichés sont hors taxes." },
+];
+
+const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
 
 export default function Landing() {
   const { user, loading } = useAuth();
+  const [annuel, setAnnuel] = useState(false);
+  const [ouvert, setOuvert] = useState<number | null>(0);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="text-primary text-lg font-bold animate-pulse">Chargement…</div>
     </div>
   );
-
   if (user) return <Navigate to="/" replace />;
+
+  const btnPlein = "inline-block px-7 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:opacity-90 transition-opacity text-center";
+  const btnContour = "inline-block px-7 py-3 border border-primary text-primary rounded-lg font-bold text-sm hover:bg-primary/10 transition-colors text-center";
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
-      {/* Nav */}
-      <header className="border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div>
-            <span className="text-primary text-lg font-black tracking-[3px]">G-SENPAIE</span>
-            <span className="text-muted-foreground text-[10px] ml-3 hidden sm:inline">par Grow Hub SARL</span>
-          </div>
-          <div className="flex gap-3">
-            <Link to="/auth" className="px-4 py-2 text-primary border border-primary rounded-lg text-[12px] font-bold hover:bg-primary/10 transition-colors">
-              Se connecter
-            </Link>
-            <Link to="/auth" className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[12px] font-bold hover:opacity-90 transition-opacity">
-              Commencer
-            </Link>
+      {/* Bandeau promo */}
+      <div className="bg-primary text-primary-foreground text-center text-[11px] md:text-xs font-bold px-4 py-2">
+        🎁 Offre de lancement : G-SENPAIE est gratuit jusqu'au 31 mars 2027, sans carte bancaire.
+      </div>
+
+      {/* Navigation */}
+      <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+          <span className="text-primary text-lg font-black tracking-[3px]">G-SENPAIE</span>
+          <nav className="hidden md:flex gap-6 text-[12px] text-muted-foreground">
+            <a href="#fonctionnalites" className="hover:text-primary">Fonctionnalités</a>
+            <a href="#fonctionnement" className="hover:text-primary">Comment ça marche</a>
+            <a href="#tarifs" className="hover:text-primary">Tarifs</a>
+            <a href="#faq" className="hover:text-primary">FAQ</a>
+          </nav>
+          <div className="flex gap-2">
+            <Link to="/auth" className="px-3 md:px-4 py-2 text-primary border border-primary rounded-lg text-[12px] font-bold hover:bg-primary/10">Se connecter</Link>
+            <Link to="/auth" className="px-3 md:px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[12px] font-bold hover:opacity-90">Essai gratuit</Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-6 py-20 md:py-32 text-center">
-        <h1 className="text-3xl md:text-5xl font-black text-foreground mb-5 leading-tight">
-          La gestion de la paie<br />
-          <span className="text-primary">simplifiée au Sénégal</span>
+      <section className="max-w-6xl mx-auto px-4 md:px-6 pt-14 md:pt-24 pb-10 text-center">
+        <p className="inline-block text-[11px] font-bold text-primary border border-primary/40 rounded-full px-3 py-1 mb-5">
+          🇸🇳 Logiciel de paie conçu pour le Sénégal
+        </p>
+        <h1 className="text-3xl md:text-5xl font-black leading-tight mb-5">
+          Vos bulletins de paie,<br /><span className="text-primary">justes et prêts en quelques minutes</span>
         </h1>
         <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto mb-8 leading-relaxed">
-          G-SENPAIE automatise le calcul des bulletins de paie, cotisations sociales et déclarations
-          en conformité totale avec la législation sénégalaise. Conçu pour les PME, TPE et cabinets comptables.
+          G-SENPAIE calcule les salaires, les cotisations sociales et l'impôt selon la législation sénégalaise, génère les bulletins et prépare vos déclarations. Pour les PME, les TPE et les cabinets comptables.
         </p>
-        <div className="flex gap-4 justify-center flex-wrap">
-          <Link to="/auth" className="px-8 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
-            🚀 Essayer gratuitement
-          </Link>
-          <Link to="/auth?demo=1" className="px-8 py-3 border border-primary text-primary rounded-lg font-bold text-sm hover:bg-primary/10 transition-colors">
-            🧪 Voir la démo
-          </Link>
-          <a href="#fonctionnalites" className="px-8 py-3 border border-border text-foreground rounded-lg font-bold text-sm hover:bg-secondary transition-colors">
-            Découvrir les fonctionnalités
-          </a>
+        <div className="flex gap-3 justify-center flex-wrap">
+          <Link to="/auth" className={btnPlein}>🚀 Essayer gratuitement</Link>
+          <Link to="/auth?demo=1" className={btnContour}>🧪 Voir la démo</Link>
+        </div>
+        <p className="text-muted-foreground text-[11px] mt-4">Gratuit jusqu'au 31 mars 2027 · Sans carte bancaire · Données hébergées de façon sécurisée</p>
+
+        {/* Aperçu bulletin */}
+        <div className="mt-12 max-w-3xl mx-auto bg-card border border-border rounded-2xl p-4 md:p-6 text-left shadow-2xl shadow-primary/5">
+          <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+            <div>
+              <div className="text-[10px] text-muted-foreground">Bulletin de paie · Mars</div>
+              <div className="font-bold text-sm">Awa Diop · Comptable</div>
+            </div>
+            <span className="text-[10px] font-bold text-primary border border-primary/40 rounded-full px-2 py-1">Calculé automatiquement</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+            {[["Salaire brut", "450 000"], ["Cotisations", "− 61 200"], ["IR + TRIMF", "− 38 400"], ["Net à payer", "350 400"]].map(([l, v], i) => (
+              <div key={l} className={`rounded-lg p-3 ${i === 3 ? "bg-primary/10 border border-primary/30" : "bg-secondary"}`}>
+                <div className="text-[10px] text-muted-foreground mb-1">{l}</div>
+                <div className={`font-black text-sm ${i === 3 ? "text-primary" : ""}`}>{v} <span className="text-[9px] font-normal">F</span></div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-3">Exemple illustratif : montants fictifs.</p>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="fonctionnalites" className="max-w-6xl mx-auto px-6 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-2xl font-black text-foreground mb-2">Fonctionnalités</h2>
-          <p className="text-muted-foreground text-sm">Tout ce dont vous avez besoin pour gérer la paie au Sénégal</p>
+      {/* Bande de confiance */}
+      <section className="border-y border-border bg-card/40">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-5 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[11px] text-muted-foreground font-bold">
+          <span>✔ Code du travail sénégalais</span><span>✔ IPRES · CSS · CFCE</span><span>✔ IR · TRIMF</span><span>✔ 24 conventions collectives</span><span>✔ Développé à Dakar</span>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      </section>
+
+      {/* Problème / solution */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 grid md:grid-cols-2 gap-6">
+        <div className="bg-card border border-border rounded-xl p-6">
+          <h2 className="font-black text-base mb-3 text-destructive">Sans logiciel</h2>
+          <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed">
+            <li>✗ Des jours de calcul sur tableur chaque mois</li>
+            <li>✗ Des erreurs de cotisations, des redressements à la clé</li>
+            <li>✗ Des taux et plafonds à suivre soi-même</li>
+            <li>✗ Des bulletins à envoyer un par un</li>
+          </ul>
+        </div>
+        <div className="bg-card border border-primary/40 rounded-xl p-6">
+          <h2 className="font-black text-base mb-3 text-primary">Avec G-SENPAIE</h2>
+          <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed">
+            <li>✔ Paie du mois calculée en quelques minutes</li>
+            <li>✔ Cotisations et impôt appliqués sans oubli</li>
+            <li>✔ Taux légaux tenus à jour pour vous</li>
+            <li>✔ Bulletins PDF envoyés par e-mail en un clic</li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Fonctionnalités */}
+      <section id="fonctionnalites" className="max-w-6xl mx-auto px-4 md:px-6 py-12">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl font-black mb-2">Tout pour gérer la paie, rien de superflu</h2>
+          <p className="text-muted-foreground text-sm">Des bulletins à la sortie d'un salarié, en un seul outil.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {FEATURES.map((f) => (
-            <div key={f.title} className="bg-card border border-border rounded-xl p-6 hover:border-primary/40 transition-colors">
-              <div className="text-3xl mb-3">{f.icon}</div>
-              <h3 className="text-foreground font-bold text-sm mb-2">{f.title}</h3>
+            <div key={f.title} className="bg-card border border-border rounded-xl p-5 hover:border-primary/40 transition-colors">
+              <div className="text-2xl mb-3">{f.icon}</div>
+              <h3 className="font-bold text-sm mb-2">{f.title}</h3>
               <p className="text-muted-foreground text-xs leading-relaxed">{f.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="max-w-6xl mx-auto px-6 py-16">
-        <div className="bg-primary/10 border border-primary/30 rounded-2xl p-10 md:p-16 text-center">
-          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-3">Prêt à simplifier votre paie ?</h2>
-          <p className="text-muted-foreground text-sm mb-6 max-w-lg mx-auto">
-            Rejoignez les entreprises sénégalaises qui font confiance à G-SENPAIE pour la gestion de leur paie.
-          </p>
-          <Link to="/auth" className="inline-block px-8 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
-            Créer mon compte
-          </Link>
+      {/* Comment ça marche */}
+      <section id="fonctionnement" className="max-w-6xl mx-auto px-4 md:px-6 py-16">
+        <h2 className="text-2xl font-black text-center mb-10">Prêt en trois étapes</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {STEPS.map((s) => (
+            <div key={s.n} className="text-center">
+              <div className="w-12 h-12 mx-auto rounded-full bg-primary text-primary-foreground font-black flex items-center justify-center mb-3">{s.n}</div>
+              <h3 className="font-bold text-sm mb-1">{s.title}</h3>
+              <p className="text-muted-foreground text-xs leading-relaxed max-w-xs mx-auto">{s.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Tarifs */}
+      <section id="tarifs" className="max-w-6xl mx-auto px-4 md:px-6 py-16">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-black mb-2">Des tarifs simples, selon la taille de votre équipe</h2>
+          <p className="text-muted-foreground text-sm mb-5">Toutes les offres incluent le calcul conforme et les taux à jour. Prix en FCFA par mois, hors taxes.</p>
+          <div className="inline-flex border border-border rounded-lg overflow-hidden text-xs font-bold">
+            <button onClick={() => setAnnuel(false)} className={`px-4 py-2 ${!annuel ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Mensuel</button>
+            <button onClick={() => setAnnuel(true)} className={`px-4 py-2 ${annuel ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Annuel · −20 %</button>
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {PLANS.map((p) => (
+            <div key={p.nom} className={`relative bg-card rounded-xl p-5 flex flex-col border ${p.vedette ? "border-primary shadow-lg shadow-primary/10" : "border-border"}`}>
+              {p.vedette && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-black px-3 py-1 rounded-full">Le plus choisi</span>}
+              <h3 className="font-black text-sm mb-1">{p.nom}</h3>
+              <div className="mb-3 min-h-[3.2rem]">
+                {p.prix === null ? <div className="text-lg font-black">Sur devis</div>
+                  : p.prix === 0 ? <div className="text-2xl font-black">Gratuit</div>
+                  : <>
+                    <div className="text-2xl font-black">{fcfa(annuel ? Math.round(p.prix * 0.8) : p.prix)} <span className="text-[10px] font-normal text-muted-foreground">F / mois</span></div>
+                    {annuel && <div className="text-[10px] text-muted-foreground">facturé {fcfa(Math.round(p.prix * 0.8) * 12)} F par an</div>}
+                  </>}
+              </div>
+              <div className="text-xs font-bold">{p.salaries}</div>
+              <div className="text-xs text-muted-foreground mb-3">{p.users}</div>
+              <ul className="space-y-1.5 text-[11px] text-muted-foreground mb-5 flex-1">
+                {p.features.map((f) => <li key={f}>✔ {f}</li>)}
+              </ul>
+              {p.prix === null
+                ? <a href="mailto:support@g-senpaie.online?subject=Devis%20G-SENPAIE" className={btnContour}>{p.cta}</a>
+                : <Link to="/auth" className={p.vedette ? btnPlein : btnContour}>{p.cta}</Link>}
+            </div>
+          ))}
+        </div>
+        <p className="text-center text-xs text-primary font-bold mt-6">🎁 Promotion de lancement : toutes les offres sont gratuites jusqu'au 31 mars 2027.</p>
+
+        <div className="mt-10 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-xs border border-border rounded-xl overflow-hidden">
+            <thead className="bg-secondary">
+              <tr><th className="text-left p-3">Fonctionnalité</th>{PLANS.map((p) => <th key={p.nom} className="p-3 text-center">{p.nom}</th>)}</tr>
+            </thead>
+            <tbody>
+              {COMPARE.map(([nom, v]) => (
+                <tr key={nom} className="border-t border-border">
+                  <td className="p-3">{nom}</td>
+                  {v.map((ok, i) => <td key={i} className={`p-3 text-center ${ok ? "text-primary" : "text-muted-foreground"}`}>{ok ? "✔" : "—"}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="max-w-3xl mx-auto px-4 md:px-6 py-16">
+        <h2 className="text-2xl font-black text-center mb-8">Questions fréquentes</h2>
+        <div className="space-y-3">
+          {FAQ.map((f, i) => (
+            <div key={f.q} className="bg-card border border-border rounded-xl">
+              <button onClick={() => setOuvert(ouvert === i ? null : i)} aria-expanded={ouvert === i} className="w-full flex justify-between items-center gap-4 text-left p-4 text-sm font-bold">
+                {f.q}<span className="text-primary shrink-0">{ouvert === i ? "−" : "+"}</span>
+              </button>
+              {ouvert === i && <p className="px-4 pb-4 text-xs text-muted-foreground leading-relaxed">{f.a}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA final */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-12">
+        <div className="bg-primary/10 border border-primary/30 rounded-2xl p-8 md:p-14 text-center">
+          <h2 className="text-2xl md:text-3xl font-black mb-3">Faites votre prochaine paie sans stress</h2>
+          <p className="text-muted-foreground text-sm mb-6 max-w-lg mx-auto">Créez votre compte en 2 minutes. C'est gratuit jusqu'au 31 mars 2027.</p>
+          <div className="flex gap-3 justify-center flex-wrap">
+            <Link to="/auth" className={btnPlein}>Créer mon compte</Link>
+            <Link to="/auth?demo=1" className={btnContour}>Voir la démo</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Pied de page */}
       <footer className="border-t border-border mt-8">
-        <div className="max-w-6xl mx-auto px-6 py-10">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-10">
           <div className="grid md:grid-cols-3 gap-8">
             <div>
               <div className="text-primary font-black tracking-[3px] text-sm mb-2">G-SENPAIE</div>
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                Solution de gestion de la paie conforme à la législation de la République du Sénégal.
-              </p>
-              <p className="text-muted-foreground text-[10px] mt-3">
-                Développé par <strong className="text-foreground">Grow Hub SARL</strong><br />
-                Société de droit sénégalais · Dakar, Sénégal
-              </p>
+              <p className="text-muted-foreground text-xs leading-relaxed">Solution de gestion de la paie conforme à la législation de la République du Sénégal.</p>
+              <p className="text-muted-foreground text-[10px] mt-3">Développé par <strong className="text-foreground">Grow Hub SARL</strong><br />Société de droit sénégalais · Dakar, Sénégal</p>
             </div>
             <div>
               <div className="text-foreground font-bold text-xs mb-3 uppercase tracking-wider">Légal</div>
               <div className="space-y-2">
-                <Link to="/cgu" className="text-muted-foreground text-xs hover:text-primary transition-colors block">Conditions Générales d'Utilisation</Link>
-                <Link to="/confidentialite" className="text-muted-foreground text-xs hover:text-primary transition-colors block">Politique de Confidentialité</Link>
-                <Link to="/protection-donnees" className="text-muted-foreground text-xs hover:text-primary transition-colors block">Protection des Données</Link>
+                <Link to="/cgu" className="text-muted-foreground text-xs hover:text-primary block">Conditions Générales d'Utilisation</Link>
+                <Link to="/confidentialite" className="text-muted-foreground text-xs hover:text-primary block">Politique de Confidentialité</Link>
+                <Link to="/protection-donnees" className="text-muted-foreground text-xs hover:text-primary block">Protection des Données</Link>
               </div>
             </div>
             <div>
               <div className="text-foreground font-bold text-xs mb-3 uppercase tracking-wider">Contact</div>
               <div className="space-y-2 text-muted-foreground text-xs">
-                <div>✉ g-senpaie@growhubsenegal.com</div>
+                <div>✉ support@g-senpaie.online</div>
                 <div>📍 Dakar, Sénégal</div>
               </div>
             </div>
           </div>
-          <div className="border-t border-border mt-8 pt-6 text-center text-muted-foreground text-[10px]">
-            © {new Date().getFullYear()} Grow Hub SARL. Tous droits réservés.
-          </div>
+          <div className="border-t border-border mt-8 pt-6 text-center text-muted-foreground text-[10px]">© {new Date().getFullYear()} Grow Hub SARL. Tous droits réservés.</div>
         </div>
       </footer>
     </div>
