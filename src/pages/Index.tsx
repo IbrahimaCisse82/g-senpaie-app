@@ -40,6 +40,8 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { employeeSchema, entrepriseSchema, formatZodError } from "@/lib/validation";
 import { buildAlerts } from "@/lib/alerts";
 import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
+import { useSuspension } from "@/hooks/useSuspension";
+import { AnnoncesBanner } from "@/components/AnnoncesBanner";
 import { SecuritePage } from "@/components/senpaie/SecuritePage";
 import { AuditPage } from "@/components/senpaie/AuditPage";
 import { DEMO_EMPLOYEES, isDemoEmployee } from "@/lib/demoData";
@@ -55,6 +57,7 @@ const Index = () => {
   const { employees, archived, saveEmployee, archiveEmployee, restoreEmployee, removeDemoEmployees, loading: empLoading } = useEmployees(user?.id, entrepriseId);
   const { entreprise, saveEntreprise, uploadLogo } = useEntreprise(user?.id, entrepriseId);
   const { isAdmin: isPlatformAdmin } = usePlatformAdmin(user?.id);
+  const { suspension } = useSuspension(user?.id);
   const { params, saveParams, resetParams, suivreOfficiels, officielsDisponibles } = usePayrollParams(user?.id, entrepriseId);
   const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory } = useConventions(user?.id, entrepriseId);
   const { history, saveSnapshot, deleteSnapshot } = usePayrollHistory(user?.id, entrepriseId);
@@ -125,6 +128,18 @@ const Index = () => {
   );
 
   if (!user) return <Navigate to="/auth" replace />;
+  if (suspension?.suspendue) return (
+    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6 font-mono">
+      <div className="max-w-md bg-card border border-destructive rounded-lg p-6 text-center">
+        <div className="text-3xl mb-2">⏸️</div>
+        <h1 className="text-lg font-extrabold mb-2">Compte suspendu</h1>
+        <p className="text-muted-foreground text-[13px] mb-1">L'accès de votre entreprise à G-SenPaie est suspendu.</p>
+        {suspension.motif && <p className="text-[13px] mb-1">Motif : {suspension.motif}</p>}
+        <p className="text-muted-foreground text-[12px] mb-4">Vos données sont conservées. Contactez le support pour rétablir l'accès : support@g-senpaie.online</p>
+        <button onClick={signOut} className="px-4 py-2 bg-transparent border border-destructive text-destructive rounded-lg font-bold text-[12px] cursor-pointer">Déconnexion</button>
+      </div>
+    </div>
+  );
   if (role === "employe" && entrepriseId) return (
     <EmployeePortal userId={user.id} entrepriseId={entrepriseId} employee={employees[0]} params={params} entreprise={entreprise} templateId={bulletinTemplateId} onSignOut={signOut} />
   );
@@ -302,6 +317,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono text-[13px]">
+      <AnnoncesBanner />
       {toast && (
         <div className="fixed top-5 right-5 bg-card border border-primary rounded-lg px-5 py-3 text-primary font-bold z-[9999] animate-in fade-in">
           {toast}

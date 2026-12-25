@@ -29,3 +29,5 @@ La CI GitHub (`.github/workflows/ci.yml`) exécute ces mêmes contrôles à chaq
 - Keep exact boundary assertions when a client explicitly replaces a calculation rule; document the superseded expectation rather than relaxing tolerances.
 - Archived payslips (`bulletins_mois.origine = 'import'`) keep their period's amounts and are never recalculated with current scales; accounting reports (`src/lib/livrePaie.ts`) must stay identical to the firm's SYSCOHADA/Sage workbooks, checked by `src/lib/livrePaie.test.ts`. Client-approved exception: KAMANO002 archived May payslips (2011-2026) use the April seniority rate, since her anniversary (01/06) raises the bonus in June.
 - Excel reading/writing uses exceljs loaded on demand; never add SheetJS `xlsx` (known vulnerabilities).
+
+- Toute nouvelle table portant `entreprise_id` doit recevoir la politique RESTRICTIVE « Entreprise suspendue : accès coupé » (voir migration 20261225230000_backoffice_v3.sql) ; le test supabase/tests/backoffice.sql échoue sinon.

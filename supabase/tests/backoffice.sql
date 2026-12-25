@@ -65,3 +65,64 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 \echo backoffice v2 OK
+
+-- Backoffice v3 : suspension, abonnements, annonces
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+INSERT INTO public.entreprises (id, user_id, nom) VALUES ('b3000000-0000-4000-8000-000000000003','b2000000-0000-4000-8000-000000000002','Cliente SUSP');
+INSERT INTO public.employees (id, entreprise_id, user_id, matricule, prenom, nom, salaire_base, date_entree)
+  VALUES ('b4000000-0000-4000-8000-000000000004','b3000000-0000-4000-8000-000000000003','b2000000-0000-4000-8000-000000000002','S-001','A','B',300000,'2024-01-01');
+DO $$ BEGIN
+  BEGIN PERFORM public.backoffice_set_suspension('b3000000-0000-4000-8000-000000000003', true, 'x'); RAISE EXCEPTION 'BRECHE : client se suspend'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.backoffice_plan_save('pirate','x',1,1,true); RAISE EXCEPTION 'BRECHE : client crée un plan'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.backoffice_set_abonnement('b3000000-0000-4000-8000-000000000003','', 'actif', NULL, NULL, ''); RAISE EXCEPTION 'BRECHE : client modifie abonnement'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.backoffice_add_paiement('b3000000-0000-4000-8000-000000000003', 10, NULL, '', '', ''); RAISE EXCEPTION 'BRECHE : client enregistre paiement'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.backoffice_annonce_save(NULL,'x','x','info',NULL,NULL,true); RAISE EXCEPTION 'BRECHE : client publie annonce'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF (SELECT count(*) FROM public.plans) + (SELECT count(*) FROM public.abonnements) + (SELECT count(*) FROM public.paiements) <> 0 THEN RAISE EXCEPTION 'BRECHE : client lit plans/abonnements/paiements'; END IF;
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+SELECT public.backoffice_set_suspension('b3000000-0000-4000-8000-000000000003', true, 'impayé');
+SELECT public.backoffice_plan_save('pro','Pro',25000,50,true);
+SELECT public.backoffice_set_abonnement('b3000000-0000-4000-8000-000000000003','pro','impaye',NULL,'2027-01-31','relance');
+SELECT public.backoffice_add_paiement('b3000000-0000-4000-8000-000000000003', 25000, NULL, 'wave', 'REF1', '');
+SELECT public.backoffice_annonce_save(NULL,'Nouveaux taux','Au 1er janvier','important',NULL,NULL,true);
+SELECT public.backoffice_annonce_save(NULL,'Brouillon','x','info',NULL,NULL,false);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.backoffice_entreprises() WHERE id='b3000000-0000-4000-8000-000000000003' AND suspendue AND plan_id='pro' AND statut_abonnement='impaye' AND total_paye=25000) THEN RAISE EXCEPTION 'liste entreprises v3 incorrecte'; END IF;
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.employees WHERE entreprise_id='b3000000-0000-4000-8000-000000000003') <> 0 THEN RAISE EXCEPTION 'BRECHE : entreprise suspendue lit ses salariés'; END IF;
+  BEGIN INSERT INTO public.employees (entreprise_id, user_id, matricule, prenom, nom, salaire_base, date_entree) VALUES ('b3000000-0000-4000-8000-000000000003','b2000000-0000-4000-8000-000000000002','S-002','C','D',1,'2024-01-01'); RAISE EXCEPTION 'BRECHE : écriture malgré suspension'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN UPDATE public.entreprises SET suspendue = false WHERE id='b3000000-0000-4000-8000-000000000003'; RAISE EXCEPTION 'BRECHE : levée de suspension par le client'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF NOT (public.statut_suspension()->>'suspendue')::boolean THEN RAISE EXCEPTION 'statut_suspension incorrect'; END IF;
+  IF (SELECT count(*) FROM public.entreprise_members WHERE entreprise_id='b3000000-0000-4000-8000-000000000003') < 1 THEN RAISE EXCEPTION 'appartenance illisible'; END IF;
+  IF (SELECT count(*) FROM public.annonces) <> 1 THEN RAISE EXCEPTION 'annonces visibles incorrectes (attendu 1 active)'; END IF;
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+SELECT public.backoffice_set_suspension('b3000000-0000-4000-8000-000000000003', false, '');
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.employees WHERE entreprise_id='b3000000-0000-4000-8000-000000000003') <> 1 THEN RAISE EXCEPTION 'accès non rétabli après réactivation'; END IF;
+END $$;
+RESET ROLE;
+-- Balayage : toute table portant entreprise_id (hors exceptions) doit avoir la politique de suspension
+DO $$ DECLARE t record;
+BEGIN
+  FOR t IN SELECT c.table_name FROM information_schema.columns c JOIN information_schema.tables x ON x.table_schema=c.table_schema AND x.table_name=c.table_name AND x.table_type='BASE TABLE'
+           WHERE c.table_schema='public' AND c.column_name='entreprise_id' AND c.table_name NOT IN ('entreprise_members','abonnements','paiements')
+  LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename=t.table_name AND policyname='Entreprise suspendue : accès coupé' AND permissive='RESTRICTIVE') THEN
+      RAISE EXCEPTION 'Table % sans politique de suspension (ajoutez-la dans une migration)', t.table_name;
+    END IF;
+  END LOOP;
+END $$;
+\echo backoffice v3 OK
