@@ -41,7 +41,7 @@ export default function Fonctionnalite() {
             {f.captures.map((c) => (
               <figure key={c.src}>
                 <a href={c.src} target="_blank" rel="noreferrer" className="block border border-border rounded-xl overflow-hidden bg-card hover:border-primary/50 transition-colors">
-                  <img src={c.src} alt={c.legende} loading="lazy" className="w-full h-auto block" />
+                  <img src={c.src} alt={c.legende} loading="lazy" className="block mx-auto max-w-full h-auto" />
                 </a>
                 <figcaption className="text-xs text-muted-foreground mt-2">{c.legende} <span className="opacity-70">(Capture de l'application, données fictives. Cliquez pour agrandir.)</span></figcaption>
               </figure>

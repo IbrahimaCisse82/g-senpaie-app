@@ -25,9 +25,9 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Envoi des bulletins par e-mail aux salariés.",
     ],
     captures: [
-      { src: "/captures/bulletin.jpg", legende: "Un bulletin de paie complet : éléments de salaire, retenues, indemnités et net à payer." },
-      { src: "/captures/saisie.jpg", legende: "La saisie du mois : le net se met à jour pendant que vous saisissez." },
-      { src: "/captures/employes.jpg", legende: "Le fichier des salariés, avec recherche, tri et accès direct au bulletin." },
+      { src: "/captures/bulletin.png", legende: "Un bulletin de paie complet : éléments de salaire, retenues, indemnités et net à payer." },
+      { src: "/captures/saisie.png", legende: "La saisie du mois : le net se met à jour pendant que vous saisissez." },
+      { src: "/captures/employes.png", legende: "Le fichier des salariés, avec recherche, tri et accès direct au bulletin." },
     ],
   },
   {
@@ -43,7 +43,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Chaque changement officiel est daté, référencé et historisé côté plateforme.",
     ],
     captures: [
-      { src: "/captures/parametres.jpg", legende: "Les paramètres : modèles de bulletin, suivi des taux officiels et cotisations sociales." },
+      { src: "/captures/parametres.png", legende: "Les paramètres : modèles de bulletin, suivi des taux officiels et cotisations sociales." },
     ],
   },
   {
@@ -59,7 +59,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Les minima conventionnels sécurisent vos salaires dès la création de la fiche salarié.",
     ],
     captures: [
-      { src: "/captures/conventions.jpg", legende: "La grille des catégories d'une convention collective, avec les salaires minima." },
+      { src: "/captures/conventions.png", legende: "La grille des catégories d'une convention collective, avec les salaires minima." },
     ],
   },
   {
@@ -75,7 +75,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Récapitulatif des salariés actifs et des sorties.",
     ],
     captures: [
-      { src: "/captures/sorties.jpg", legende: "Sorties et attestations : solde de tout compte, attestations en un clic et historique." },
+      { src: "/captures/sorties.png", legende: "Sorties et attestations : solde de tout compte, attestations en un clic et historique." },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Avances et prêts sur salaire avec échéancier généré automatiquement et retenue mensuelle suivie.",
     ],
     captures: [
-      { src: "/captures/conges.jpg", legende: "Congés et absences : soldes par salarié et répercussion sur la paie." },
+      { src: "/captures/conges.png", legende: "Congés et absences : soldes par salarié et répercussion sur la paie." },
     ],
   },
   {
@@ -107,8 +107,8 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Exports CSV et PDF, et historique des mois clôturés.",
     ],
     captures: [
-      { src: "/captures/declarations.jpg", legende: "Déclaration mensuelle IPRES / CSS avec les totaux de la période." },
-      { src: "/captures/tableau-de-bord.jpg", legende: "Le tableau de bord : masse salariale, brut, net et charges patronales du mois." },
+      { src: "/captures/declarations.png", legende: "Déclaration mensuelle IPRES / CSS avec les totaux de la période." },
+      { src: "/captures/tableau-de-bord.png", legende: "Le tableau de bord : masse salariale, brut, net et charges patronales du mois." },
     ],
   },
   {
@@ -124,7 +124,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Invitation de nouveaux membres par e-mail.",
     ],
     captures: [
-      { src: "/captures/entreprise.jpg", legende: "La fiche entreprise : ces informations apparaissent sur les bulletins de paie." },
+      { src: "/captures/entreprise.png", legende: "La fiche entreprise : ces informations apparaissent sur les bulletins de paie." },
     ],
   },
   {

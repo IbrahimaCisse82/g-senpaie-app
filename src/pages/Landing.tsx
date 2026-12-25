@@ -101,7 +101,7 @@ export default function Landing() {
             <span className="w-2.5 h-2.5 rounded-full bg-destructive/70" /><span className="w-2.5 h-2.5 rounded-full bg-[hsl(45,97%,56%)]/70" /><span className="w-2.5 h-2.5 rounded-full bg-primary/70" />
             <span className="ml-3 text-[10px] text-muted-foreground">g-senpaie.online</span>
           </div>
-          <img src="/captures/tableau-de-bord.jpg" alt="Tableau de bord G-SENPAIE : masse salariale, brut, net et charges patronales" className="w-full h-auto block" />
+          <img src="/captures/tableau-de-bord.png" alt="Tableau de bord G-SENPAIE : masse salariale, brut, net et charges patronales" className="w-full h-auto max-h-[560px] object-cover object-top block" />
         </div>
         <p className="text-[10px] text-muted-foreground mt-3">Capture de l'application avec des données fictives.</p>
       </section>
@@ -161,9 +161,9 @@ export default function Landing() {
         </div>
         <div className="grid md:grid-cols-3 gap-5">
           {[
-            ["bulletins", "/captures/bulletin.jpg", "Le bulletin de paie"],
-            ["declarations", "/captures/declarations.jpg", "Les déclarations IPRES / CSS"],
-            ["conventions-collectives", "/captures/conventions.jpg", "Les conventions collectives"],
+            ["bulletins", "/captures/bulletin.png", "Le bulletin de paie"],
+            ["declarations", "/captures/declarations.png", "Les déclarations IPRES / CSS"],
+            ["conventions-collectives", "/captures/conventions.png", "Les conventions collectives"],
           ].map(([slug, src, legende]) => (
             <Link key={slug} to={`/fonctionnalites/${slug}`} className="group block">
               <div className="border border-border rounded-xl overflow-hidden bg-card group-hover:border-primary/50 transition-colors h-64">
