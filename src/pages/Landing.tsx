@@ -37,6 +37,9 @@ const FAQ = [
   { q: "Les prix incluent-ils la TVA ?", a: "Les prix affichés sont hors taxes." },
 ];
 
+// Renseigner le numéro au format international sans « + » (ex. "221771234567") pour afficher le bouton WhatsApp.
+const WHATSAPP = "";
+
 const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
 
 export default function Landing() {
@@ -69,6 +72,7 @@ export default function Landing() {
             <a href="#fonctionnalites" className="hover:text-primary">Fonctionnalités</a>
             <a href="#fonctionnement" className="hover:text-primary">Comment ça marche</a>
             <a href="#tarifs" className="hover:text-primary">Tarifs</a>
+            <a href="#conformite" className="hover:text-primary">Conformité</a>
             <a href="#faq" className="hover:text-primary">FAQ</a>
           </nav>
           <div className="flex gap-2">
@@ -94,6 +98,7 @@ export default function Landing() {
           <Link to="/auth?demo=1" className={btnContour}>🧪 Voir la démo</Link>
         </div>
         <p className="text-muted-foreground text-[11px] mt-4">Gratuit jusqu'au 31 mars 2027 · Sans carte bancaire · Données hébergées de façon sécurisée</p>
+        <p className="text-muted-foreground text-[11px] mt-1">Inscription en 2 minutes avec votre e-mail ou votre compte Google. Ou découvrez d'abord la démo, sans inscription.</p>
 
         {/* Aperçu réel de l'application */}
         <div className="mt-12 max-w-4xl mx-auto bg-card border border-border rounded-2xl overflow-hidden shadow-2xl shadow-primary/10">
@@ -242,6 +247,62 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Conformité */}
+      <section id="conformite" className="scroll-mt-20 max-w-6xl mx-auto px-4 md:px-6 py-16">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-black mb-2">Une paie conforme, et vérifiable</h2>
+          <p className="text-muted-foreground text-sm max-w-2xl mx-auto">Vous devez pouvoir justifier chaque ligne d'un bulletin. Voici ce que G-SENPAIE applique et comment il reste à jour.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-5">
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h3 className="font-bold text-sm mb-3 text-primary">Les textes appliqués</h3>
+            <ul className="space-y-1.5 text-xs text-muted-foreground leading-relaxed">
+              <li>✔ Code du travail du Sénégal (préavis, indemnités, congés, certificat de travail)</li>
+              <li>✔ Code général des impôts (impôt sur le revenu, TRIMF)</li>
+              <li>✔ Cotisations IPRES (régime général et cadres), CSS et CFCE</li>
+              <li>✔ Conventions collectives : minima et primes d'ancienneté</li>
+            </ul>
+          </div>
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h3 className="font-bold text-sm mb-3 text-primary">Comment les taux restent à jour</h3>
+            <ul className="space-y-1.5 text-xs text-muted-foreground leading-relaxed">
+              <li>✔ Les taux officiels sont publiés par la plateforme avec leur date d'effet et leur référence</li>
+              <li>✔ Chaque changement est historisé et daté</li>
+              <li>✔ Vous choisissez de les suivre automatiquement ou de garder vos paramètres</li>
+              <li>✔ Les bulletins déjà clôturés ne sont jamais recalculés</li>
+            </ul>
+          </div>
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h3 className="font-bold text-sm mb-3 text-primary">Votre contrôle</h3>
+            <ul className="space-y-1.5 text-xs text-muted-foreground leading-relaxed">
+              <li>✔ Chaque bulletin détaille salaire de base, retenues, charges patronales et net</li>
+              <li>✔ Un simulateur pour vérifier un calcul avant de l'appliquer</li>
+              <li>✔ Nous recommandons de faire valider vos paramètres par votre expert-comptable lors de la mise en route</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Qui est derrière G-SENPAIE */}
+      <section id="equipe" className="scroll-mt-20 max-w-4xl mx-auto px-4 md:px-6 py-12">
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center md:items-start">
+          <div className="shrink-0 w-20 h-20 rounded-full bg-primary/15 border border-primary/40 text-primary font-black text-xl flex items-center justify-center">GH</div>
+          <div className="text-center md:text-left">
+            <h2 className="text-xl font-black mb-2">Conçu à Dakar par GROW HUB</h2>
+            <p className="text-muted-foreground text-xs md:text-sm leading-relaxed mb-3">
+              G-SENPAIE est développé par GROW HUB SARL, cabinet de conseil basé à Dakar. Notre équipe est dirigée par Ibrahima Cissé, expert financier avec plus de 20 ans d'expérience en gestion financière et en développement des PME en Afrique de l'Ouest.
+            </p>
+            <p className="text-muted-foreground text-xs md:text-sm leading-relaxed mb-4">
+              Nous avons créé G-SENPAIE parce que la paie doit être juste, lisible et défendable devant un contrôle. Vous avez une question ou un cas particulier ? Écrivez-nous, une personne vous répond.
+            </p>
+            <div className="flex gap-3 flex-wrap justify-center md:justify-start">
+              <a href="mailto:support@g-senpaie.online" className="inline-block px-5 py-2.5 border border-primary text-primary rounded-lg font-bold text-xs hover:bg-primary/10">✉ support@g-senpaie.online</a>
+              {WHATSAPP && <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer" className="inline-block px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-bold text-xs hover:opacity-90">💬 Nous écrire sur WhatsApp</a>}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section id="faq" className="scroll-mt-20 max-w-3xl mx-auto px-4 md:px-6 py-16">
         <h2 className="text-2xl font-black text-center mb-8">Questions fréquentes</h2>
@@ -290,6 +351,7 @@ export default function Landing() {
               <div className="text-foreground font-bold text-xs mb-3 uppercase tracking-wider">Contact</div>
               <div className="space-y-2 text-muted-foreground text-xs">
                 <div>✉ support@g-senpaie.online</div>
+                {WHATSAPP && <div>💬 <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer" className="hover:text-primary">WhatsApp</a></div>}
                 <div>📍 Dakar, Sénégal</div>
               </div>
             </div>
