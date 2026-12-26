@@ -128,6 +128,20 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Vidéo de présentation */}
+      <section id="video" className="scroll-mt-20 max-w-4xl mx-auto px-4 md:px-6 pt-16">
+        <div className="text-center mb-6">
+          <h2 className="text-2xl font-black mb-2">Découvrez G-SENPAIE en 1 minute</h2>
+          <p className="text-muted-foreground text-sm">De la saisie du mois aux déclarations, un tour rapide de l'application.</p>
+        </div>
+        <div className="rounded-2xl overflow-hidden border border-border shadow-2xl shadow-primary/10 bg-card">
+          <video controls preload="metadata" playsInline poster="/video/poster.jpg" className="w-full h-auto block aspect-video">
+            <source src="/video/presentation.mp4" type="video/mp4" />
+            Votre navigateur ne peut pas lire cette vidéo.
+          </video>
+        </div>
+      </section>
+
       {/* Problème / solution */}
       <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 grid md:grid-cols-2 gap-6">
         <div className="bg-card border border-border rounded-xl p-6">
