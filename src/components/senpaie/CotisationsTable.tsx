@@ -194,7 +194,7 @@ export function CotisationsTable({ allPaies, totaux, onOpenRapport }: Cotisation
               return (
                 <tr key={emp.matricule} className={i % 2 === 0 ? "bg-card" : "bg-senpaie-alt-row"}>
                   {vals.map((v, j) => (
-                    <td key={j} className={`py-2.5 px-3 ${j === 0 ? "text-left text-foreground font-bold" : "text-right"} ${j === 10 ? "text-primary font-bold" : j >= 8 ? "text-destructive" : "text-muted-foreground"}`}>
+                    <td key={j} className={`py-2.5 px-3 whitespace-nowrap ${j === 0 ? "text-left text-foreground font-bold" : "text-right"} ${j === 10 ? "text-primary font-bold" : j >= 8 ? "text-destructive" : "text-muted-foreground"}`}>
                       {j === 0 ? String(v) : `${fmt(v as number)} F`}
                     </td>
                   ))}
@@ -210,7 +210,7 @@ export function CotisationsTable({ allPaies, totaux, onOpenRapport }: Cotisation
                 a[5] + e.paie.ipm_s + e.paie.ipm_p,
                 a[6] + e.paie.totalRet, a[7] + e.paie.chargesPat, a[8] + e.paie.net,
               ], [0, 0, 0, 0, 0, 0, 0, 0, 0])].map((v, j) => (
-                <td key={j} className={`py-3 px-3 text-primary font-extrabold ${j === 0 ? "text-left" : "text-right"}`}>
+                <td key={j} className={`py-3 px-3 whitespace-nowrap text-primary font-extrabold ${j === 0 ? "text-left" : "text-right"}`}>
                   {j === 0 ? String(v) : `${fmt(v as number)} F`}
                 </td>
               ))}

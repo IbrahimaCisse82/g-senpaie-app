@@ -73,7 +73,7 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
         {conventions.map((cc) => (
           <div key={cc.id} onClick={() => { setSelectedId(cc.id); setShowList(false); }}
             className={`px-4 py-3 cursor-pointer border-b border-border transition-colors ${selectedId === cc.id ? "bg-primary/10 border-l-[3px] border-l-primary" : "hover:bg-secondary"}`}>
-            <div className="text-foreground font-bold text-xs">{cc.nom}</div>
+            <div className="text-foreground font-bold text-xs">{cc.nom.replace(/_/g, " ")}</div>
             <div className="text-muted-foreground text-[10px] mt-0.5">{cc.secteur} · {cc.categories.length} cat.</div>
           </div>
         ))}
@@ -105,7 +105,7 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
         {showList && convList}
         {!showList && selectedCC && (
           <button onClick={() => setShowList(true)} className="w-full text-left bg-card border border-border rounded-lg px-4 py-3 mb-3">
-            <div className="text-foreground font-bold text-xs">{selectedCC.nom}</div>
+            <div className="text-foreground font-bold text-xs">{selectedCC.nom.replace(/_/g, " ")}</div>
             <div className="text-muted-foreground text-[10px]">{selectedCC.secteur} · Appuyez pour changer</div>
           </button>
         )}
@@ -217,7 +217,7 @@ function ConventionDetail({ cc, catSearch, setCatSearch, filteredCats, setCatFor
       <div className="bg-card rounded-lg p-4 md:p-5 border border-border mb-4">
         <div className="flex flex-col sm:flex-row justify-between items-start gap-3 mb-3">
           <div>
-            <div className="text-foreground font-extrabold text-base">{cc.nom}</div>
+            <div className="text-foreground font-extrabold text-base">{cc.nom.replace(/_/g, " ")}</div>
             <div className="text-muted-foreground text-[11px] mt-1">{cc.secteur} · Signée le {cc.dateSignature}</div>
             {cc.description && <div className="text-muted-foreground text-[11px] mt-1 italic">{cc.description}</div>}
           </div>
