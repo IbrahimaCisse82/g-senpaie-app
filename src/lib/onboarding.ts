@@ -73,7 +73,7 @@ export function etapesOnboarding(e: EntreeOnboarding): EtapeOnboarding[] {
     {
       id: "cloture", tab: "dashboard", icon: "🔒", titre: "Clôturer le mois", manuelle: false,
       pourquoi: "La clôture fige les montants et alimente l'historique, les tendances et les déclarations.",
-      actions: ["Panneau « Clôture du mois » en bas du tableau de bord", "Puis exportez vos déclarations"],
+      actions: ["Bouton « Clôturer le mois » en haut du tableau de bord", "Puis exportez vos déclarations"],
       cta: "Aller à la clôture", done: clos,
     },
   ];

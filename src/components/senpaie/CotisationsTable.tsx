@@ -2,6 +2,7 @@ import type { Employee, PayrollResult } from "@/lib/payroll";
 import { telechargerXlsx } from "@/lib/xlsxIO";
 import { csvCell } from "@/lib/utils";
 import { fmt, MOIS } from "@/lib/payroll";
+import { expliquer } from "@/lib/glossaire";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
 
 interface CotisationsTableProps {
@@ -175,7 +176,7 @@ export function CotisationsTable({ allPaies, totaux, onOpenRapport }: Cotisation
           <thead>
             <tr className="bg-background">
               {headers.map((h) => (
-                <th key={h} className={`py-3 px-3 text-muted-foreground font-semibold border-b border-border whitespace-nowrap ${h === "Employé" ? "text-left" : "text-right"}`}>{h}</th>
+                <th key={h} className={`py-3 px-3 text-muted-foreground font-semibold border-b border-border whitespace-nowrap ${h === "Employé" ? "text-left" : "text-right"}`} title={expliquer(h)}>{h}</th>
               ))}
             </tr>
           </thead>

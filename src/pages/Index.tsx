@@ -35,6 +35,7 @@ const AssistantPage = lazy(() => import("@/components/senpaie/AssistantPage").th
 const AvancesPage = lazy(() => import("@/components/senpaie/AvancesPage").then((m) => ({ default: m.AvancesPage })));
 import { Modal } from "@/components/senpaie/Modal";
 import { OnboardingChecklist } from "@/components/senpaie/OnboardingChecklist";
+import { PaieDuMoisCard } from "@/components/senpaie/PaieDuMoisCard";
 import { NotificationCenter } from "@/components/senpaie/NotificationCenter";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { employeeSchema, entrepriseSchema, formatZodError } from "@/lib/validation";
@@ -375,8 +376,19 @@ const Index = () => {
                 contrats={contrats}
                 onSaveSnapshot={handleSaveSnapshot}
                 onReopenMonth={handleReopenMonth}
-                headerSlot={
-                  canWriteEmployees && !contratsLoading ? (
+                headerSlot={<>
+                  {canWriteEmployees && !contratsLoading && history.length > 0 && (() => {
+                    const d = new Date();
+                    return (
+                      <PaieDuMoisCard
+                        moisLabel={MOIS[d.getMonth()]} annee={d.getFullYear()} nbSalaries={employees.length}
+                        nbSansContrat={sansContratValide(employees, contrats, d.getMonth(), d.getFullYear(), isDemoEmployee).length}
+                        moisCloture={history.some((h) => h.mois === d.getMonth() && h.annee === d.getFullYear())}
+                        onGoTo={handleTabChange} onCloturer={handleSaveSnapshot}
+                      />
+                    );
+                  })()}
+                  {canWriteEmployees && !contratsLoading ? (
                     <OnboardingChecklist
                       entrepriseId={entrepriseId}
                       entrepriseComplete={Boolean(entreprise.nom && entreprise.ninea)}
@@ -389,8 +401,8 @@ const Index = () => {
                       onLoadDemo={handleLoadDemo}
                       onRemoveDemo={handleRemoveDemo}
                     />
-                  ) : null
-                }
+                  ) : null}
+                </>}
               />
             )}
             {activeTab === "employes" && (

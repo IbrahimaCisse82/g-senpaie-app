@@ -925,29 +925,29 @@ export type TabId = "dashboard" | "employes" | "cotisations" | "tendances" | "si
 export const ASSISTANT_IA_ACTIF = import.meta.env.VITE_ASSISTANT_IA === "true";
 
 export const NAV_GROUPES: Record<string, string> = {
-  dashboard: "Paie", saisie: "Paie", employes: "Paie", avances: "Paie", historique: "Paie",
-  conges: "Équipe & RH", contrats: "Équipe & RH", sorties: "Équipe & RH",
-  cotisations: "Déclarations", declarations: "Déclarations", tendances: "Déclarations",
-  simulateur: "Outils", assistant: "Outils", conventions: "Outils",
-  entreprise: "Administration", parametres: "Administration", equipe: "Administration", audit: "Administration", securite: "Administration",
+  dashboard: "Paie du mois", saisie: "Paie du mois", avances: "Paie du mois",
+  employes: "Équipe & RH", contrats: "Équipe & RH", conges: "Équipe & RH", sorties: "Équipe & RH",
+  historique: "Déclarations", cotisations: "Déclarations", declarations: "Déclarations",
+  tendances: "Analyse", simulateur: "Analyse", assistant: "Analyse",
+  entreprise: "Administration", conventions: "Administration", parametres: "Administration", equipe: "Administration", audit: "Administration", securite: "Administration",
 };
 
 export const NAV_ITEMS: { id: TabId; icon: string; label: string }[] = [
   { id: "dashboard",    icon: "◈",  label: "Tableau de bord" },
   { id: "saisie",       icon: "✎",  label: "Saisie du mois" },
-  { id: "employes",     icon: "◎",  label: "Employés" },
   { id: "avances",      icon: "🪙", label: "Avances & prêts" },
-  { id: "historique",   icon: "🗂",  label: "Historique & rapports" },
-  { id: "conges",       icon: "🌴", label: "Congés & absences" },
+  { id: "employes",     icon: "◎",  label: "Employés & bulletins" },
   { id: "contrats",     icon: "📝", label: "Contrats" },
+  { id: "conges",       icon: "🌴", label: "Congés & absences" },
   { id: "sorties",      icon: "🚪", label: "Sorties & STC" },
+  { id: "historique",   icon: "🗂",  label: "Historique & rapports" },
   { id: "cotisations",  icon: "◉",  label: "Cotisations" },
   { id: "declarations", icon: "📑", label: "Déclarations" },
   { id: "tendances",    icon: "∿",  label: "Tendances" },
   { id: "simulateur",   icon: "⊕",  label: "Simulateur" },
   { id: "assistant",    icon: "✦",  label: "Assistant IA" },
-  { id: "conventions",  icon: "📋", label: "Conventions" },
   { id: "entreprise",   icon: "🏢", label: "Entreprise" },
+  { id: "conventions",  icon: "📋", label: "Conventions" },
   { id: "parametres",   icon: "⚙",  label: "Paramètres" },
   { id: "equipe",       icon: "👥", label: "Équipe" },
   { id: "audit",        icon: "🔍", label: "Journal d'audit" },
