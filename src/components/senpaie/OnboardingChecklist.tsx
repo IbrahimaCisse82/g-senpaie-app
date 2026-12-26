@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import type { Entreprise } from "@/lib/payroll";
 import type { TabId } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
+import { etapesOnboarding, etapeCourante, type EtapeId } from "@/lib/onboarding";
 
-interface OnboardingChecklistProps {
-  entreprise: Entreprise;
-  employeesCount: number;
-  conventionsCount: number;
-  historyCount: number;
+interface Props {
+  /** Identifiant de l'entreprise : la progression est mémorisée par entreprise */
+  entrepriseId: string | null | undefined;
+  entrepriseComplete: boolean;
+  nbSalaries: number;
+  nbSansContrat: number;
+  nbMoisClotures: number;
   hasDemo: boolean;
   demoBusy?: boolean;
   onGoTo: (tab: TabId) => void;
@@ -16,141 +18,111 @@ interface OnboardingChecklistProps {
   onRemoveDemo: () => void;
 }
 
-const DISMISS_KEY = "senpaie_onboarding_dismissed";
+const cle = (id: string | null | undefined) => `senpaie_premiers_pas_${id || "local"}`;
+interface Etat { vues: Partial<Record<EtapeId, boolean>>; reduit: boolean }
+function lire(id: string | null | undefined): Etat {
+  try { const v = JSON.parse(localStorage.getItem(cle(id)) || "null"); if (v && typeof v === "object") return { vues: v.vues || {}, reduit: !!v.reduit }; } catch { /* stockage indisponible */ }
+  return { vues: {}, reduit: false };
+}
+function ecrire(id: string | null | undefined, e: Etat) { try { localStorage.setItem(cle(id), JSON.stringify(e)); } catch { /* sans effet */ } }
 
-export function OnboardingChecklist({
-  entreprise,
-  employeesCount,
-  conventionsCount,
-  historyCount,
-  hasDemo,
-  demoBusy = false,
-  onGoTo,
-  onLoadDemo,
-  onRemoveDemo,
-}: OnboardingChecklistProps) {
-  const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISS_KEY) === "1");
+export function OnboardingChecklist({ entrepriseId, entrepriseComplete, nbSalaries, nbSansContrat, nbMoisClotures, hasDemo, demoBusy = false, onGoTo, onLoadDemo, onRemoveDemo }: Props) {
+  const [etat, setEtat] = useState<Etat>(() => lire(entrepriseId));
+  useEffect(() => { setEtat(lire(entrepriseId)); }, [entrepriseId]);
+  const maj = (e: Etat) => { setEtat(e); ecrire(entrepriseId, e); };
 
-  const steps = useMemo(
-    () => [
-      {
-        id: "entreprise" as TabId,
-        label: "Renseigner votre entreprise",
-        hint: "Nom, NINEA, RCCM et logo apparaissent sur les bulletins.",
-        done: Boolean(entreprise.nom && entreprise.ninea),
-        cta: "Compléter",
-      },
-      {
-        id: "conventions" as TabId,
-        label: "Vérifier votre convention collective",
-        hint: "Les minima conventionnels sécurisent vos salaires.",
-        done: conventionsCount > 0,
-        cta: "Ouvrir",
-      },
-      {
-        id: "employes" as TabId,
-        label: "Ajouter vos salariés",
-        hint: "Saisie manuelle ou import Excel en une fois.",
-        done: employeesCount > 0,
-        cta: "Ajouter",
-      },
-      {
-        id: "parametres" as TabId,
-        label: "Choisir votre modèle de bulletin",
-        hint: "10 modèles prévisualisables dans les paramètres.",
-        done: Boolean(entreprise.bulletinTemplate && entreprise.bulletinTemplate !== "classique"),
-        cta: "Choisir",
-      },
-      {
-        id: "dashboard" as TabId,
-        label: "Clôturer votre premier mois",
-        hint: "La clôture alimente l'historique et les tendances.",
-        done: historyCount > 0,
-        cta: "Voir",
-      },
-    ],
-    [entreprise, employeesCount, conventionsCount, historyCount]
+  const etapes = useMemo(
+    () => etapesOnboarding({ entrepriseComplete, nbSalaries, nbSansContrat, nbMoisClotures, vues: etat.vues }),
+    [entrepriseComplete, nbSalaries, nbSansContrat, nbMoisClotures, etat.vues],
   );
+  const courante = etapeCourante(etapes);
+  const faites = etapes.filter((s) => s.done).length;
+  const pct = Math.round((faites / etapes.length) * 100);
 
-  const doneCount = steps.filter((s) => s.done).length;
-  const pct = Math.round((doneCount / steps.length) * 100);
+  if (!courante) return null; // parcours terminé
 
-  if (dismissed || doneCount === steps.length) return null;
+  const ouvrir = (id: EtapeId, tab: TabId) => {
+    maj({ ...etat, vues: { ...etat.vues, [id]: true } });
+    onGoTo(tab);
+  };
+
+  if (etat.reduit) {
+    return (
+      <button onClick={() => maj({ ...etat, reduit: false })} className="w-full mb-4 flex items-center justify-between gap-3 bg-card border border-primary/30 rounded-lg px-4 py-2.5 cursor-pointer hover:border-primary/60 transition-colors text-left">
+        <span className="text-xs font-bold text-foreground">🚀 Premiers pas · {faites}/{etapes.length} · prochaine étape : {courante.titre}</span>
+        <span className="text-primary text-[11px] font-bold shrink-0">Reprendre →</span>
+      </button>
+    );
+  }
 
   return (
-    <div className="bg-card border border-border rounded-lg p-4 md:p-5 mb-4 animate-fade-in">
+    <div className="bg-card border border-border rounded-xl p-4 md:p-5 mb-4 animate-fade-in" role="region" aria-label="Premiers pas">
       <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <div className="text-foreground text-sm font-extrabold">🚀 Démarrage rapide</div>
+        <div className="min-w-0">
+          <div className="text-foreground text-sm font-extrabold">
+            {faites === 0 ? "👋 Bienvenue dans G-SENPAIE" : "🚀 Premiers pas"}
+          </div>
           <div className="text-muted-foreground text-[11px] mt-0.5">
-            {doneCount}/{steps.length} étapes terminées — configurez G-SENPAIE en quelques minutes.
+            {faites === 0 ? "7 étapes pour votre première paie, dans l'ordre. Comptez une dizaine de minutes." : `Étape ${faites + 1} sur ${etapes.length} — vous avancez bien.`}
           </div>
         </div>
-        <button
-          onClick={() => { localStorage.setItem(DISMISS_KEY, "1"); setDismissed(true); }}
-          className="text-muted-foreground bg-transparent border-none cursor-pointer text-[11px] hover:text-foreground transition-colors"
-          title="Masquer la checklist"
-        >
-          ✕
+        <button onClick={() => maj({ ...etat, reduit: true })} className="text-muted-foreground bg-transparent border-none cursor-pointer text-[11px] hover:text-foreground transition-colors shrink-0" title="Réduire le guide">
+          Réduire ▴
         </button>
       </div>
 
-      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden mb-4">
-        <div className="h-full bg-primary transition-all duration-700 ease-out" style={{ width: `${pct}%` }} />
+      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden mb-4" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progression">
+        <div className="h-full bg-primary transition-all duration-700 ease-out" style={{ width: `${Math.max(pct, 4)}%` }} />
       </div>
 
-      <div className="space-y-2">
-        {steps.map((s, i) => (
-          <div
-            key={s.id + i}
-            className="page-section flex items-center justify-between gap-3 py-2 px-3 rounded-lg border border-border transition-all duration-200 hover:border-primary/50 hover:bg-secondary/40"
-            style={{ animationDelay: `${i * 55}ms` }}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span
-                className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${
-                  s.done ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {s.done ? "✓" : i + 1}
-              </span>
-              <div className="min-w-0">
-                <div className={`text-xs font-bold truncate ${s.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
-                  {s.label}
-                </div>
-                <div className="text-muted-foreground text-[10px] truncate">{s.hint}</div>
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onGoTo(s.id)}
-              aria-label={`${s.done ? "Revoir" : s.cta} : ${s.label}`}
-              className="group/action h-8 shrink-0 px-2.5 text-[11px] font-bold text-primary hover:bg-primary/15 hover:text-primary"
-            >
-              {s.done ? "Revoir" : s.cta}
-              <ChevronRight className="transition-transform duration-200 group-hover/action:translate-x-0.5" aria-hidden="true" />
-            </Button>
+      {/* Prochaine étape, mise en avant */}
+      <div className="rounded-xl border-2 border-primary/50 bg-primary/5 p-4 mb-3">
+        <div className="text-primary text-[10px] font-black uppercase tracking-wider mb-1">À faire maintenant</div>
+        <div className="flex items-start gap-3">
+          <div className="text-2xl leading-none mt-0.5" aria-hidden="true">{courante.icon}</div>
+          <div className="min-w-0 flex-1">
+            <div className="text-foreground text-sm font-extrabold">{courante.titre}</div>
+            <p className="text-muted-foreground text-[11px] mt-1 leading-relaxed">{courante.pourquoi}</p>
+            <ul className="mt-2 space-y-0.5">
+              {courante.actions.map((a) => (
+                <li key={a} className="text-[11px] text-foreground/80 flex gap-1.5"><span className="text-primary" aria-hidden="true">→</span>{a}</li>
+              ))}
+            </ul>
           </div>
-        ))}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button type="button" size="sm" onClick={() => ouvrir(courante.id, courante.tab)} className="h-9 px-4 text-xs font-bold">
+            {courante.cta}<ChevronRight aria-hidden="true" />
+          </Button>
+          {courante.manuelle && (
+            <button onClick={() => maj({ ...etat, vues: { ...etat.vues, [courante.id]: true } })} className="text-muted-foreground bg-transparent border-none cursor-pointer text-[11px] hover:text-foreground underline underline-offset-2">
+              C'est déjà fait
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Vue d'ensemble */}
+      <ol className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
+        {etapes.map((s, i) => {
+          const active = s.id === courante.id;
+          return (
+            <li key={s.id}>
+              <button onClick={() => ouvrir(s.id, s.tab)} className={`w-full flex items-center gap-2.5 py-1.5 px-2 rounded-md bg-transparent border-none cursor-pointer text-left transition-colors hover:bg-secondary/50 ${active ? "bg-secondary/40" : ""}`}>
+                <span className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-black ${s.done ? "bg-primary/20 text-primary" : active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{s.done ? "✓" : i + 1}</span>
+                <span className={`text-[11px] font-bold truncate ${s.done ? "text-muted-foreground line-through" : active ? "text-foreground" : "text-muted-foreground"}`}>{s.titre}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
 
       <div className="mt-4 pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="text-muted-foreground text-[11px]">
-          {hasDemo
-            ? "🧪 Mode démo actif — données d'exemple visibles dans toute l'application."
-            : "Envie d'explorer d'abord ? Chargez un jeu de données d'exemple."}
+          {hasDemo ? "🧪 Mode démo actif — données d'exemple visibles dans toute l'application." : "Envie d'explorer d'abord ? Chargez un jeu de données d'exemple."}
         </div>
-        <button
-          disabled={demoBusy}
-          onClick={hasDemo ? onRemoveDemo : onLoadDemo}
-          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border-none cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-            hasDemo
-              ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
-              : "bg-senpaie-blue/15 text-senpaie-blue hover:bg-senpaie-blue/25"
-          }`}
-        >
+        <button disabled={demoBusy} onClick={hasDemo ? onRemoveDemo : onLoadDemo}
+          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border-none cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${hasDemo ? "bg-destructive/15 text-destructive hover:bg-destructive/25" : "bg-senpaie-blue/15 text-senpaie-blue hover:bg-senpaie-blue/25"}`}>
           {demoBusy ? "…" : hasDemo ? "🗑 Supprimer les données de démo" : "🧪 Charger des données de démo"}
         </button>
       </div>

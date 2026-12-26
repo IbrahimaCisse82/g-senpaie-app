@@ -376,17 +376,20 @@ const Index = () => {
                 onSaveSnapshot={handleSaveSnapshot}
                 onReopenMonth={handleReopenMonth}
                 headerSlot={
-                  <OnboardingChecklist
-                    entreprise={entreprise}
-                    employeesCount={employees.length}
-                    conventionsCount={conventions.length}
-                    historyCount={history.length}
-                    hasDemo={hasDemo}
-                    demoBusy={demoBusy}
-                    onGoTo={handleTabChange}
-                    onLoadDemo={handleLoadDemo}
-                    onRemoveDemo={handleRemoveDemo}
-                  />
+                  canWriteEmployees && !contratsLoading ? (
+                    <OnboardingChecklist
+                      entrepriseId={entrepriseId}
+                      entrepriseComplete={Boolean(entreprise.nom && entreprise.ninea)}
+                      nbSalaries={employees.length}
+                      nbSansContrat={sansContratValide(employees, contrats, new Date().getMonth(), new Date().getFullYear(), (m) => isDemoEmployee(m)).length}
+                      nbMoisClotures={history.length}
+                      hasDemo={hasDemo}
+                      demoBusy={demoBusy}
+                      onGoTo={handleTabChange}
+                      onLoadDemo={handleLoadDemo}
+                      onRemoveDemo={handleRemoveDemo}
+                    />
+                  ) : null
                 }
               />
             )}
