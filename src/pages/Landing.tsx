@@ -38,7 +38,7 @@ const FAQ = [
 ];
 
 // Renseigner le numéro au format international sans « + » (ex. "221771234567") pour afficher le bouton WhatsApp.
-const WHATSAPP = "";
+const WHATSAPP = "221784752858";
 
 const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
 
