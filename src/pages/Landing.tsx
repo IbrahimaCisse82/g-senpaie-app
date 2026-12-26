@@ -40,12 +40,22 @@ const FAQ = [
 // Renseigner le numéro au format international sans « + » (ex. "221771234567") pour afficher le bouton WhatsApp.
 const WHATSAPP = "221784752858";
 
+const ECRANS = [
+  { titre: "Bulletin de paie", src: "/captures/bulletin.png", slug: "bulletins" },
+  { titre: "Tableau de bord", src: "/captures/tableau-de-bord.png", slug: "declarations" },
+  { titre: "Déclarations IPRES / CSS", src: "/captures/declarations.png", slug: "declarations" },
+  { titre: "Conventions collectives", src: "/captures/conventions.png", slug: "conventions-collectives" },
+  { titre: "Congés", src: "/captures/conges.png", slug: "conges-avances" },
+  { titre: "Paramètres", src: "/captures/parametres.png", slug: "taux-legaux" },
+];
+
 const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
 
 export default function Landing() {
   const { user, loading } = useAuth();
   const [annuel, setAnnuel] = useState(false);
   const [ouvert, setOuvert] = useState<number | null>(0);
+  const [ecran, setEcran] = useState(0);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -106,7 +116,7 @@ export default function Landing() {
             <span className="w-2.5 h-2.5 rounded-full bg-destructive/70" /><span className="w-2.5 h-2.5 rounded-full bg-[hsl(45,97%,56%)]/70" /><span className="w-2.5 h-2.5 rounded-full bg-primary/70" />
             <span className="ml-3 text-[10px] text-muted-foreground">g-senpaie.online</span>
           </div>
-          <img src="/captures/tableau-de-bord.png" alt="Tableau de bord G-SENPAIE : masse salariale, brut, net et charges patronales" className="w-full h-auto max-h-[560px] object-cover object-top block" />
+          <img src="/captures/tableau-de-bord.png" alt="Tableau de bord G-SENPAIE : masse salariale, brut, net et charges patronales" className="w-full h-auto max-h-[400px] object-cover object-top block" />
         </div>
         <p className="text-[10px] text-muted-foreground mt-3">Capture de l'application avec des données fictives.</p>
       </section>
@@ -159,24 +169,25 @@ export default function Landing() {
       </section>
 
       {/* Aperçu de l'application */}
-      <section className="max-w-6xl mx-auto px-4 md:px-6 py-12">
-        <div className="text-center mb-8">
+      <section className="max-w-5xl mx-auto px-4 md:px-6 py-12">
+        <div className="text-center mb-6">
           <h2 className="text-2xl font-black mb-2">L'application en images</h2>
-          <p className="text-muted-foreground text-sm">Des écrans clairs, pensés pour la paie de tous les jours.</p>
+          <p className="text-muted-foreground text-sm">Cliquez sur un écran pour le voir en grand.</p>
         </div>
-        <div className="grid md:grid-cols-3 gap-5">
-          {[
-            ["bulletins", "/captures/bulletin.png", "Le bulletin de paie"],
-            ["declarations", "/captures/declarations.png", "Les déclarations IPRES / CSS"],
-            ["conventions-collectives", "/captures/conventions.png", "Les conventions collectives"],
-          ].map(([slug, src, legende]) => (
-            <Link key={slug} to={`/fonctionnalites/${slug}`} className="group block">
-              <div className="border border-border rounded-xl overflow-hidden bg-card group-hover:border-primary/50 transition-colors h-64">
-                <img src={src} alt={legende} loading="lazy" className="w-full h-full object-cover object-top" />
-              </div>
-              <div className="text-xs font-bold mt-2 group-hover:text-primary">{legende} →</div>
-            </Link>
+        <div className="flex flex-wrap justify-center gap-2 mb-5" role="tablist">
+          {ECRANS.map((e, i) => (
+            <button key={e.src} role="tab" aria-selected={ecran === i} onClick={() => setEcran(i)}
+              className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${ecran === i ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground hover:border-primary/40"}`}>
+              {e.titre}
+            </button>
           ))}
+        </div>
+        <a href={ECRANS[ecran].src} target="_blank" rel="noreferrer" className="block border border-border rounded-xl overflow-hidden bg-card hover:border-primary/50 transition-colors">
+          <img src={ECRANS[ecran].src} alt={ECRANS[ecran].titre} className="block mx-auto max-w-full max-h-[620px] w-auto h-auto" />
+        </a>
+        <div className="flex justify-between items-center mt-3 text-xs">
+          <span className="text-muted-foreground">Capture de l'application, données fictives.</span>
+          <Link to={`/fonctionnalites/${ECRANS[ecran].slug}`} className="text-primary font-bold hover:underline">En savoir plus →</Link>
         </div>
       </section>
 
