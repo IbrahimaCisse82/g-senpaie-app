@@ -223,7 +223,7 @@ export default function Landing() {
                 {p.features.map((f) => <li key={f}>✔ {f}</li>)}
               </ul>
               {p.prix === null
-                ? <a href="mailto:support@g-senpaie.online?subject=Devis%20G-SENPAIE" className={btnContour}>{p.cta}</a>
+                ? <a href="mailto:contact@g-senpaie.online?subject=Devis%20G-SENPAIE" className={btnContour}>{p.cta}</a>
                 : <Link to="/auth" className={p.vedette ? btnPlein : btnContour}>{p.cta}</Link>}
             </div>
           ))}
@@ -296,7 +296,7 @@ export default function Landing() {
               Nous avons créé G-SENPAIE parce que la paie doit être juste, lisible et défendable devant un contrôle. Vous avez une question ou un cas particulier ? Écrivez-nous, une personne vous répond.
             </p>
             <div className="flex gap-3 flex-wrap justify-center md:justify-start">
-              <a href="mailto:support@g-senpaie.online" className="inline-block px-5 py-2.5 border border-primary text-primary rounded-lg font-bold text-xs hover:bg-primary/10">✉ support@g-senpaie.online</a>
+              <a href="mailto:contact@g-senpaie.online" className="inline-block px-5 py-2.5 border border-primary text-primary rounded-lg font-bold text-xs hover:bg-primary/10">✉ contact@g-senpaie.online</a>
               {WHATSAPP && <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer" className="inline-block px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-bold text-xs hover:opacity-90">💬 Nous écrire sur WhatsApp</a>}
             </div>
           </div>
@@ -350,7 +350,7 @@ export default function Landing() {
             <div>
               <div className="text-foreground font-bold text-xs mb-3 uppercase tracking-wider">Contact</div>
               <div className="space-y-2 text-muted-foreground text-xs">
-                <div>✉ support@g-senpaie.online</div>
+                <div>✉ contact@g-senpaie.online</div>
                 {WHATSAPP && <div>💬 <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer" className="hover:text-primary">WhatsApp</a></div>}
                 <div>📍 Dakar, Sénégal</div>
               </div>

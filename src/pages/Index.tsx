@@ -135,7 +135,7 @@ const Index = () => {
         <h1 className="text-lg font-extrabold mb-2">Compte suspendu</h1>
         <p className="text-muted-foreground text-[13px] mb-1">L'accès de votre entreprise à G-SenPaie est suspendu.</p>
         {suspension.motif && <p className="text-[13px] mb-1">Motif : {suspension.motif}</p>}
-        <p className="text-muted-foreground text-[12px] mb-4">Vos données sont conservées. Contactez le support pour rétablir l'accès : support@g-senpaie.online</p>
+        <p className="text-muted-foreground text-[12px] mb-4">Vos données sont conservées. Contactez le support pour rétablir l'accès : contact@g-senpaie.online</p>
         <button onClick={signOut} className="px-4 py-2 bg-transparent border border-destructive text-destructive rounded-lg font-bold text-[12px] cursor-pointer">Déconnexion</button>
       </div>
     </div>

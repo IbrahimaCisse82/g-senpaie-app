@@ -85,7 +85,7 @@ export default function ProtectionDonnees() {
             <p>Pour toute question relative à la protection de vos données personnelles :</p>
             <p className="mt-2">
               <strong className="text-foreground">Grow Hub SARL</strong><br />
-              Email : <a href="mailto:g-senpaie@growhubsenegal.com" className="text-primary hover:underline">g-senpaie@growhubsenegal.com</a><br />
+              Email : <a href="mailto:contact@g-senpaie.online" className="text-primary hover:underline">contact@g-senpaie.online</a><br />
               Adresse : Dakar, Sénégal
             </p>
           </section>

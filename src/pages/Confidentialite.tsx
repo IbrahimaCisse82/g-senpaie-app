@@ -19,7 +19,7 @@ export default function Confidentialite() {
             <h2 className="text-foreground font-bold text-base mb-2">1. Responsable du traitement</h2>
             <p><strong className="text-foreground">Grow Hub SARL</strong><br />
             Siège social : Dakar, Sénégal<br />
-            Email : g-senpaie@growhubsenegal.com</p>
+            Email : contact@g-senpaie.online</p>
           </section>
 
           <section>
@@ -75,7 +75,7 @@ export default function Confidentialite() {
               <li>Droit d'opposition au traitement</li>
               <li>Droit à la portabilité de vos données</li>
             </ul>
-            <p className="mt-2">Pour exercer ces droits, contactez-nous à : <a href="mailto:g-senpaie@growhubsenegal.com" className="text-primary hover:underline">g-senpaie@growhubsenegal.com</a></p>
+            <p className="mt-2">Pour exercer ces droits, contactez-nous à : <a href="mailto:contact@g-senpaie.online" className="text-primary hover:underline">contact@g-senpaie.online</a></p>
           </section>
 
           <section>
@@ -90,7 +90,7 @@ export default function Confidentialite() {
 
           <section>
             <h2 className="text-foreground font-bold text-base mb-2">10. Contact</h2>
-            <p>Pour toute question relative à cette politique, contactez-nous à : <a href="mailto:g-senpaie@growhubsenegal.com" className="text-primary hover:underline">g-senpaie@growhubsenegal.com</a></p>
+            <p>Pour toute question relative à cette politique, contactez-nous à : <a href="mailto:contact@g-senpaie.online" className="text-primary hover:underline">contact@g-senpaie.online</a></p>
           </section>
         </div>
       </main>

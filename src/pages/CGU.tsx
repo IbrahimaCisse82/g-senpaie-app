@@ -25,7 +25,7 @@ export default function CGU() {
             <p>G-SENPAIE est édité par :<br />
             <strong className="text-foreground">Grow Hub SARL</strong><br />
             Siège social : Dakar, Sénégal<br />
-            Email : g-senpaie@growhubsenegal.com</p>
+            Email : contact@g-senpaie.online</p>
           </section>
 
           <section>
@@ -77,7 +77,7 @@ export default function CGU() {
 
           <section>
             <h2 className="text-foreground font-bold text-base mb-2">10. Contact</h2>
-            <p>Pour toute question relative aux présentes CGU, vous pouvez nous contacter à l'adresse : <a href="mailto:g-senpaie@growhubsenegal.com" className="text-primary hover:underline">g-senpaie@growhubsenegal.com</a></p>
+            <p>Pour toute question relative aux présentes CGU, vous pouvez nous contacter à l'adresse : <a href="mailto:contact@g-senpaie.online" className="text-primary hover:underline">contact@g-senpaie.online</a></p>
           </section>
         </div>
       </main>

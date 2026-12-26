@@ -1,7 +1,7 @@
 # Sécurité de G-SenPaie
 
 ## Signaler une faille
-Écrire à **support@g-senpaie.online** (objet : « Sécurité »). Ne publiez pas la faille avant correction. Accusé de réception sous 3 jours ouvrés.
+Écrire à **contact@g-senpaie.online** (objet : « Sécurité »). Ne publiez pas la faille avant correction. Accusé de réception sous 3 jours ouvrés.
 
 ## Modèle de menaces (résumé)
 | Menace | Parade | Contrôle automatique |
