@@ -41,12 +41,12 @@ const FAQ = [
 const WHATSAPP = "221784752858";
 
 const ECRANS = [
-  { titre: "Bulletin de paie", src: "/captures/bulletin.png", slug: "bulletins" },
-  { titre: "Tableau de bord", src: "/captures/tableau-de-bord.png", slug: "declarations" },
-  { titre: "Déclarations IPRES / CSS", src: "/captures/declarations.png", slug: "declarations" },
-  { titre: "Conventions collectives", src: "/captures/conventions.png", slug: "conventions-collectives" },
-  { titre: "Congés", src: "/captures/conges.png", slug: "conges-avances" },
-  { titre: "Paramètres", src: "/captures/parametres.png", slug: "taux-legaux" },
+  { titre: "Bulletin de paie", src: "/captures/bulletin.png", maxW: 746, slug: "bulletins" },
+  { titre: "Tableau de bord", src: "/captures/tableau-de-bord.png", maxW: 1113, slug: "declarations" },
+  { titre: "Déclarations IPRES / CSS", src: "/captures/declarations.png", maxW: 1113, slug: "declarations" },
+  { titre: "Conventions collectives", src: "/captures/conventions.png", maxW: 1113, slug: "conventions-collectives" },
+  { titre: "Congés", src: "/captures/conges.png", maxW: 1113, slug: "conges-avances" },
+  { titre: "Paramètres", src: "/captures/parametres.png", maxW: 1113, slug: "taux-legaux" },
 ];
 
 const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
@@ -169,7 +169,7 @@ export default function Landing() {
       </section>
 
       {/* Aperçu de l'application */}
-      <section className="max-w-5xl mx-auto px-4 md:px-6 py-12">
+      <section className="max-w-4xl mx-auto px-4 md:px-6 py-12">
         <div className="text-center mb-6">
           <h2 className="text-2xl font-black mb-2">L'application en images</h2>
           <p className="text-muted-foreground text-sm">Cliquez sur un écran pour le voir en grand.</p>
@@ -183,7 +183,7 @@ export default function Landing() {
           ))}
         </div>
         <a href={ECRANS[ecran].src} target="_blank" rel="noreferrer" className="block border border-border rounded-xl overflow-hidden bg-card hover:border-primary/50 transition-colors">
-          <img src={ECRANS[ecran].src} alt={ECRANS[ecran].titre} className="block mx-auto max-w-full max-h-[620px] w-auto h-auto" />
+          <img src={ECRANS[ecran].src} alt={ECRANS[ecran].titre} style={{ maxWidth: ECRANS[ecran].maxW }} className="block mx-auto w-full h-[420px] md:h-[460px] object-cover object-top" />
         </a>
         <div className="flex justify-between items-center mt-3 text-xs">
           <span className="text-muted-foreground">Capture de l'application, données fictives.</span>
