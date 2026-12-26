@@ -63,6 +63,23 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
     ],
   },
   {
+    slug: "contrats",
+    icon: "📝",
+    titre: "Contrats de travail",
+    resume: "CDI, CDD et stages générés en PDF, avec les mentions légales et les clauses de votre choix.",
+    intro: "Créez le contrat de chaque salarié depuis sa fiche, puis téléchargez-le prêt à signer.",
+    points: [
+      "Trois modèles : CDI, CDD (motif obligatoire) et stage (mission, diplôme, horaires).",
+      "Période d'essai, rémunération brute, lieu de travail, horaires et clauses particulières.",
+      "Les coordonnées de l'entreprise (NINEA, RCCM, logo) sont reprises automatiquement.",
+      "Téléchargement en PDF ou en Word.",
+      "Un contrat valide est exigé pour éditer un bulletin ou clôturer le mois : plus d'oubli.",
+    ],
+    captures: [
+      { src: "/captures/contrats.png", legende: "Formulaire de création d'un contrat (compte de démonstration, données fictives)." },
+    ],
+  },
+  {
     slug: "sorties-stc",
     icon: "🚪",
     titre: "Sorties et solde de tout compte",
