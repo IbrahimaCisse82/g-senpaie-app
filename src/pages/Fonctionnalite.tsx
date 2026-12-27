@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { FONCTIONNALITES, trouverFonctionnalite, type Capture } from "@/data/fonctionnalites";
 
@@ -32,7 +33,7 @@ export default function Fonctionnalite() {
     <div className="min-h-screen bg-background text-foreground font-sans">
       <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
-          <Link to="/landing" className="text-primary text-lg font-black tracking-[3px]">G-SENPAIE</Link>
+          <Link to="/landing" aria-label="G-SENPAIE"><Logo className="h-8" /></Link>
           <div className="flex gap-2">
             <Link to="/auth" className="px-3 md:px-4 py-2 text-primary border border-primary rounded-lg text-[12px] font-bold hover:bg-primary/10">Se connecter</Link>
             <Link to="/auth" className="px-3 md:px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[12px] font-bold hover:opacity-90">Essai gratuit</Link>

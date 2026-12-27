@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { confirmer } from "@/lib/dialog";
 import { Navigate, Link } from "react-router-dom";
 import type { Employee, PayrollResult, Convention } from "@/lib/payroll";
@@ -278,7 +279,7 @@ const Index = () => {
     <>
       <div className="px-5 pt-5 pb-4 border-b border-border flex items-start justify-between gap-2">
         <div>
-          <div className="text-primary text-[17px] font-black tracking-[3px] font-mono">G-SENPAIE</div>
+          <Logo className="h-8" />
           <div className="text-muted-foreground text-[10px] mt-1 tracking-wider">GESTION DE LA PAIE</div>
         </div>
         {!isMobile && <NotificationCenter alerts={alerts} align="left" />}
@@ -331,7 +332,7 @@ const Index = () => {
           <button onClick={() => setSidebarOpen(true)} className="text-foreground bg-transparent border-none cursor-pointer text-xl p-1">
             ☰
           </button>
-          <div className="text-primary text-[15px] font-black tracking-[2px] font-mono">G-SENPAIE</div>
+          <Logo className="h-7" />
           <NotificationCenter alerts={alerts} />
         </header>
       )}

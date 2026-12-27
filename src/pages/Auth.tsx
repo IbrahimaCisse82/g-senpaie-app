@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -95,7 +96,7 @@ export default function Auth() {
         <img src={authBg} alt="G-SENPAIE" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent" />
         <div className="relative z-10 flex flex-col justify-end h-full p-12">
-          <div className="text-white text-3xl font-black tracking-[5px] mb-2">G-SENPAIE</div>
+          <Logo className="h-12 mb-3 text-white self-start" />
           <div className="text-white/70 text-sm max-w-md">
             La solution complète de gestion de la paie conforme à la législation sénégalaise. Simplifiez vos bulletins, cotisations et déclarations.
           </div>
@@ -107,7 +108,7 @@ export default function Auth() {
       <div className="flex-1 bg-background flex items-center justify-center px-4">
         <div className="w-full max-w-[400px]">
           <div className="text-center mb-8 lg:hidden">
-            <div className="text-primary text-2xl font-black tracking-[4px] mb-1">G-SENPAIE</div>
+            <Logo className="h-10 mx-auto mb-2" />
             <div className="text-muted-foreground text-[11px] tracking-wider">GESTION DE LA PAIE · SÉNÉGAL</div>
           </div>
 

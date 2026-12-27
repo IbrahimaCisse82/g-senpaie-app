@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { FONCTIONNALITES } from "@/data/fonctionnalites";
@@ -79,7 +80,7 @@ export default function Landing() {
       {/* Navigation */}
       <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-2 md:gap-4">
-          <span className="text-primary text-sm md:text-lg font-black tracking-[1px] md:tracking-[3px] whitespace-nowrap">G-SENPAIE</span>
+          <Logo className="h-7 md:h-9" />
           <nav className="hidden md:flex gap-6 text-[12px] text-muted-foreground">
             <a href="#fonctionnalites" className="hover:text-primary">Fonctionnalités</a>
             <a href="#fonctionnement" className="hover:text-primary">Comment ça marche</a>
@@ -362,7 +363,7 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-10">
           <div className="grid md:grid-cols-3 gap-8">
             <div>
-              <div className="text-primary font-black tracking-[3px] text-sm mb-2">G-SENPAIE</div>
+              <Logo className="h-8 mb-2" />
               <p className="text-muted-foreground text-xs leading-relaxed">Solution de gestion de la paie conforme à la législation de la République du Sénégal.</p>
               <p className="text-muted-foreground text-[10px] mt-3">Développé par <strong className="text-foreground">Grow Hub SARL</strong><br />Société de droit sénégalais · Dakar, Sénégal</p>
             </div>
