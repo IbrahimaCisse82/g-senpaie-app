@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -74,7 +75,9 @@ export default function Backoffice() {
     <div className="min-h-screen bg-background text-foreground p-6 max-w-5xl mx-auto font-mono text-[13px]">
       <div className="flex justify-between items-center mb-4">
         <div>
-          <h1 className="text-xl font-extrabold">Backoffice G-SenPaie</h1>
+          <h1 className="sr-only">Backoffice G-SenPaie</h1>
+          <Logo className="h-8" />
+          <div className="text-[11px] font-bold tracking-widest text-muted-foreground mt-1">BACKOFFICE</div>
           <div className="text-muted-foreground text-[11px]">Connecté : {user.email} · administrateur plateforme</div>
         </div>
         <Link to="/" className="text-primary text-[12px] underline">← Retour à l'application</Link>

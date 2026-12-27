@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { PasswordInput } from "@/components/senpaie/PasswordInput";
@@ -57,7 +58,7 @@ export default function ResetPassword() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center font-mono">
         <div className="w-full max-w-[400px] mx-4 text-center">
-          <div className="text-primary text-2xl font-black tracking-[4px] mb-4">G-SENPAIE</div>
+          <Logo className="h-10 mx-auto mb-4" />
           <div className="bg-card border border-border rounded-xl p-6">
             <p className="text-muted-foreground text-sm">Vérification en cours…</p>
             <p className="text-muted-foreground text-xs mt-2">Si vous n'êtes pas redirigé, vérifiez le lien reçu par email.</p>
@@ -74,7 +75,7 @@ export default function ResetPassword() {
     <div className="min-h-screen bg-background flex items-center justify-center font-mono">
       <div className="w-full max-w-[400px] mx-4">
         <div className="text-center mb-8">
-          <div className="text-primary text-2xl font-black tracking-[4px] mb-1">G-SENPAIE</div>
+          <Logo className="h-10 mx-auto mb-2" />
           <div className="text-muted-foreground text-[11px] tracking-wider">RÉINITIALISATION DU MOT DE PASSE</div>
         </div>
 

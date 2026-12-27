@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Logo } from "@/components/senpaie/Logo";
 import { avertir } from "@/lib/dialog";
 import { csvCell, dateFr } from "@/lib/utils";
 import type { Employee, PayrollParams, PayrollResult, Entreprise } from "@/lib/payroll";
@@ -181,7 +182,7 @@ export function BulletinModal({ emp: empFiche, params, entreprise, templateId, a
       <div className="font-mono">
         <div className="bg-background rounded-lg p-3 mb-3.5 flex justify-between items-center border border-border">
           <div>
-            <div className="text-primary text-[15px] font-black tracking-widest">G-SENPAIE</div>
+            <Logo className="h-6" />
             <div className="text-muted-foreground text-[9px] mt-0.5">BULLETIN DE PAIE</div>
           </div>
           <div className="text-right text-muted-foreground text-[11px]">
