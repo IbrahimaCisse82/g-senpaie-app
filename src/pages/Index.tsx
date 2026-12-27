@@ -278,7 +278,7 @@ const Index = () => {
     <>
       <div className="px-5 pt-5 pb-4 border-b border-border flex items-start justify-between gap-2">
         <div>
-          <div className="text-primary text-[17px] font-black tracking-[3px]">G-SENPAIE</div>
+          <div className="text-primary text-[17px] font-black tracking-[3px] font-mono">G-SENPAIE</div>
           <div className="text-muted-foreground text-[10px] mt-1 tracking-wider">GESTION DE LA PAIE</div>
         </div>
         {!isMobile && <NotificationCenter alerts={alerts} align="left" />}
@@ -331,7 +331,7 @@ const Index = () => {
           <button onClick={() => setSidebarOpen(true)} className="text-foreground bg-transparent border-none cursor-pointer text-xl p-1">
             ☰
           </button>
-          <div className="text-primary text-[15px] font-black tracking-[2px]">G-SENPAIE</div>
+          <div className="text-primary text-[15px] font-black tracking-[2px] font-mono">G-SENPAIE</div>
           <NotificationCenter alerts={alerts} />
         </header>
       )}
