@@ -7,6 +7,7 @@ import { parseEmployeeFile, downloadImportTemplate, exportEmployeesXlsx, type Im
 import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { construireVirements, virementsCsv, ribValide } from "@/lib/virements";
 import { MOIS } from "@/lib/payroll";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { avertir } from "@/lib/dialog";
 
 
@@ -114,25 +115,29 @@ export function EmployeeList({ employees, search, onSearchChange, onAdd, onEdit,
           <div className="text-muted-foreground text-[11px]">{displayed.length} employé{displayed.length > 1 ? "s" : ""} affiché{displayed.length > 1 ? "s" : ""} sur {employees.length}</div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {canWrite && (
-            <button onClick={() => void exporterVirements()} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">
-              🏦 Fichier de virements
-            </button>
-          )}
-          <button onClick={() => void exportEmployeesXlsx(employees)} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">
-            ⬇ Exporter Excel
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button disabled={importing} className="px-3 py-2.5 bg-secondary border border-border text-foreground rounded-lg font-bold text-[12px] cursor-pointer whitespace-nowrap disabled:opacity-50">
+                {importing ? "Import…" : "⇅ Importer / Exporter ▾"}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[230px]">
+              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Exporter</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => void exportEmployeesXlsx(employees)}>⬇ Liste des salariés (Excel)</DropdownMenuItem>
+              {canWrite && <DropdownMenuItem onSelect={() => void exporterVirements()}>🏦 Fichier de virements (banque)</DropdownMenuItem>}
+              {canWrite && onImport && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Importer</DropdownMenuLabel>
+                  <DropdownMenuItem onSelect={() => void downloadImportTemplate()}>📄 Télécharger le modèle Excel</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => fileRef.current?.click()}>⬆ Importer un fichier Excel</DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {canWrite && onImport && (
-            <>
-              <button onClick={() => void downloadImportTemplate()} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">
-                📄 Modèle
-              </button>
-              <button onClick={() => fileRef.current?.click()} disabled={importing} className="px-3 py-2.5 bg-secondary border border-border text-foreground rounded-lg font-bold text-[11px] cursor-pointer whitespace-nowrap disabled:opacity-50">
-                {importing ? "Import…" : "⬆ Importer Excel"}
-              </button>
-              <input ref={fileRef} type="file" accept=".xlsx,.csv" className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); }} />
-            </>
+            <input ref={fileRef} type="file" accept=".xlsx,.csv" className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); }} />
           )}
           {archived.length > 0 && (
             <button onClick={() => setShowArchived((v) => !v)} aria-pressed={showArchived} className="px-3 py-2.5 bg-transparent border border-border text-muted-foreground rounded-lg font-bold text-[11px] cursor-pointer hover:text-foreground whitespace-nowrap">

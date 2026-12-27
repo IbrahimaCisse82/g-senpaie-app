@@ -41,7 +41,12 @@ export function ContratsPage({ userId, entrepriseId, employees, entreprise }: Pr
           </tr></thead>
           <tbody>
             {contrats.length === 0 ? (
-              <tr><td colSpan={5} className="py-4 text-center text-muted-foreground">Aucun contrat enregistré</td></tr>
+              <tr><td colSpan={5} className="py-10 text-center">
+                <div className="text-3xl mb-2" aria-hidden="true">📝</div>
+                <div className="text-foreground text-[13px] font-bold">Aucun contrat pour l'instant</div>
+                <p className="text-muted-foreground text-[11px] mt-1 mb-3 max-w-md mx-auto">Un contrat valide est nécessaire pour éditer un bulletin et clôturer le mois. Choisissez un salarié, le type (CDI, CDD, stage) et la date de début : le PDF est généré pour vous.</p>
+                <button onClick={() => setShowForm("new")} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-bold text-[12px]">+ Créer le premier contrat</button>
+              </td></tr>
             ) : contrats.map((c) => {
               const emp = employees.find((e) => e.matricule === c.matricule);
               return (

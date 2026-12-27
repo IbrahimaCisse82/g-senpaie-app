@@ -42,17 +42,12 @@ export function Parametres({ params, onSave, suivreOfficiels = false, officielsD
       <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
         <div>
           <h1 className="text-foreground text-xl font-extrabold mb-1">Paramètres</h1>
-          <div className="text-muted-foreground text-[11px]">Taux des cotisations sociales · République du Sénégal</div>
+          <div className="text-muted-foreground text-[11px]">Taux des cotisations, transport, panier · puis modèle de bulletin en bas de page</div>
         </div>
         <div className="flex gap-2.5">
           <button onClick={onReset} className="px-4 py-2 bg-transparent border border-muted-foreground text-muted-foreground rounded-lg font-bold text-[13px] cursor-pointer">↺ Réinitialiser</button>
           <button onClick={() => onSave(local, suivre)} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-bold text-[13px] cursor-pointer border-none">💾 Enregistrer</button>
         </div>
-      </div>
-
-      {/* Bulletin Templates */}
-      <div className="mb-6">
-        <BulletinTemplateSelector selectedId={bulletinTemplateId} onSelect={onBulletinTemplateChange} />
       </div>
 
       <div className="bg-card rounded-lg mb-5 p-4 border border-border">
@@ -109,21 +104,21 @@ export function Parametres({ params, onSave, suivreOfficiels = false, officielsD
                     <td className="py-2 px-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <input type="number" disabled={suivre && key !== "CSS_AT" && officielsDisponibles} step="0.001" min="0" max="1" value={p.taux} onChange={(e) => setP(key, "taux", e.target.value)}
-                          className={`${inputClass} w-20 text-center py-1.5 px-2`} />
+                          className={`${inputClass} w-28 text-center py-1.5 px-2`} />
                         <span className="text-primary text-[11px] min-w-[36px]">= {(p.taux * 100).toFixed(1)}%</span>
                       </div>
                     </td>
                     <td className="py-2 px-3 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <input type="number" disabled={suivre && officielsDisponibles} step="0.1" min="0" max="1" value={p.tauxSalarial} onChange={(e) => setP(key, "tauxSalarial", e.target.value)}
-                          className={`${inputClass} w-[70px] text-center py-1.5 px-2`} />
+                          className={`${inputClass} w-20 text-center py-1.5 px-2`} />
                         <span className="text-muted-foreground text-[10px]">({(p.tauxSalarial * 100).toFixed(0)}%)</span>
                       </div>
                     </td>
                     <td className="py-2 px-3 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <input type="number" disabled={suivre && officielsDisponibles} step="0.1" min="0" max="1" value={p.tauxPatronal} onChange={(e) => setP(key, "tauxPatronal", e.target.value)}
-                          className={`${inputClass} w-[70px] text-center py-1.5 px-2`} />
+                          className={`${inputClass} w-20 text-center py-1.5 px-2`} />
                         <span className="text-muted-foreground text-[10px]">({(p.tauxPatronal * 100).toFixed(0)}%)</span>
                       </div>
                     </td>
@@ -184,6 +179,11 @@ export function Parametres({ params, onSave, suivreOfficiels = false, officielsD
           Multiplié par le nombre de paniers saisi sur la fiche de chaque salarié. Pour information, 3 heures de SMIG horaire
           représentent environ 1 112 F (modèle SENEXCELPAIE).
         </div>
+      </div>
+
+      {/* Apparence des bulletins : après les taux, qui sont le réglage le plus important */}
+      <div className="mt-8">
+        <BulletinTemplateSelector selectedId={bulletinTemplateId} onSelect={onBulletinTemplateChange} />
       </div>
     </div>
   );

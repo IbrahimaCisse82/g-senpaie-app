@@ -83,6 +83,10 @@ export function SaisieMoisPage({ employees, params, canWrite, onSave, moisCouran
           </tbody>
         </table>
       </div>
+      <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
+        <strong>HS</strong> = heures supplémentaires, en heures (HS 115 % : +15 %, HS 140 % : +40 %, HS 160 % : +60 %, HS 200 % : +100 %).
+        <strong> Abs.</strong> = heures d'absence non payées · <strong>Paniers</strong> = nombre de paniers du mois.
+      </p>
       <div className="mt-3 flex items-center gap-3">
         {canWrite && <Button onClick={enregistrer} disabled={busy || modifies.length === 0}>{busy ? "Enregistrement…" : `💾 Enregistrer${modifies.length ? ` (${modifies.length})` : ""}`}</Button>}
         {canWrite && modifies.length > 0 && <Button variant="outline" onClick={() => setSaisies({})} disabled={busy}>Annuler les changements</Button>}

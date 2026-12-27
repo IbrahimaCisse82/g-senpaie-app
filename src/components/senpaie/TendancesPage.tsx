@@ -107,6 +107,11 @@ export function TendancesPage({ allPaies, totaux, history = [] }: TendancesProps
     <div className="page-enter">
       <h1 className="page-section text-foreground text-xl font-extrabold mb-4">Analyse des Tendances</h1>
 
+      {pilotage.nbMois === 0 && (
+        <div className="page-section bg-senpaie-blue/10 border border-senpaie-blue/40 rounded-lg px-4 py-3 mb-4 text-[12px] text-foreground">
+          <strong>Pas encore d'historique.</strong> Ces analyses se remplissent à chaque « Clôturer le mois » du tableau de bord. En attendant, les courbes ci-dessous sont une <em>projection</em> calculée à partir de vos salariés actuels.
+        </div>
+      )}
       <div className="page-section grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-4">
         <div className="bg-card rounded-lg p-5 border-t-[3px] border-t-primary">
           <div className="text-muted-foreground text-[11px]">Masse cumulée {pilotage.anneeCourante} ({pilotage.nbMois} mois clôturés)</div>
