@@ -14,6 +14,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      abonnements: {
+        Row: {
+          echeance: string | null
+          entreprise_id: string
+          essai_fin: string | null
+          notes: string
+          plan_id: string | null
+          statut: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          echeance?: string | null
+          entreprise_id: string
+          essai_fin?: string | null
+          notes?: string
+          plan_id?: string | null
+          statut?: string
+          updated_at?: string
+        }
+        Update: {
+          echeance?: string | null
+          entreprise_id?: string
+          essai_fin?: string | null
+          notes?: string
+          plan_id?: string | null
+          statut?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abonnements_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: true
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "abonnements_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_usage: {
         Row: {
           jour: string
@@ -30,6 +76,40 @@ export type Database = {
           jour?: string
           n?: number
           user_id?: string
+        }
+        Relationships: []
+      }
+      annonces: {
+        Row: {
+          active: boolean
+          created_at: string
+          debut: string
+          fin: string | null
+          id: string
+          message: string
+          niveau: string
+          titre: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          debut?: string
+          fin?: string | null
+          id?: string
+          message?: string
+          niveau?: string
+          titre: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          debut?: string
+          fin?: string | null
+          id?: string
+          message?: string
+          niveau?: string
+          titre?: string
         }
         Relationships: []
       }
@@ -164,6 +244,37 @@ export type Database = {
           },
         ]
       }
+      backoffice_audit: {
+        Row: {
+          action: string
+          admin_email: string | null
+          admin_id: string | null
+          at: string
+          cible: string | null
+          details: NonNullable<Json>
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_email?: string | null
+          admin_id?: string | null
+          at?: string
+          cible?: string | null
+          details?: NonNullable<Json>
+          id?: number
+        }
+        Update: {
+          action?: string
+          admin_email?: string | null
+          admin_id?: string | null
+          at?: string
+          cible?: string | null
+          details?: NonNullable<Json>
+          id?: number
+        }
+        Relationships: []
+      }
       bulletins_mois: {
         Row: {
           annee: number
@@ -290,23 +401,23 @@ export type Database = {
           created_at: string
           date_debut: string
           date_fin: string | null
+          date_signature: string | null
+          diplome: string
           entreprise_id: string | null
+          genere_le: string | null
+          horaires: string
           id: string
+          lieu_signature: string
           lieu_travail: string | null
           matricule: string
+          mission: string
+          motif: string
           periode_essai_mois: number | null
           remuneration: number | null
+          teletravail: boolean
           type: string
           updated_at: string
           user_id: string
-          diplome: string
-          genere_le: string | null
-          horaires: string
-          lieu_signature: string
-          date_signature: string | null
-          mission: string
-          motif: string
-          teletravail: boolean
         }
         ComputedFields: never
         Insert: {
@@ -314,46 +425,46 @@ export type Database = {
           created_at?: string
           date_debut: string
           date_fin?: string | null
+          date_signature?: string | null
+          diplome?: string
           entreprise_id?: string | null
+          genere_le?: string | null
+          horaires?: string
           id?: string
+          lieu_signature?: string
           lieu_travail?: string | null
           matricule: string
+          mission?: string
+          motif?: string
           periode_essai_mois?: number | null
           remuneration?: number | null
+          teletravail?: boolean
           type?: string
           updated_at?: string
           user_id: string
-          diplome?: string
-          genere_le?: string | null
-          horaires?: string
-          lieu_signature?: string
-          date_signature?: string | null
-          mission?: string
-          motif?: string
-          teletravail?: boolean
         }
         Update: {
           clauses_particulieres?: string | null
           created_at?: string
           date_debut?: string
           date_fin?: string | null
+          date_signature?: string | null
+          diplome?: string
           entreprise_id?: string | null
+          genere_le?: string | null
+          horaires?: string
           id?: string
+          lieu_signature?: string
           lieu_travail?: string | null
           matricule?: string
+          mission?: string
+          motif?: string
           periode_essai_mois?: number | null
           remuneration?: number | null
+          teletravail?: boolean
           type?: string
           updated_at?: string
           user_id?: string
-          diplome?: string
-          genere_le?: string | null
-          horaires?: string
-          lieu_signature?: string
-          date_signature?: string | null
-          mission?: string
-          motif?: string
-          teletravail?: boolean
         }
         Relationships: [
           {
@@ -459,6 +570,50 @@ export type Database = {
           },
         ]
       }
+      conventions_officielles: {
+        Row: {
+          data: NonNullable<Json>
+          date_effet: string | null
+          id: number
+          reference: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          date_effet?: string | null
+          id?: number
+          reference?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          data?: NonNullable<Json>
+          date_effet?: string | null
+          id?: number
+          reference?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      demo_reset: {
+        Row: {
+          derniere_at: string
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          derniere_at?: string
+          id?: boolean
+        }
+        Update: {
+          derniere_at?: string
+          id?: boolean
+        }
+        Relationships: []
+      }
       echeances_avance: {
         Row: {
           annee: number
@@ -519,6 +674,7 @@ export type Database = {
           avance_tabaski: number
           banque: string | null
           categorie: string | null
+          conjoint_sans_revenu: boolean
           contrat: string | null
           convention: string | null
           created_at: string
@@ -528,8 +684,9 @@ export type Database = {
           email: string
           enfants: number
           entreprise_id: string | null
-          conjoint_sans_revenu: boolean
           femmes: number
+          filiation_mere: string
+          filiation_pere: string
           fonction: string
           frais_medicaux: number
           gratification: number
@@ -548,8 +705,10 @@ export type Database = {
           nationalite: string | null
           nb_paniers: number
           nom: string
+          numero_cni: string
           prenom: string
           regul_ir: number
+          residence: string
           ret_cooperative: number
           rib: string | null
           salaire_base: number
@@ -561,10 +720,6 @@ export type Database = {
           telephone: string | null
           updated_at: string
           user_id: string
-          numero_cni: string
-          filiation_pere: string
-          filiation_mere: string
-          residence: string
         }
         ComputedFields: never
         Insert: {
@@ -577,6 +732,7 @@ export type Database = {
           avance_tabaski?: number
           banque?: string | null
           categorie?: string | null
+          conjoint_sans_revenu?: boolean
           contrat?: string | null
           convention?: string | null
           created_at?: string
@@ -586,8 +742,9 @@ export type Database = {
           email?: string
           enfants?: number
           entreprise_id?: string | null
-          conjoint_sans_revenu?: boolean
           femmes?: number
+          filiation_mere?: string
+          filiation_pere?: string
           fonction?: string
           frais_medicaux?: number
           gratification?: number
@@ -606,8 +763,10 @@ export type Database = {
           nationalite?: string | null
           nb_paniers?: number
           nom: string
+          numero_cni?: string
           prenom: string
           regul_ir?: number
+          residence?: string
           ret_cooperative?: number
           rib?: string | null
           salaire_base?: number
@@ -619,10 +778,6 @@ export type Database = {
           telephone?: string | null
           updated_at?: string
           user_id: string
-          numero_cni?: string
-          filiation_pere?: string
-          filiation_mere?: string
-          residence?: string
         }
         Update: {
           adresse?: string | null
@@ -634,6 +789,7 @@ export type Database = {
           avance_tabaski?: number
           banque?: string | null
           categorie?: string | null
+          conjoint_sans_revenu?: boolean
           contrat?: string | null
           convention?: string | null
           created_at?: string
@@ -643,8 +799,9 @@ export type Database = {
           email?: string
           enfants?: number
           entreprise_id?: string | null
-          conjoint_sans_revenu?: boolean
           femmes?: number
+          filiation_mere?: string
+          filiation_pere?: string
           fonction?: string
           frais_medicaux?: number
           gratification?: number
@@ -663,8 +820,10 @@ export type Database = {
           nationalite?: string | null
           nb_paniers?: number
           nom?: string
+          numero_cni?: string
           prenom?: string
           regul_ir?: number
+          residence?: string
           ret_cooperative?: number
           rib?: string | null
           salaire_base?: number
@@ -676,10 +835,6 @@ export type Database = {
           telephone?: string | null
           updated_at?: string
           user_id?: string
-          numero_cni?: string
-          filiation_pere?: string
-          filiation_mere?: string
-          residence?: string
         }
         Relationships: [
           {
@@ -779,59 +934,119 @@ export type Database = {
         Row: {
           adresse: string | null
           bulletin_template: string
+          capital: string
+          convention_collective: string
           created_at: string
           email: string | null
+          forme_juridique: string
           id: string
           logo: string | null
           ninea: string | null
           nom: string
           rccm: string | null
+          representant_nom: string
+          representant_qualite: string
+          secteur_activite: string
+          suspendue: boolean
+          suspendue_le: string | null
+          suspendue_motif: string | null
           telephone: string | null
           updated_at: string
           user_id: string
-          forme_juridique: string
-          capital: string
-          representant_nom: string
-          representant_qualite: string
         }
         ComputedFields: never
         Insert: {
           adresse?: string | null
           bulletin_template?: string
+          capital?: string
+          convention_collective?: string
           created_at?: string
           email?: string | null
+          forme_juridique?: string
           id?: string
           logo?: string | null
           ninea?: string | null
           nom?: string
           rccm?: string | null
+          representant_nom?: string
+          representant_qualite?: string
+          secteur_activite?: string
+          suspendue?: boolean
+          suspendue_le?: string | null
+          suspendue_motif?: string | null
           telephone?: string | null
           updated_at?: string
           user_id: string
-          forme_juridique?: string
-          capital?: string
-          representant_nom?: string
-          representant_qualite?: string
         }
         Update: {
           adresse?: string | null
           bulletin_template?: string
+          capital?: string
+          convention_collective?: string
           created_at?: string
           email?: string | null
+          forme_juridique?: string
           id?: string
           logo?: string | null
           ninea?: string | null
           nom?: string
           rccm?: string | null
+          representant_nom?: string
+          representant_qualite?: string
+          secteur_activite?: string
+          suspendue?: boolean
+          suspendue_le?: string | null
+          suspendue_motif?: string | null
           telephone?: string | null
           updated_at?: string
           user_id?: string
-          forme_juridique?: string
-          capital?: string
-          representant_nom?: string
-          representant_qualite?: string
         }
         Relationships: []
+      }
+      paiements: {
+        Row: {
+          created_at: string
+          date_paiement: string
+          entreprise_id: string
+          id: number
+          mode: string
+          montant: number
+          note: string
+          reference: string
+          saisi_par: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date_paiement?: string
+          entreprise_id: string
+          id?: number
+          mode?: string
+          montant: number
+          note?: string
+          reference?: string
+          saisi_par?: string | null
+        }
+        Update: {
+          created_at?: string
+          date_paiement?: string
+          entreprise_id?: string
+          id?: number
+          mode?: string
+          montant?: number
+          note?: string
+          reference?: string
+          saisi_par?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paiements_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payroll_history: {
         Row: {
@@ -884,6 +1099,8 @@ export type Database = {
           entreprise_id: string | null
           id: string
           params: NonNullable<Json>
+          suivre_conventions_officielles: boolean
+          suivre_taux_officiels: boolean
           updated_at: string
           user_id: string
         }
@@ -893,6 +1110,8 @@ export type Database = {
           entreprise_id?: string | null
           id?: string
           params?: NonNullable<Json>
+          suivre_conventions_officielles?: boolean
+          suivre_taux_officiels?: boolean
           updated_at?: string
           user_id: string
         }
@@ -901,6 +1120,8 @@ export type Database = {
           entreprise_id?: string | null
           id?: string
           params?: NonNullable<Json>
+          suivre_conventions_officielles?: boolean
+          suivre_taux_officiels?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -913,6 +1134,50 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      plans: {
+        Row: {
+          actif: boolean
+          created_at: string
+          id: string
+          max_salaries: number | null
+          nom: string
+          prix_mensuel: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          actif?: boolean
+          created_at?: string
+          id: string
+          max_salaries?: number | null
+          nom: string
+          prix_mensuel?: number | null
+        }
+        Update: {
+          actif?: boolean
+          created_at?: string
+          id?: string
+          max_salaries?: number | null
+          nom?: string
+          prix_mensuel?: number | null
+        }
+        Relationships: []
+      }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -939,6 +1204,62 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      taux_officiels: {
+        Row: {
+          date_effet: string | null
+          id: number
+          params: NonNullable<Json>
+          reference: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          date_effet?: string | null
+          id?: number
+          params?: NonNullable<Json>
+          reference?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          date_effet?: string | null
+          id?: number
+          params?: NonNullable<Json>
+          reference?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      taux_officiels_historique: {
+        Row: {
+          admin_email: string | null
+          at: string
+          date_effet: string | null
+          id: number
+          params: NonNullable<Json>
+          reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_email?: string | null
+          at?: string
+          date_effet?: string | null
+          id?: number
+          params: NonNullable<Json>
+          reference?: string
+        }
+        Update: {
+          admin_email?: string | null
+          at?: string
+          date_effet?: string | null
+          id?: number
+          params?: NonNullable<Json>
+          reference?: string
         }
         Relationships: []
       }
@@ -969,11 +1290,106 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      backoffice_add_paiement: {
+        Args: {
+          _date: string
+          _entreprise: string
+          _mode: string
+          _montant: number
+          _note?: string
+          _reference: string
+        }
+        Returns: undefined
+      }
+      backoffice_annonce_save: {
+        Args: {
+          _active: boolean
+          _debut: string
+          _fin: string
+          _id: string
+          _message: string
+          _niveau: string
+          _titre: string
+        }
+        Returns: string
+      }
+      backoffice_apercu: { Args: Record<PropertyKey, never>; Returns: Json }
+      backoffice_apercu_conventions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      backoffice_entreprises: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          derniere_activite: string
+          echeance: string
+          essai_fin: string
+          id: string
+          nb_bulletins: number
+          nb_membres: number
+          nb_salaries: number
+          nom: string
+          notes: string
+          plan_id: string
+          proprietaire: string
+          statut_abonnement: string
+          suit_taux_officiels: boolean
+          suspendue: boolean
+          suspendue_motif: string
+          total_paye: number
+        }[]
+      }
+      backoffice_log: {
+        Args: { _action: string; _cible: string; _details: Json }
+        Returns: undefined
+      }
+      backoffice_plan_save: {
+        Args: {
+          _actif: boolean
+          _id: string
+          _max_salaries: number
+          _nom: string
+          _prix: number
+        }
+        Returns: undefined
+      }
+      backoffice_set_abonnement: {
+        Args: {
+          _echeance: string
+          _entreprise: string
+          _essai_fin: string
+          _notes?: string
+          _plan: string
+          _statut: string
+        }
+        Returns: undefined
+      }
+      backoffice_set_admin: {
+        Args: { _actif: boolean; _email: string }
+        Returns: undefined
+      }
+      backoffice_set_suspension: {
+        Args: { _entreprise: string; _motif?: string; _suspendue: boolean }
+        Returns: undefined
+      }
+      backoffice_utilisateurs: {
+        Args: { _q?: string }
+        Returns: {
+          admin_plateforme: boolean
+          created_at: string
+          derniere_connexion: string
+          email: string
+          id: string
+          nb_entreprises: number
+        }[]
+      }
       consommer_quota_ia: { Args: { p_max?: number }; Returns: boolean }
       current_entreprise_id: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      entreprise_suspendue: { Args: { _id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -997,8 +1413,14 @@ export type Database = {
       }
       is_own_avance: { Args: { _avance_id: string }; Returns: boolean }
       is_own_employee: { Args: { _employee_id: string }; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       mfa_satisfait: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_matricule: { Args: { _entreprise_id: string }; Returns: string }
+      reinitialiser_compte_demo: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      statut_suspension: { Args: Record<PropertyKey, never>; Returns: Json }
       supprimer_donnees_demo: {
         Args: { p_entreprise: string }
         Returns: number
