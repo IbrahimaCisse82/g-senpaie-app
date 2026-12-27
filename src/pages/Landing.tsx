@@ -317,7 +317,7 @@ export default function Landing() {
           <div className="text-center md:text-left">
             <h2 className="text-xl font-black mb-2">Conçu à Dakar par GROW HUB</h2>
             <p className="text-muted-foreground text-xs md:text-sm leading-relaxed mb-3">
-              G-SENPAIE est développé par GROW HUB SARL, cabinet de conseil basé à Dakar. Notre équipe est dirigée par Ibrahima Cissé, expert financier avec plus de 20 ans d'expérience en gestion financière et en développement des PME en Afrique de l'Ouest.
+              G-SENPAIE est développé par GROW HUB SARL, cabinet de conseil basé à Dakar.
             </p>
             <p className="text-muted-foreground text-xs md:text-sm leading-relaxed mb-4">
               Nous avons créé G-SENPAIE parce que la paie doit être juste, lisible et défendable devant un contrôle. Vous avez une question ou un cas particulier ? Écrivez-nous, une personne vous répond.
