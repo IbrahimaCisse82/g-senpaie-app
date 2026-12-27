@@ -111,7 +111,7 @@ export default function Landing() {
           <Link to="/auth?demo=1" className={btnContour}>🧪 Voir la démo</Link>
         </div>
         <p className="text-muted-foreground text-[11px] mt-4">Gratuit jusqu'au 31 mars 2027 · Sans carte bancaire · Données hébergées de façon sécurisée</p>
-        <p className="text-muted-foreground text-[11px] mt-1">Inscription en 2 minutes avec votre e-mail ou votre compte Google. Ou découvrez d'abord la démo, sans inscription.</p>
+        <p className="text-muted-foreground text-[11px] mt-1">Inscription en 2 minutes avec votre e-mail. Ou découvrez d'abord la démo, sans inscription.</p>
 
         {/* Aperçu réel de l'application */}
         <div className="mt-12 max-w-4xl mx-auto bg-card border border-border rounded-2xl overflow-hidden shadow-2xl shadow-primary/10">
