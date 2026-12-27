@@ -67,11 +67,13 @@ export function Simulateur({ params }: SimulateurProps) {
           <Field label="Enfants">
             <input type="number" value={s.enfants} min={0} onChange={(e) => setS((p) => ({ ...p, enfants: borne(e.target.value, 0, 20) }))} className={inputClass} />
           </Field>
-          <Field label="Femmes">
+          <Field label="Nombre de femmes (TRIMF)">
             <input type="number" value={s.femmes} min={0} max={4} onChange={(e) => setS((p) => ({ ...p, femmes: borne(e.target.value, 0, 4) }))} className={inputClass} />
+            <div className="text-muted-foreground text-[10px] mt-1">Sert au calcul de la TRIMF : parts = 1 + ce nombre (maximum 5).</div>
           </Field>
           <Field label="Sursalaire">
             <input type="number" value={s.sursalaire} min={0} onChange={(e) => setS((p) => ({ ...p, sursalaire: borne(e.target.value, 0, 1e9) }))} className={inputClass} />
+            <div className="text-muted-foreground text-[10px] mt-1">Complément de salaire ajouté au salaire de base.</div>
           </Field>
         </div>
 

@@ -14,6 +14,7 @@ export function AuditPage({ entrepriseId, userId }: { entrepriseId: string | nul
   const [action, setAction] = useState("");
   const [du, setDu] = useState("");
   const [au, setAu] = useState("");
+  const [masquerSysteme, setMasquerSysteme] = useState(true);
   const [ouvert, setOuvert] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [erreur, setErreur] = useState("");
@@ -27,12 +28,14 @@ export function AuditPage({ entrepriseId, userId }: { entrepriseId: string | nul
     if (action) q = q.eq("action", action);
     if (du) q = q.gte("created_at", new Date(du + "T00:00:00Z").toISOString());
     if (au) q = q.lt("created_at", finDeJour(au));
+    // Les écritures automatiques (chargement initial des conventions, etc.) n'ont pas d'auteur : masquées par défaut, jamais effacées
+    if (masquerSysteme) q = q.not("user_id", "is", null);
     const debut = page * AUDIT_PAGE_SIZE;
     const { data, count, error } = await q.order("created_at", { ascending: false }).order("id", { ascending: false }).range(debut, debut + AUDIT_PAGE_SIZE - 1);
     if (error) setErreur("Impossible de charger le journal (" + error.message + ")");
     else { setLignes((data ?? []) as unknown as AuditEntry[]); setTotal(count ?? 0); }
     setLoading(false);
-  }, [entrepriseId, table, action, du, au, page]);
+  }, [entrepriseId, table, action, du, au, page, masquerSysteme]);
 
   useEffect(() => { void charger(); }, [charger]);
 
@@ -59,6 +62,10 @@ export function AuditPage({ entrepriseId, userId }: { entrepriseId: string | nul
             <option value="">Toutes</option>
             {Object.entries(AUDIT_ACTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
+        </label>
+        <label className="text-[11px] text-muted-foreground flex items-center gap-1.5 pb-2 cursor-pointer">
+          <input type="checkbox" checked={masquerSysteme} onChange={(e) => filtrer(() => setMasquerSysteme(e.target.checked))} />
+          Masquer les opérations automatiques du système
         </label>
         <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Du
           <input type="date" aria-label="Du" className={selectClass} value={du} onChange={(e) => filtrer(() => setDu(e.target.value))} />

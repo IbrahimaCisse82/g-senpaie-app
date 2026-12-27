@@ -93,6 +93,13 @@ export function EquipePage({ userId, userEmail, entrepriseId, role }: Props) {
             </select>
             <button onClick={invite} className="px-4 py-2 bg-primary text-primary-foreground rounded text-[12px] font-bold">Créer l'invitation</button>
           </div>
+          <ul className="text-muted-foreground text-[10px] mt-2 space-y-0.5">
+            <li><strong>Admin</strong> : tout, y compris la gestion de l'équipe.</li>
+            <li><strong>DRH</strong> : tout sauf la gestion de l'équipe (salariés, contrats, saisie, congés, déclarations).</li>
+            <li><strong>Comptable</strong> : cotisations, déclarations, historique, tendances, avances, journal d'audit et clôture du mois. Il ne modifie pas les salariés.</li>
+            <li><strong>Manager</strong> : tableau de bord, liste des employés et congés.</li>
+            <li><strong>Salarié</strong> : son espace personnel (bulletins, congés).</li>
+          </ul>
           <div className="text-muted-foreground text-[10px] mt-2">L'invité doit cliquer sur le lien et se créer un compte avec le même email.</div>
         </div>
       )}
