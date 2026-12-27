@@ -78,8 +78,8 @@ export default function Landing() {
 
       {/* Navigation */}
       <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
-          <span className="text-primary text-base md:text-lg font-black tracking-[2px] md:tracking-[3px] whitespace-nowrap">G-SENPAIE</span>
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-2 md:gap-4">
+          <span className="text-primary text-sm md:text-lg font-black tracking-[1px] md:tracking-[3px] whitespace-nowrap">G-SENPAIE</span>
           <nav className="hidden md:flex gap-6 text-[12px] text-muted-foreground">
             <a href="#fonctionnalites" className="hover:text-primary">Fonctionnalités</a>
             <a href="#fonctionnement" className="hover:text-primary">Comment ça marche</a>
@@ -87,9 +87,9 @@ export default function Landing() {
             <a href="#conformite" className="hover:text-primary">Conformité</a>
             <a href="#faq" className="hover:text-primary">FAQ</a>
           </nav>
-          <div className="flex gap-2">
-            <Link to="/auth" className="px-3 md:px-4 py-2 text-primary border border-primary rounded-lg text-[11px] md:text-[12px] font-bold hover:bg-primary/10 whitespace-nowrap">Connexion</Link>
-            <Link to="/auth" className="px-3 md:px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[11px] md:text-[12px] font-bold hover:opacity-90 whitespace-nowrap">Essai gratuit</Link>
+          <div className="flex gap-1.5 md:gap-2">
+            <Link to="/auth" className="px-2.5 md:px-4 py-2 text-primary border border-primary rounded-lg text-[11px] md:text-[12px] font-bold hover:bg-primary/10 whitespace-nowrap">Connexion</Link>
+            <Link to="/auth" className="px-2.5 md:px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[11px] md:text-[12px] font-bold hover:opacity-90 whitespace-nowrap">Essai gratuit</Link>
           </div>
         </div>
       </header>
