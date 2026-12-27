@@ -42,13 +42,13 @@ const WHATSAPP = "221784752858";
 
 const ECRANS = [
   { titre: "Tableau de bord", src: "/captures/tableau-de-bord.png", maxW: 1113, slug: "declarations" },
-  { titre: "Saisie du mois", src: "/captures/saisie.png", maxW: 1113, slug: "bulletins" },
+  { titre: "Saisie du mois", src: "/captures/saisie.png", maxW: 1113, slug: "bulletins", large: true },
   { titre: "Bulletin de paie", src: "/captures/bulletin.png", maxW: 739, slug: "bulletins" },
   { titre: "Contrats", src: "/captures/contrats.png", maxW: 705, slug: "contrats" },
   { titre: "Conventions collectives", src: "/captures/conventions.png", maxW: 1113, slug: "conventions-collectives" },
   { titre: "Déclarations IPRES / CSS", src: "/captures/declarations.png", maxW: 1113, slug: "declarations" },
   { titre: "Congés", src: "/captures/conges.png", maxW: 1113, slug: "conges-avances" },
-  { titre: "Simulateur", src: "/captures/simulateur.png", maxW: 1113, slug: "taux-legaux" },
+  { titre: "Simulateur", src: "/captures/simulateur.png", maxW: 1113, slug: "taux-legaux", large: true },
 ];
 
 const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
@@ -199,7 +199,7 @@ export default function Landing() {
           ))}
         </div>
         <a href={ECRANS[ecran].src} target="_blank" rel="noreferrer" className="block border border-border rounded-xl overflow-hidden bg-card hover:border-primary/50 transition-colors">
-          <img src={ECRANS[ecran].src} alt={ECRANS[ecran].titre} style={{ maxWidth: ECRANS[ecran].maxW }} className="block mx-auto w-full h-[420px] md:h-[460px] object-cover object-top" />
+          <img src={ECRANS[ecran].src} alt={ECRANS[ecran].titre} style={{ maxWidth: ECRANS[ecran].maxW }} className={`block mx-auto w-full ${"large" in ECRANS[ecran] ? "h-auto" : "h-[420px] md:h-[460px] object-cover object-top"}`} />
         </a>
         <div className="flex justify-between items-center mt-3 text-xs">
           <span className="text-muted-foreground">Capture de l'application, données fictives.</span>
