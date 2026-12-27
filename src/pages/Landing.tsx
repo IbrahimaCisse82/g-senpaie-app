@@ -80,7 +80,7 @@ export default function Landing() {
       {/* Navigation */}
       <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-2 md:gap-4">
-          <Logo className="h-7 md:h-9" />
+          <Logo className="h-9 md:h-11" />
           <nav className="hidden md:flex gap-6 text-[12px] text-muted-foreground">
             <a href="#fonctionnalites" className="hover:text-primary">Fonctionnalités</a>
             <a href="#fonctionnement" className="hover:text-primary">Comment ça marche</a>
