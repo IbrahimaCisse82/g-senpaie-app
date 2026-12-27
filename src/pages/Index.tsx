@@ -8,6 +8,7 @@ import { NAV_ITEMS, NAV_GROUPES, ASSISTANT_IA_ACTIF, DEFAULT_CONVENTIONS, type T
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAvances, retenueDuMois } from "@/hooks/useAvances";
+import { useConfirmationMotDePasse } from "@/components/senpaie/ConfirmerMotDePasse";
 import { useCatalogueOfficiel, ajouterConventionOfficielle } from "@/hooks/useCatalogueConventions";
 import { conventionsVisibles, conventionsAChoisir, cleConvention } from "@/lib/conventionsOfficielles";
 import { useEmployees, useEntreprise, usePayrollParams, useConventions, usePayrollHistory } from "@/hooks/useSupabaseData";
@@ -118,6 +119,8 @@ const Index = () => {
   // Compte de démonstration : les salariés d'exemple sont chargés automatiquement à la première ouverture
   const compteDemo = estCompteDemo(user?.email);
   const demoChargee = useRef(false);
+  // Toute modification de paramètres est validée par la ressaisie du mot de passe (sauf compte démo / sans mot de passe)
+  const { demander: demanderMdp, dialogue: dialogueMdp } = useConfirmationMotDePasse(user, compteDemo);
   // Démo partagée : remise à zéro au plus une fois par 24 h (côté base) ; si elle a eu lieu, on recharge les données affichées
   const demoReinit = useRef(false);
   useEffect(() => {
@@ -501,12 +504,13 @@ const Index = () => {
                 canClose={role === "admin" || role === "drh" || role === "comptable"}
               />
             )}
-            {activeTab === "parametres" && <Parametres params={params} suivreOfficiels={suivreOfficiels} officielsDisponibles={officielsDisponibles} onSave={async (p, suivre) => { await saveParams(p, suivre); showToast("✅ Paramètres enregistrés"); }} onReset={async () => { await resetParams(); showToast("↺ Paramètres réinitialisés"); }} bulletinTemplateId={bulletinTemplateId} onBulletinTemplateChange={handleTemplateChange} />}
+            {activeTab === "parametres" && <Parametres params={params} suivreOfficiels={suivreOfficiels} officielsDisponibles={officielsDisponibles} onSave={(p, suivre) => demanderMdp("enregistrer les paramètres", async () => { await saveParams(p, suivre); showToast("✅ Paramètres enregistrés"); })} onReset={() => demanderMdp("réinitialiser les paramètres", async () => { await resetParams(); showToast("↺ Paramètres réinitialisés"); })} bulletinTemplateId={bulletinTemplateId} onBulletinTemplateChange={(id) => demanderMdp("changer le modèle de bulletin", () => handleTemplateChange(id))} />}
             </div>
           </Suspense>
         )}
       </main>
 
+      {dialogueMdp}
       {showForm && (
         <Modal title={showForm === "new" ? "➕ Nouvel Employé" : `✏️ Modifier — ${(showForm as Employee).prenom} ${(showForm as Employee).nom}`} onClose={() => setShowForm(null)} width={740}>
           <EmployeeForm initial={showForm === "new" ? null : showForm as Employee} onSave={handleSaveEmp} onClose={() => setShowForm(null)} existingMats={employees.map((e) => e.matricule)} archivedMats={archived.map((e) => e.matricule)} conventions={conventions} conventionParDefaut={entreprise.conventionCollective} />
