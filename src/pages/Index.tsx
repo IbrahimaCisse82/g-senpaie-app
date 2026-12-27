@@ -61,7 +61,7 @@ const Index = () => {
   const { isAdmin: isPlatformAdmin } = usePlatformAdmin(user?.id);
   const { suspension } = useSuspension(user?.id);
   const { params, saveParams, resetParams, suivreOfficiels, officielsDisponibles } = usePayrollParams(user?.id, entrepriseId);
-  const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory } = useConventions(user?.id, entrepriseId);
+  const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory, refetch: refetchConventions } = useConventions(user?.id, entrepriseId);
   const { history, saveSnapshot, deleteSnapshot } = usePayrollHistory(user?.id, entrepriseId);
   const { conges } = useConges(user?.id, entrepriseId);
   const { contrats, loading: contratsLoading, refetch: refetchContrats } = useContrats(user?.id, entrepriseId);
@@ -453,6 +453,10 @@ const Index = () => {
                 onSaveCategory={saveCategory}
                 onDeleteCategory={deleteCategory}
                 showToast={showToast}
+                userId={user.id}
+                entrepriseId={entrepriseId}
+                onRefresh={refetchConventions}
+                canEdit={canWriteEmployees}
               />
             )}
             {activeTab === "entreprise" && (

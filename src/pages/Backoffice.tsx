@@ -7,10 +7,11 @@ import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { DEFAULT_PARAMS } from "@/lib/constants";
 import { CLES_TAUX_OFFICIELS, type CotisationParam, type PayrollParams } from "@/lib/payroll";
 import { Field, inputClass } from "@/components/senpaie/Modal";
+import { OngletConventions } from "@/components/senpaie/BackofficeConventions";
 
 type Ligne = { actif: boolean; taux: number; tauxSalarial: number; tauxPatronal: number; plafond: number | null };
 type Publie = Partial<Record<(typeof CLES_TAUX_OFFICIELS)[number], Partial<CotisationParam>>>;
-type Onglet = "taux" | "entreprises" | "abonnements" | "annonces" | "utilisateurs" | "journal";
+type Onglet = "taux" | "conventions" | "entreprises" | "abonnements" | "annonces" | "utilisateurs" | "journal";
 
 const LIBELLES: Record<string, string> = Object.fromEntries(CLES_TAUX_OFFICIELS.map((k) => [k, (DEFAULT_PARAMS[k] as CotisationParam).label]));
 const fdate = (d?: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—");
@@ -70,7 +71,7 @@ export default function Backoffice() {
   if (!user) return <div className="p-8 text-sm">Connectez-vous pour accéder au backoffice. <Link className="text-primary underline" to="/auth">Connexion</Link></div>;
   if (!isAdmin) return <div className="p-8 text-sm text-destructive">Accès réservé aux administrateurs de la plateforme.</div>;
 
-  const tabs: [Onglet, string][] = [["taux", "Taux légaux"], ["entreprises", "Entreprises"], ["abonnements", "Abonnements"], ["annonces", "Annonces"], ["utilisateurs", "Utilisateurs"], ["journal", "Journal"]];
+  const tabs: [Onglet, string][] = [["taux", "Taux légaux"], ["conventions", "Conventions"], ["entreprises", "Entreprises"], ["abonnements", "Abonnements"], ["annonces", "Annonces"], ["utilisateurs", "Utilisateurs"], ["journal", "Journal"]];
   return (
     <div className="min-h-screen bg-background text-foreground p-6 max-w-5xl mx-auto font-mono text-[13px]">
       <div className="flex justify-between items-center mb-4">
@@ -90,6 +91,7 @@ export default function Backoffice() {
         ))}
       </div>
       {onglet === "taux" && <OngletTaux />}
+      {onglet === "conventions" && <OngletConventions />}
       {onglet === "entreprises" && <OngletEntreprises />}
       {onglet === "abonnements" && <OngletAbonnements />}
       {onglet === "annonces" && <OngletAnnonces />}

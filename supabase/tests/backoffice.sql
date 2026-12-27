@@ -150,3 +150,28 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.plans WHERE id='promo' AND actif) THEN RAISE EXCEPTION 'plan promo supprimé'; END IF;
 END $$;
 \echo plans OK
+
+-- Conventions officielles : écrites par la plateforme seulement, lisibles par les clients
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  BEGIN INSERT INTO public.conventions_officielles (id, data) VALUES (1,'[]'); RAISE EXCEPTION 'BRECHE : client écrit les conventions officielles'; EXCEPTION WHEN insufficient_privilege OR check_violation THEN NULL; END;
+  BEGIN PERFORM public.backoffice_apercu_conventions(); RAISE EXCEPTION 'BRECHE : aperçu conventions ouvert au client'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  INSERT INTO public.conventions_officielles (id, data, reference) VALUES (1,'[{"nom":"TEST","categories":[]}]','arrêté test');
+  PERFORM public.backoffice_apercu_conventions();
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','b2000000-0000-4000-8000-000000000002',false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.conventions_officielles) <> 1 THEN RAISE EXCEPTION 'client ne lit pas les conventions officielles'; END IF;
+  UPDATE public.conventions_officielles SET reference='pirate';
+  IF (SELECT reference FROM public.conventions_officielles) <> 'arrêté test' THEN RAISE EXCEPTION 'BRECHE : client modifie les conventions officielles'; END IF;
+END $$;
+RESET ROLE;
+\echo conventions officielles OK

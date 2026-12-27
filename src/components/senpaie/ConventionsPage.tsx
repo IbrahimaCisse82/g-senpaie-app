@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useCatalogueConventions } from "@/hooks/useCatalogueConventions";
 import type { Convention, ConventionCategory } from "@/lib/payroll";
 import { fmt } from "@/lib/payroll";
 import { Modal, Field, inputClass } from "./Modal";
@@ -11,9 +12,14 @@ interface ConventionsPageProps {
   onSaveCategory: (conventionId: string, cat: ConventionCategory, isNew: boolean) => Promise<void>;
   onDeleteCategory: (id: string) => Promise<void>;
   showToast: (msg: string) => void;
+  /** Pour le catalogue officiel de la plateforme (facultatif) */
+  userId?: string;
+  entrepriseId?: string | null;
+  onRefresh?: () => Promise<void> | void;
+  canEdit?: boolean;
 }
 
-export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvention, onSaveCategory, onDeleteCategory, showToast }: ConventionsPageProps) {
+export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvention, onSaveCategory, onDeleteCategory, showToast, userId, entrepriseId = null, onRefresh, canEdit = true }: ConventionsPageProps) {
   const [selectedId, setSelectedId] = useState<string | null>(conventions[0]?.id || null);
   const [showCCForm, setShowCCForm] = useState<"new" | Convention | null>(null);
   const [showCatForm, setShowCatForm] = useState<"new" | ConventionCategory | null>(null);
@@ -21,6 +27,22 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
   const [showDelCat, setShowDelCat] = useState<string | null>(null);
   const [catSearch, setCatSearch] = useState("");
   const [showList, setShowList] = useState(false);
+
+  const { catalogue, suivre, enCours, synchroniser, choisirSuivi } = useCatalogueConventions(userId, entrepriseId, conventions, onRefresh ?? (() => undefined));
+  const dejaSynchro = useRef(false);
+  const cleSynchro = `senpaie_conv_sync_${entrepriseId}`;
+  // Entreprise qui suit le catalogue : mise à jour automatique à chaque nouvelle publication de la plateforme
+  useEffect(() => {
+    if (!catalogue || !suivre || !canEdit || dejaSynchro.current || conventions.length === 0) return;
+    let vue: string | null = null;
+    try { vue = localStorage.getItem(cleSynchro); } catch { /* stockage indisponible */ }
+    if (vue === catalogue.majLe) return;
+    dejaSynchro.current = true;
+    void synchroniser().then((n) => {
+      try { if (catalogue.majLe) localStorage.setItem(cleSynchro, catalogue.majLe); } catch { /* ignoré */ }
+      if (n > 0) showToast(`📘 Catalogue officiel appliqué : ${n} modification${n > 1 ? "s" : ""}`);
+    });
+  }, [catalogue, suivre, canEdit, conventions.length, synchroniser, cleSynchro, showToast]);
 
   const selectedCC = conventions.find((c) => c.id === selectedId);
   const filteredCats = selectedCC?.categories.filter((c) => `${c.code} ${c.libelle} ${c.statut}`.toLowerCase().includes(catSearch.toLowerCase())) || [];
@@ -99,6 +121,47 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
           </button>
         </div>
       </div>
+
+
+      {catalogue && userId && (
+        <div className="bg-card border border-border rounded-lg p-4 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-foreground text-[13px] font-bold">📘 Catalogue officiel de la plateforme</div>
+              <div className="text-muted-foreground text-[11px] mt-0.5">
+                {catalogue.data.length} conventions · publié le {catalogue.majLe ? new Date(catalogue.majLe).toLocaleDateString("fr-FR") : "—"}
+                {catalogue.reference ? ` · réf. ${catalogue.reference}` : ""}
+                {catalogue.dateEffet ? ` · en vigueur au ${new Date(catalogue.dateEffet).toLocaleDateString("fr-FR")}` : ""}
+              </div>
+            </div>
+            {canEdit && (
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 text-[12px] text-foreground cursor-pointer">
+                  <input type="checkbox" checked={suivre} onChange={async (e) => {
+                    const ok = await choisirSuivi(e.target.checked);
+                    if (ok) {
+                      showToast(e.target.checked ? "✅ Vous suivez le catalogue officiel" : "Vous gérez vos conventions vous-même");
+                      if (e.target.checked) { dejaSynchro.current = false; }
+                    }
+                  }} />
+                  Suivre le catalogue (mises à jour automatiques)
+                </label>
+                <button disabled={enCours} onClick={async () => {
+                  const n = await synchroniser();
+                  try { if (catalogue.majLe) localStorage.setItem(cleSynchro, catalogue.majLe); } catch { /* ignoré */ }
+                  showToast(n > 0 ? `✅ ${n} modification${n > 1 ? "s" : ""} appliquée${n > 1 ? "s" : ""}` : "Vos conventions sont déjà à jour");
+                }} className="px-4 py-2 bg-transparent border border-primary text-primary rounded-lg text-[12px] font-bold cursor-pointer disabled:opacity-50">
+                  {enCours ? "Synchronisation…" : "Synchroniser maintenant"}
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="text-muted-foreground text-[10px] mt-2 leading-relaxed">
+            La synchronisation ajoute les conventions et catégories manquantes et met à jour les minima officiels. Elle ne supprime jamais vos propres conventions ni vos propres catégories.
+            Une catégorie officielle que vous modifiez à la main est remplacée par la valeur officielle à la prochaine synchronisation.
+          </div>
+        </div>
+      )}
 
       {/* Mobile: togglable list */}
       <div className="sm:hidden mb-4">
