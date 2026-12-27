@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { avertir } from "@/lib/dialog";
-import type { Entreprise } from "@/lib/payroll";
+import type { Entreprise, Convention } from "@/lib/payroll";
 import { Field, inputClass } from "./Modal";
 
 interface EntreprisePageProps {
   entreprise: Entreprise;
   onSave: (data: Entreprise) => void;
   onUploadLogo?: (file: File) => Promise<string | null>;
+  conventions?: Convention[];
 }
 
-export function EntreprisePage({ entreprise, onSave, onUploadLogo }: EntreprisePageProps) {
+export function EntreprisePage({ entreprise, onSave, onUploadLogo, conventions = [] }: EntreprisePageProps) {
   const [form, setForm] = useState<Entreprise>({ ...entreprise });
   const [logoPreview, setLogoPreview] = useState(entreprise.logo || "");
   const [uploading, setUploading] = useState(false);
@@ -96,6 +97,29 @@ export function EntreprisePage({ entreprise, onSave, onUploadLogo }: EntrepriseP
            <Field label="Email"><input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={inputClass} placeholder="ex: contact@entreprise.sn" /></Field>
            <Field label="NINEA"><input value={form.ninea} onChange={(e) => set("ninea", e.target.value)} className={inputClass} placeholder="ex: 006760210 (9 chiffres)" /></Field>
            <Field label="RCCM"><input value={form.rccm} onChange={(e) => set("rccm", e.target.value)} className={inputClass} placeholder="ex: SN-DKR-2024-B-00001" /></Field>
+        </div>
+      </div>
+
+      {/* Secteur et convention collective */}
+      <div className="bg-card rounded-lg p-5 border border-border mt-4">
+        <div className="text-primary text-xs font-bold mb-1 pb-2 border-b border-border">📋 Secteur d'activité et convention collective</div>
+        <div className="text-muted-foreground text-[11px] mb-3">La convention choisie fixe les minima de salaire de vos catégories. Elle sera proposée par défaut pour chaque nouveau salarié.</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
+          <Field label="Secteur d'activité">
+            <select value={form.secteurActivite || ""} onChange={(e) => setForm((f) => ({ ...f, secteurActivite: e.target.value, conventionCollective: conventions.find((c) => c.nom === f.conventionCollective)?.secteur === e.target.value ? f.conventionCollective : "" }))} className={inputClass}>
+              <option value="">— Choisir un secteur —</option>
+              {Array.from(new Set(conventions.map((c) => c.secteur).filter(Boolean))).sort((a, b) => a.localeCompare(b, "fr")).map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </Field>
+          <Field label="Convention collective">
+            <select value={form.conventionCollective || ""} onChange={(e) => {
+              const cc = conventions.find((c) => c.nom === e.target.value);
+              setForm((f) => ({ ...f, conventionCollective: e.target.value, secteurActivite: cc?.secteur || f.secteurActivite }));
+            }} className={inputClass}>
+              <option value="">— Choisir une convention —</option>
+              {conventions.filter((c) => !form.secteurActivite || c.secteur === form.secteurActivite).map((c) => <option key={c.id} value={c.nom}>{c.nom.replace(/_/g, " ")}</option>)}
+            </select>
+          </Field>
         </div>
       </div>
 

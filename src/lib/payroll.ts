@@ -209,6 +209,9 @@ export interface Entreprise {
   capital?: string;
   representant?: string;
   qualiteRepresentant?: string;
+  /** Choisis à l'onboarding : secteur d'activité et convention collective applicable */
+  secteurActivite?: string;
+  conventionCollective?: string;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

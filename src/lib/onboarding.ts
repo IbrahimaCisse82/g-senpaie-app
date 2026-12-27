@@ -13,6 +13,8 @@ export interface EntreeOnboarding {
   /** Salariés sans contrat valide pour le mois courant */
   nbSansContrat: number;
   nbMoisClotures: number;
+  /** L'entreprise a choisi sa convention collective (fiche entreprise) */
+  conventionChoisie?: boolean;
   /** Étapes déjà ouvertes par l'utilisateur */
   vues: Partial<Record<EtapeId, boolean>>;
 }
@@ -40,10 +42,10 @@ export function etapesOnboarding(e: EntreeOnboarding): EtapeOnboarding[] {
       cta: "Compléter la fiche", done: e.entrepriseComplete,
     },
     {
-      id: "conventions", tab: "conventions", icon: "📋", titre: "Choisir votre convention collective", manuelle: true,
+      id: "conventions", tab: "entreprise", icon: "📋", titre: "Choisir votre convention collective", manuelle: true,
       pourquoi: "Elle fixe les minima de salaire et les primes d'ancienneté de vos catégories.",
-      actions: ["24 conventions déjà chargées", "Repérez celle de votre secteur", "Ajoutez la vôtre si besoin"],
-      cta: "Voir les conventions", done: !!e.vues.conventions || e.nbSalaries > 0 || clos,
+      actions: ["Choisissez votre secteur d'activité", "Puis la convention collective qui s'applique", "Elle sera proposée pour chaque salarié"],
+      cta: "Choisir ma convention", done: !!e.conventionChoisie || !!e.vues.conventions || e.nbSalaries > 0 || clos,
     },
     {
       id: "employes", tab: "employes", icon: "👥", titre: "Ajouter vos salariés", manuelle: false,

@@ -393,6 +393,7 @@ const Index = () => {
                     <OnboardingChecklist
                       entrepriseId={entrepriseId}
                       entrepriseComplete={Boolean(entreprise.nom && entreprise.ninea)}
+                      conventionChoisie={Boolean(entreprise.conventionCollective)}
                       nbSalaries={employees.length}
                       nbSansContrat={sansContratValide(employees, contrats, new Date().getMonth(), new Date().getFullYear(), (m) => isDemoEmployee(m)).length}
                       nbMoisClotures={history.length}
@@ -462,6 +463,7 @@ const Index = () => {
             {activeTab === "entreprise" && (
               <EntreprisePage
                 entreprise={entreprise}
+                conventions={conventions}
                 onSave={async (d) => {
                   const parsed = entrepriseSchema.safeParse(d);
                   if (!parsed.success) {
@@ -490,7 +492,7 @@ const Index = () => {
 
       {showForm && (
         <Modal title={showForm === "new" ? "➕ Nouvel Employé" : `✏️ Modifier — ${(showForm as Employee).prenom} ${(showForm as Employee).nom}`} onClose={() => setShowForm(null)} width={740}>
-          <EmployeeForm initial={showForm === "new" ? null : showForm as Employee} onSave={handleSaveEmp} onClose={() => setShowForm(null)} existingMats={employees.map((e) => e.matricule)} archivedMats={archived.map((e) => e.matricule)} conventions={conventions} />
+          <EmployeeForm initial={showForm === "new" ? null : showForm as Employee} onSave={handleSaveEmp} onClose={() => setShowForm(null)} existingMats={employees.map((e) => e.matricule)} archivedMats={archived.map((e) => e.matricule)} conventions={conventions} conventionParDefaut={entreprise.conventionCollective} />
         </Modal>
       )}
       <Suspense fallback={null}>

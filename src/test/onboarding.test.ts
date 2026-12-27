@@ -31,4 +31,11 @@ describe("parcours Premiers pas", () => {
     const e = etapesOnboarding({ entrepriseComplete: true, nbSalaries: 5, nbSansContrat: 0, nbMoisClotures: 1, vues: {} });
     expect(etapeCourante(e)).toBeNull();
   });
+  it("l'étape convention est cochée dès que l'entreprise a choisi la sienne", () => {
+    const sans = etapesOnboarding({ ...base, entrepriseComplete: true });
+    expect(sans.find((x) => x.id === "conventions")!.done).toBe(false);
+    expect(sans.find((x) => x.id === "conventions")!.tab).toBe("entreprise");
+    const avec = etapesOnboarding({ ...base, entrepriseComplete: true, conventionChoisie: true });
+    expect(avec.find((x) => x.id === "conventions")!.done).toBe(true);
+  });
 });

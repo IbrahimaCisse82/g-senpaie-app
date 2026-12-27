@@ -211,6 +211,8 @@ export function useEntreprise(userId: string | undefined, entrepriseId: string |
           capital: (data as { capital?: string }).capital || "",
           representant: (data as { representant_nom?: string }).representant_nom || "",
           qualiteRepresentant: (data as { representant_qualite?: string }).representant_qualite || "Directeur Général",
+          secteurActivite: (data as { secteur_activite?: string }).secteur_activite || "",
+          conventionCollective: (data as { convention_collective?: string }).convention_collective || "",
         });
       }
       setLoading(false);
@@ -233,11 +235,12 @@ export function useEntreprise(userId: string | undefined, entrepriseId: string |
 
   const saveEntreprise = useCallback(async (ent: Entreprise) => {
     if (!userId || !entrepriseId) return;
-    const { bulletinTemplate, formeJuridique, capital, representant, qualiteRepresentant, ...rest } = ent;
+    const { bulletinTemplate, formeJuridique, capital, representant, qualiteRepresentant, secteurActivite, conventionCollective, ...rest } = ent;
     const dbRow = {
       ...rest, bulletin_template: bulletinTemplate,
       forme_juridique: formeJuridique || "", capital: capital || "",
       representant_nom: representant || "", representant_qualite: qualiteRepresentant || "Directeur Général",
+      secteur_activite: secteurActivite || "", convention_collective: conventionCollective || "",
     };
     const { error } = await supabase.from("entreprises").update(dbRow).eq("id", entrepriseId);
     if (error) { handleError("Sauvegarde entreprise", error); return; }

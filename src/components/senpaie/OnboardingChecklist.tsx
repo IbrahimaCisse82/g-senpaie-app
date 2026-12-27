@@ -8,6 +8,7 @@ interface Props {
   /** Identifiant de l'entreprise : la progression est mémorisée par entreprise */
   entrepriseId: string | null | undefined;
   entrepriseComplete: boolean;
+  conventionChoisie?: boolean;
   nbSalaries: number;
   nbSansContrat: number;
   nbMoisClotures: number;
@@ -26,14 +27,14 @@ function lire(id: string | null | undefined): Etat {
 }
 function ecrire(id: string | null | undefined, e: Etat) { try { localStorage.setItem(cle(id), JSON.stringify(e)); } catch { /* sans effet */ } }
 
-export function OnboardingChecklist({ entrepriseId, entrepriseComplete, nbSalaries, nbSansContrat, nbMoisClotures, hasDemo, demoBusy = false, onGoTo, onLoadDemo, onRemoveDemo }: Props) {
+export function OnboardingChecklist({ entrepriseId, entrepriseComplete, conventionChoisie, nbSalaries, nbSansContrat, nbMoisClotures, hasDemo, demoBusy = false, onGoTo, onLoadDemo, onRemoveDemo }: Props) {
   const [etat, setEtat] = useState<Etat>(() => lire(entrepriseId));
   useEffect(() => { setEtat(lire(entrepriseId)); }, [entrepriseId]);
   const maj = (e: Etat) => { setEtat(e); ecrire(entrepriseId, e); };
 
   const etapes = useMemo(
-    () => etapesOnboarding({ entrepriseComplete, nbSalaries, nbSansContrat, nbMoisClotures, vues: etat.vues }),
-    [entrepriseComplete, nbSalaries, nbSansContrat, nbMoisClotures, etat.vues],
+    () => etapesOnboarding({ entrepriseComplete, conventionChoisie, nbSalaries, nbSansContrat, nbMoisClotures, vues: etat.vues }),
+    [entrepriseComplete, conventionChoisie, nbSalaries, nbSansContrat, nbMoisClotures, etat.vues],
   );
   const courante = etapeCourante(etapes);
   const faites = etapes.filter((s) => s.done).length;

@@ -13,10 +13,12 @@ interface EmpFormProps {
   existingMats: string[];
   archivedMats?: string[];
   conventions: Convention[];
+  /** Convention de l'entreprise, proposée pour un nouveau salarié */
+  conventionParDefaut?: string;
 }
 
-export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedMats = [], conventions }: EmpFormProps) {
-  const [form, setForm] = useState<Employee>({ ...EMPTY_EMPLOYEE, ...initial });
+export function EmployeeForm({ initial, onSave, onClose, existingMats, archivedMats = [], conventions, conventionParDefaut }: EmpFormProps) {
+  const [form, setForm] = useState<Employee>({ ...EMPTY_EMPLOYEE, ...(!initial && conventionParDefaut && conventions.some((c) => c.nom === conventionParDefaut) ? { convention: conventionParDefaut } : {}), ...initial });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (k: keyof Employee, v: string | number | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
