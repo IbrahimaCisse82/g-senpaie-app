@@ -71,6 +71,6 @@ export function Field({ label, children }: FieldProps) {
   );
 }
 
-export const inputClass = "w-full py-2.5 px-3 bg-background border border-border rounded-lg text-foreground text-[13px] font-mono outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors";
+export const inputClass = "w-full py-2.5 px-3 bg-background border border-border rounded-lg text-foreground text-[13px] font-sans outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors";
 
 export default Modal;

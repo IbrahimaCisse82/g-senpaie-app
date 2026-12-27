@@ -43,7 +43,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
       "Chaque changement officiel est daté, référencé et historisé côté plateforme.",
     ],
     captures: [
-      { src: "/captures/parametres.png", legende: "Les paramètres : modèles de bulletin, suivi des taux officiels et cotisations sociales." },
+      { src: "/captures/simulateur.png", legende: "Le simulateur : IR, TRIMF et cotisations calculés avec les taux en vigueur, du brut au net à payer." },
     ],
   },
   {

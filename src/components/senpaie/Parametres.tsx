@@ -72,7 +72,7 @@ export function Parametres({ params, onSave, suivreOfficiels = false, officielsD
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-xs">
+          <table className="w-full min-w-[820px] border-collapse text-xs">
             <thead>
               <tr className="bg-background">
                 {["Libellé", "Taux total", "dont salarié", "dont patronal", "Plafond (FCFA)"].map((h) => (
@@ -104,21 +104,21 @@ export function Parametres({ params, onSave, suivreOfficiels = false, officielsD
                     <td className="py-2 px-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <input type="number" disabled={suivre && key !== "CSS_AT" && officielsDisponibles} step="0.001" min="0" max="1" value={p.taux} onChange={(e) => setP(key, "taux", e.target.value)}
-                          className={`${inputClass} w-28 text-center py-1.5 px-2`} />
+                          className={`${inputClass} w-28 shrink-0 text-center py-1.5 px-2`} />
                         <span className="text-primary text-[11px] min-w-[36px]">= {(p.taux * 100).toFixed(1)}%</span>
                       </div>
                     </td>
                     <td className="py-2 px-3 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <input type="number" disabled={suivre && officielsDisponibles} step="0.1" min="0" max="1" value={p.tauxSalarial} onChange={(e) => setP(key, "tauxSalarial", e.target.value)}
-                          className={`${inputClass} w-20 text-center py-1.5 px-2`} />
+                          className={`${inputClass} w-20 shrink-0 text-center py-1.5 px-2`} />
                         <span className="text-muted-foreground text-[10px]">({(p.tauxSalarial * 100).toFixed(0)}%)</span>
                       </div>
                     </td>
                     <td className="py-2 px-3 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <input type="number" disabled={suivre && officielsDisponibles} step="0.1" min="0" max="1" value={p.tauxPatronal} onChange={(e) => setP(key, "tauxPatronal", e.target.value)}
-                          className={`${inputClass} w-20 text-center py-1.5 px-2`} />
+                          className={`${inputClass} w-20 shrink-0 text-center py-1.5 px-2`} />
                         <span className="text-muted-foreground text-[10px]">({(p.tauxPatronal * 100).toFixed(0)}%)</span>
                       </div>
                     </td>

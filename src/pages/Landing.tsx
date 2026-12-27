@@ -41,12 +41,14 @@ const FAQ = [
 const WHATSAPP = "221784752858";
 
 const ECRANS = [
-  { titre: "Bulletin de paie", src: "/captures/bulletin.png", maxW: 746, slug: "bulletins" },
   { titre: "Tableau de bord", src: "/captures/tableau-de-bord.png", maxW: 1113, slug: "declarations" },
-  { titre: "Déclarations IPRES / CSS", src: "/captures/declarations.png", maxW: 1113, slug: "declarations" },
+  { titre: "Saisie du mois", src: "/captures/saisie.png", maxW: 1113, slug: "bulletins" },
+  { titre: "Bulletin de paie", src: "/captures/bulletin.png", maxW: 739, slug: "bulletins" },
+  { titre: "Contrats", src: "/captures/contrats.png", maxW: 705, slug: "contrats" },
   { titre: "Conventions collectives", src: "/captures/conventions.png", maxW: 1113, slug: "conventions-collectives" },
+  { titre: "Déclarations IPRES / CSS", src: "/captures/declarations.png", maxW: 1113, slug: "declarations" },
   { titre: "Congés", src: "/captures/conges.png", maxW: 1113, slug: "conges-avances" },
-  { titre: "Paramètres", src: "/captures/parametres.png", maxW: 1113, slug: "taux-legaux" },
+  { titre: "Simulateur", src: "/captures/simulateur.png", maxW: 1113, slug: "taux-legaux" },
 ];
 
 const fcfa = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");

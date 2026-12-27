@@ -9,22 +9,22 @@ export function IpresPreview({ rows, totaux, libelles }: { rows: { emp: Employee
         <thead>
           <tr className="bg-background text-muted-foreground">
             {["Matricule", "Nom", "Brut", libelles.rgS, libelles.rgP, libelles.rcS, libelles.rcP, libelles.af, libelles.at].map((h, i) => (
-              <th key={h} className={`py-2 px-2 ${i < 2 ? "text-left" : "text-right"} border-b border-border`}>{h}</th>
+              <th key={h} className={`whitespace-nowrap py-2 px-2 ${i < 2 ? "text-left" : "text-right"} border-b border-border`}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.emp.matricule} className="border-b border-border">
-              <td className="py-1.5 px-2">{r.emp.matricule}</td>
-              <td className="py-1.5 px-2">{r.emp.nom} {r.emp.prenom}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.brut)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.ipresRG_s)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.ipresRG_p)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.ipresRC_s)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.ipresRC_p)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.css_af)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.css_at)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.matricule}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.nom} {r.emp.prenom}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.brut)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.ipresRG_s)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.ipresRG_p)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.ipresRC_s)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.ipresRC_p)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.css_af)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.css_at)}</td>
             </tr>
           ))}
           <tr className="bg-background font-bold text-primary">
@@ -50,20 +50,20 @@ export function LivrePreview({ rows, totaux }: { rows: { emp: Employee; p: Payro
         <thead>
           <tr className="bg-background text-muted-foreground">
             {["Matricule", "Nom & Prénom", "Emploi", "Brut", "IR+TRIMF+BRS", "Cot. sal.", "Net payé"].map((h, i) => (
-              <th key={h} className={`py-2 px-2 ${i < 3 ? "text-left" : "text-right"} border-b border-border`}>{h}</th>
+              <th key={h} className={`whitespace-nowrap py-2 px-2 ${i < 3 ? "text-left" : "text-right"} border-b border-border`}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.emp.matricule} className="border-b border-border">
-              <td className="py-1.5 px-2">{r.emp.matricule}</td>
-              <td className="py-1.5 px-2">{r.emp.nom} {r.emp.prenom}</td>
-              <td className="py-1.5 px-2">{r.emp.fonction}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.brut)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.ir + (r.p.regulIR || 0) + r.p.trimf + (r.p.brs || 0))}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.p.ipresRG_s + r.p.ipresRC_s + r.p.ipm_s)}</td>
-              <td className="py-1.5 px-2 text-right font-bold">{fmt(r.p.net)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.matricule}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.nom} {r.emp.prenom}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.fonction}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.brut)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.ir + (r.p.regulIR || 0) + r.p.trimf + (r.p.brs || 0))}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.p.ipresRG_s + r.p.ipresRC_s + r.p.ipm_s)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right font-bold">{fmt(r.p.net)}</td>
             </tr>
           ))}
           <tr className="bg-background font-bold text-primary">
@@ -102,23 +102,23 @@ export function DadsPreview({ rows, annee, moisClotures }: { rows: LigneDADS[]; 
         <thead>
           <tr className="bg-background text-muted-foreground">
             {["Matricule", "Nom", "Mois", "Brut annuel", "IR annuel", "TRIMF", "BRS", "IPRES salarié", "CSS patronal", "CFCE"].map((h, i) => (
-              <th key={h} className={`py-2 px-2 ${i < 2 ? "text-left" : "text-right"} border-b border-border`}>{h}</th>
+              <th key={h} className={`whitespace-nowrap py-2 px-2 ${i < 2 ? "text-left" : "text-right"} border-b border-border`}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.emp.matricule} className="border-b border-border">
-              <td className="py-1.5 px-2">{r.emp.matricule}</td>
-              <td className="py-1.5 px-2">{r.emp.nom} {r.emp.prenom}</td>
-              <td className="py-1.5 px-2 text-right">{r.moisPayes.length}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.brutAnnuel)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.irAnnuel)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.trimfAnnuel)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.brsAnnuel)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.ipresAnnuel)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.cssAnnuel)}</td>
-              <td className="py-1.5 px-2 text-right">{fmt(r.cfceAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.matricule}</td>
+              <td className="whitespace-nowrap py-1.5 px-2">{r.emp.nom} {r.emp.prenom}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{r.moisPayes.length}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.brutAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.irAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.trimfAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.brsAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.ipresAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.cssAnnuel)}</td>
+              <td className="whitespace-nowrap py-1.5 px-2 text-right">{fmt(r.cfceAnnuel)}</td>
             </tr>
           ))}
           <tr className="bg-background font-bold text-primary">
