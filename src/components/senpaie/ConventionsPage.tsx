@@ -17,9 +17,11 @@ interface ConventionsPageProps {
   entrepriseId?: string | null;
   onRefresh?: () => Promise<void> | void;
   canEdit?: boolean;
+  /** Convention activée par l'entreprise (fiche entreprise) */
+  conventionChoisie?: string;
 }
 
-export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvention, onSaveCategory, onDeleteCategory, showToast, userId, entrepriseId = null, onRefresh, canEdit = true }: ConventionsPageProps) {
+export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvention, onSaveCategory, onDeleteCategory, showToast, userId, entrepriseId = null, onRefresh, canEdit = true, conventionChoisie }: ConventionsPageProps) {
   const [selectedId, setSelectedId] = useState<string | null>(conventions[0]?.id || null);
   const [showCCForm, setShowCCForm] = useState<"new" | Convention | null>(null);
   const [showCatForm, setShowCatForm] = useState<"new" | ConventionCategory | null>(null);
@@ -28,12 +30,12 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
   const [catSearch, setCatSearch] = useState("");
   const [showList, setShowList] = useState(false);
 
-  const { catalogue, suivre, enCours, synchroniser, choisirSuivi } = useCatalogueConventions(userId, entrepriseId, conventions, onRefresh ?? (() => undefined));
+  const { catalogue, suivre, enCours, synchroniser, choisirSuivi } = useCatalogueConventions(userId, entrepriseId, conventions, onRefresh ?? (() => undefined), conventionChoisie);
   const dejaSynchro = useRef(false);
   const cleSynchro = `senpaie_conv_sync_${entrepriseId}`;
   // Entreprise qui suit le catalogue : mise à jour automatique à chaque nouvelle publication de la plateforme
   useEffect(() => {
-    if (!catalogue || !suivre || !canEdit || dejaSynchro.current || conventions.length === 0) return;
+    if (!catalogue || !suivre || !canEdit || dejaSynchro.current || (conventions.length === 0 && !conventionChoisie)) return;
     let vue: string | null = null;
     try { vue = localStorage.getItem(cleSynchro); } catch { /* stockage indisponible */ }
     if (vue === catalogue.majLe) return;
@@ -129,7 +131,7 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
             <div>
               <div className="text-foreground text-[13px] font-bold">📘 Catalogue officiel de la plateforme</div>
               <div className="text-muted-foreground text-[11px] mt-0.5">
-                {catalogue.data.length} conventions · publié le {catalogue.majLe ? new Date(catalogue.majLe).toLocaleDateString("fr-FR") : "—"}
+                {catalogue.data.length} conventions au catalogue · publié le {catalogue.majLe ? new Date(catalogue.majLe).toLocaleDateString("fr-FR") : "—"}
                 {catalogue.reference ? ` · réf. ${catalogue.reference}` : ""}
                 {catalogue.dateEffet ? ` · en vigueur au ${new Date(catalogue.dateEffet).toLocaleDateString("fr-FR")}` : ""}
               </div>
@@ -157,7 +159,7 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
             )}
           </div>
           <div className="text-muted-foreground text-[10px] mt-2 leading-relaxed">
-            La synchronisation ajoute les conventions et catégories manquantes et met à jour les minima officiels. Elle ne supprime jamais vos propres conventions ni vos propres catégories.
+            La synchronisation ne concerne que votre convention activée (fiche entreprise) : elle ajoute les catégories manquantes et met à jour les minima officiels. Elle ne supprime jamais vos propres conventions ni vos propres catégories.
             Une catégorie officielle que vous modifiez à la main est remplacée par la valeur officielle à la prochaine synchronisation.
           </div>
         </div>

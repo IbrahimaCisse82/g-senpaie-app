@@ -3,12 +3,38 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { DEFAULT_PARAMS } from "@/lib/constants";
 import type { Convention } from "@/lib/payroll";
-import { planSynchronisation } from "@/lib/conventionsOfficielles";
+import { planSynchronisation, cleConvention } from "@/lib/conventionsOfficielles";
 
 export interface Catalogue { data: Convention[]; reference: string; dateEffet: string | null; majLe: string | null }
 
+/** Catalogue officiel (lecture seule) ; null tant qu'il n'est pas publié. */
+export function useCatalogueOfficiel(): Convention[] | null {
+  const [liste, setListe] = useState<Convention[] | null>(null);
+  useEffect(() => {
+    let annule = false;
+    supabase.from("conventions_officielles" as never).select("data").maybeSingle().then(({ data }) => {
+      const d = (data as { data?: Convention[] } | null)?.data;
+      if (!annule) setListe(Array.isArray(d) && d.length ? d : null);
+    });
+    return () => { annule = true; };
+  }, []);
+  return liste;
+}
+
+/** Ajoute à l'entreprise une convention du catalogue (avec toutes ses catégories). */
+export async function ajouterConventionOfficielle(userId: string, entrepriseId: string, cc: Convention): Promise<void> {
+  const { data: ins, error } = await supabase.from("conventions")
+    .insert({ user_id: userId, entreprise_id: entrepriseId, nom: cc.nom, secteur: cc.secteur, date_signature: cc.dateSignature || null, description: cc.description } as never)
+    .select("id").single();
+  if (error || !ins) throw error ?? new Error("Ajout de convention impossible");
+  if (cc.categories.length) {
+    const { error: e2 } = await supabase.from("convention_categories").insert(cc.categories.map((k) => ({ convention_id: ins.id, entreprise_id: entrepriseId, code: k.code, libelle: k.libelle, statut: k.statut, salaire_minima: k.salaireMinima })) as never);
+    if (e2) throw e2;
+  }
+}
+
 /** Catalogue officiel des conventions (publié par la plateforme) et choix de l'entreprise de le suivre. */
-export function useCatalogueConventions(userId: string | undefined, entrepriseId: string | null, conventions: Convention[], rafraichir: () => Promise<void> | void) {
+export function useCatalogueConventions(userId: string | undefined, entrepriseId: string | null, conventions: Convention[], rafraichir: () => Promise<void> | void, conventionChoisie?: string) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [suivre, setSuivre] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -32,7 +58,9 @@ export function useCatalogueConventions(userId: string | undefined, entrepriseId
     if (!userId || !entrepriseId || !catalogue) return 0;
     setEnCours(true);
     try {
-      const plan = planSynchronisation(conventions, catalogue.data);
+      // Seules la convention choisie et celles que l'entreprise possède déjà (visibles) sont synchronisées
+      const retenues = new Set([...conventions.map((c) => cleConvention(c.nom)), ...(conventionChoisie ? [cleConvention(conventionChoisie)] : [])]);
+      const plan = planSynchronisation(conventions, catalogue.data.filter((c) => retenues.has(cleConvention(c.nom))));
       for (const cc of plan.conventionsAjouter) {
         const { data: ins, error } = await supabase.from("conventions")
           .insert({ user_id: userId, entreprise_id: entrepriseId, nom: cc.nom, secteur: cc.secteur, date_signature: cc.dateSignature || null, description: cc.description } as never)
@@ -69,7 +97,7 @@ export function useCatalogueConventions(userId: string | undefined, entrepriseId
       toast({ title: "Erreur", description: `Synchronisation des conventions : ${(e as { message?: string })?.message ?? "erreur inconnue"}`, variant: "destructive" });
       return 0;
     } finally { setEnCours(false); }
-  }, [userId, entrepriseId, catalogue, conventions, rafraichir]);
+  }, [userId, entrepriseId, catalogue, conventions, rafraichir, conventionChoisie]);
 
   /** Active ou désactive le suivi du catalogue officiel pour cette entreprise. */
   const choisirSuivi = useCallback(async (valeur: boolean) => {

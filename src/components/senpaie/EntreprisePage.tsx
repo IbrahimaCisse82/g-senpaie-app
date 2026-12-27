@@ -117,7 +117,7 @@ export function EntreprisePage({ entreprise, onSave, onUploadLogo, conventions =
               setForm((f) => ({ ...f, conventionCollective: e.target.value, secteurActivite: cc?.secteur || f.secteurActivite }));
             }} className={inputClass}>
               <option value="">— Choisir une convention —</option>
-              {conventions.filter((c) => !form.secteurActivite || c.secteur === form.secteurActivite).map((c) => <option key={c.id} value={c.nom}>{c.nom.replace(/_/g, " ")}</option>)}
+              {conventions.filter((c) => !form.secteurActivite || c.secteur === form.secteurActivite).map((c) => <option key={c.nom} value={c.nom}>{c.nom.replace(/_/g, " ")}</option>)}
             </select>
           </Field>
         </div>

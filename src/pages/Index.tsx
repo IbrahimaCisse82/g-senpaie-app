@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo, lazy, Suspense } from "react";
 import { Logo } from "@/components/senpaie/Logo";
 import { confirmer } from "@/lib/dialog";
 import { Navigate, Link } from "react-router-dom";
 import type { Employee, PayrollResult, Convention } from "@/lib/payroll";
 import { calculerPaie, fmt, MOIS } from "@/lib/payroll";
-import { NAV_ITEMS, NAV_GROUPES, ASSISTANT_IA_ACTIF, type TabId } from "@/lib/constants";
+import { NAV_ITEMS, NAV_GROUPES, ASSISTANT_IA_ACTIF, DEFAULT_CONVENTIONS, type TabId } from "@/lib/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAvances, retenueDuMois } from "@/hooks/useAvances";
+import { useCatalogueOfficiel, ajouterConventionOfficielle } from "@/hooks/useCatalogueConventions";
+import { conventionsVisibles, conventionsAChoisir, cleConvention } from "@/lib/conventionsOfficielles";
 import { useEmployees, useEntreprise, usePayrollParams, useConventions, usePayrollHistory } from "@/hooks/useSupabaseData";
 import { useEntrepriseCtx, ROLE_LABEL, type AppRole } from "@/hooks/useEntrepriseContext";
 import { useConges, useContrats } from "@/hooks/useRH";
@@ -61,7 +63,15 @@ const Index = () => {
   const { isAdmin: isPlatformAdmin } = usePlatformAdmin(user?.id);
   const { suspension } = useSuspension(user?.id);
   const { params, saveParams, resetParams, suivreOfficiels, officielsDisponibles } = usePayrollParams(user?.id, entrepriseId);
-  const { conventions, saveConvention, deleteConvention, saveCategory, deleteCategory, refetch: refetchConventions } = useConventions(user?.id, entrepriseId);
+  const { conventions: toutesConventions, saveConvention, deleteConvention, saveCategory, deleteCategory, refetch: refetchConventions } = useConventions(user?.id, entrepriseId);
+  const catalogueOfficiel = useCatalogueOfficiel();
+  // L'entreprise ne voit que sa convention activée (+ ses conventions propres et celles de ses salariés)
+  const officielles = useMemo(() => catalogueOfficiel ?? DEFAULT_CONVENTIONS, [catalogueOfficiel]);
+  const conventions = useMemo(
+    () => conventionsVisibles(toutesConventions, [...officielles, ...DEFAULT_CONVENTIONS], entreprise.conventionCollective, [...employees, ...archived].map((e) => e.convention)),
+    [toutesConventions, officielles, entreprise.conventionCollective, employees, archived],
+  );
+  const conventionsChoix = useMemo(() => conventionsAChoisir(officielles, toutesConventions), [officielles, toutesConventions]);
   const { history, saveSnapshot, deleteSnapshot } = usePayrollHistory(user?.id, entrepriseId);
   const { conges } = useConges(user?.id, entrepriseId);
   const { contrats, loading: contratsLoading, refetch: refetchContrats } = useContrats(user?.id, entrepriseId);
@@ -458,12 +468,13 @@ const Index = () => {
                 entrepriseId={entrepriseId}
                 onRefresh={refetchConventions}
                 canEdit={canWriteEmployees}
+                conventionChoisie={entreprise.conventionCollective}
               />
             )}
             {activeTab === "entreprise" && (
               <EntreprisePage
                 entreprise={entreprise}
-                conventions={conventions}
+                conventions={conventionsChoix}
                 onSave={async (d) => {
                   const parsed = entrepriseSchema.safeParse(d);
                   if (!parsed.success) {
@@ -471,6 +482,12 @@ const Index = () => {
                     return;
                   }
                   await saveEntreprise(d);
+                  // Activation : la convention choisie est ajoutée à l'entreprise si elle n'y est pas encore
+                  const choisie = d.conventionCollective;
+                  if (choisie && user?.id && entrepriseId && !toutesConventions.some((c) => cleConvention(c.nom) === cleConvention(choisie))) {
+                    const cc = conventionsChoix.find((c) => cleConvention(c.nom) === cleConvention(choisie));
+                    if (cc) { try { await ajouterConventionOfficielle(user.id, entrepriseId, cc); await refetchConventions(); } catch { showToast("⚠️ Convention non ajoutée : réessayez"); } }
+                  }
                   showToast("✅ Entreprise enregistrée");
                 }}
                 onUploadLogo={uploadLogo}

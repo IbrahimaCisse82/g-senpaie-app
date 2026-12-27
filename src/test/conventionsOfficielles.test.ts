@@ -61,3 +61,22 @@ describe("catalogue officiel des conventions", () => {
     expect(validerCatalogue(d).join(" ")).toMatch(/minimum/);
   });
 });
+
+import { conventionsVisibles, conventionsAChoisir } from "@/lib/conventionsOfficielles";
+describe("visibilité : l'entreprise ne voit que sa convention activée", () => {
+  const cc = (nom: string) => ({ id: nom, nom, secteur: "S", dateSignature: "", description: "", categories: [] });
+  const off = [cc("COMMERCE"), cc("BTP"), cc("BOULANGERIE")];
+  const locales = [cc("COMMERCE"), cc("BTP"), cc("BOULANGERIE"), cc("MA_CONVENTION_MAISON")];
+  it("sans choix : seules les conventions propres restent visibles", () => {
+    expect(conventionsVisibles(locales, off, undefined, []).map((c) => c.nom)).toEqual(["MA_CONVENTION_MAISON"]);
+  });
+  it("avec un choix : la convention choisie + les conventions propres", () => {
+    expect(conventionsVisibles(locales, off, "btp", []).map((c) => c.nom)).toEqual(["BTP", "MA_CONVENTION_MAISON"]);
+  });
+  it("une convention encore utilisée par un salarié reste visible", () => {
+    expect(conventionsVisibles(locales, off, "BTP", ["COMMERCE"]).map((c) => c.nom).sort()).toEqual(["BTP", "COMMERCE", "MA_CONVENTION_MAISON"]);
+  });
+  it("à choisir : le catalogue puis les conventions propres", () => {
+    expect(conventionsAChoisir(off, locales).map((c) => c.nom)).toEqual(["COMMERCE", "BTP", "BOULANGERIE", "MA_CONVENTION_MAISON"]);
+  });
+});

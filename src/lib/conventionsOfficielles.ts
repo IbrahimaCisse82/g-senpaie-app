@@ -159,3 +159,25 @@ export function fusionnerImport(brouillon: Convention[], importees: Convention[]
   }
   return res;
 }
+
+// ── Visibilité : une entreprise ne voit que sa convention activée ──────────────────────────────
+
+/**
+ * Conventions affichées à l'entreprise : celle qu'elle a choisie, ses propres conventions (hors catalogue officiel)
+ * et celles qu'utilisent déjà ses salariés (pour ne rien casser). Les autres restent en base mais sont masquées.
+ */
+export function conventionsVisibles(locales: Convention[], officielles: Convention[], choisie: string | undefined, utilisees: string[]): Convention[] {
+  const noms = new Set(officielles.map((c) => cleConvention(c.nom)));
+  const choix = choisie ? cleConvention(choisie) : "";
+  const util = new Set(utilisees.filter(Boolean).map(cleConvention));
+  return locales.filter((c) => {
+    const k = cleConvention(c.nom);
+    return !noms.has(k) || k === choix || util.has(k);
+  });
+}
+
+/** Liste proposée dans la fiche entreprise : le catalogue officiel plus les conventions propres de l'entreprise. */
+export function conventionsAChoisir(officielles: Convention[], locales: Convention[]): Convention[] {
+  const noms = new Set(officielles.map((c) => cleConvention(c.nom)));
+  return [...officielles, ...locales.filter((c) => !noms.has(cleConvention(c.nom)))];
+}
