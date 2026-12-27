@@ -7,6 +7,7 @@ import { usePlatformAdmin } from "@/hooks/usePlatformAdmin";
 import { DEFAULT_PARAMS } from "@/lib/constants";
 import { CLES_TAUX_OFFICIELS, type CotisationParam, type PayrollParams } from "@/lib/payroll";
 import { Field, inputClass } from "@/components/senpaie/Modal";
+import { ConfirmationContext, useConfirmationMotDePasse, useDemanderMdp } from "@/components/senpaie/ConfirmerMotDePasse";
 import { OngletConventions } from "@/components/senpaie/BackofficeConventions";
 
 type Ligne = { actif: boolean; taux: number; tauxSalarial: number; tauxPatronal: number; plafond: number | null };
@@ -66,6 +67,8 @@ export default function Backoffice() {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading } = usePlatformAdmin(user?.id);
   const [onglet, setOnglet] = useState<Onglet>("taux");
+  // Toute écriture du Backoffice (taux, catalogue, plans, annonces, droits, entreprises) exige le mot de passe
+  const { demander, dialogue } = useConfirmationMotDePasse(user, false);
 
   if (authLoading || loading) return <div className="p-8 text-muted-foreground text-sm">Chargement…</div>;
   if (!user) return <div className="p-8 text-sm">Connectez-vous pour accéder au backoffice. <Link className="text-primary underline" to="/auth">Connexion</Link></div>;
@@ -73,6 +76,8 @@ export default function Backoffice() {
 
   const tabs: [Onglet, string][] = [["taux", "Taux légaux"], ["conventions", "Conventions"], ["entreprises", "Entreprises"], ["abonnements", "Abonnements"], ["annonces", "Annonces"], ["utilisateurs", "Utilisateurs"], ["journal", "Journal"]];
   return (
+    <ConfirmationContext.Provider value={demander}>
+    {dialogue}
     <div className="min-h-screen bg-background text-foreground p-6 max-w-5xl mx-auto font-mono text-[13px]">
       <div className="flex justify-between items-center mb-4">
         <div>
@@ -98,6 +103,7 @@ export default function Backoffice() {
       {onglet === "utilisateurs" && <OngletUtilisateurs monId={user.id} />}
       {onglet === "journal" && <OngletJournal />}
     </div>
+    </ConfirmationContext.Provider>
   );
 }
 
@@ -105,6 +111,7 @@ export default function Backoffice() {
 type Hist = { id: number; at: string; admin_email: string | null; params: Publie; reference: string; date_effet: string | null };
 
 function OngletTaux() {
+  const demanderMdp = useDemanderMdp();
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
   const [publie, setPublie] = useState<Publie>({});
   const [reference, setReference] = useState("");
@@ -141,12 +148,12 @@ function OngletTaux() {
     setAConfirmer(diff.length ? diff : ["Aucun taux modifié : seules la référence ou la date d'effet changent."]);
   };
 
-  const publier = async () => {
+  const publier = () => demanderMdp("publier les taux officiels", async () => {
     const { error } = await supabase.from("taux_officiels" as never).upsert([{ id: 1, params: nouveau, reference, date_effet: dateEffet || null }] as never);
     setAConfirmer(null);
     setMessage(error ? `Erreur : ${error.message}` : "Taux officiels publiés. Les entreprises qui les suivent les appliquent immédiatement.");
     if (!error) void charger();
-  };
+  });
 
   const restaurer = (h: Hist) => {
     setLignes(lignesDepuis(h.params));
@@ -310,6 +317,7 @@ function OngletEntreprises() {
 }
 
 function FicheEntreprise({ ent, onClose, onChange }: { ent: Ent; onClose: () => void; onChange: () => Promise<void> }) {
+  const demanderMdp = useDemanderMdp();
   const { plans } = usePlans();
   const [paiements, setPaiements] = useState<Paiement[]>([]);
   const [message, setMessage] = useState("");
@@ -324,11 +332,15 @@ function FicheEntreprise({ ent, onClose, onChange }: { ent: Ent; onClose: () => 
   }, [ent.id]);
   useEffect(() => { void chargerPaiements(); }, [chargerPaiements]);
 
+  const LIBELLES_RPC: Record<string, string> = { backoffice_set_abonnement: "modifier l'abonnement de l'entreprise", backoffice_add_paiement: "enregistrer un paiement", backoffice_set_suspension: "suspendre ou réactiver l'entreprise" };
   const rpc = async (fn: string, args: Record<string, unknown>, ok: string) => {
-    const { error } = await supabase.rpc(fn as never, args as never);
-    setMessage(error ? `Erreur : ${error.message}` : ok);
-    if (!error) { await onChange(); await chargerPaiements(); }
-    return !error;
+    const reussi = await demanderMdp(LIBELLES_RPC[fn] ?? "modifier l'entreprise", async () => {
+      const { error } = await supabase.rpc(fn as never, args as never);
+      setMessage(error ? `Erreur : ${error.message}` : ok);
+      if (!error) { await onChange(); await chargerPaiements(); }
+      return !error;
+    });
+    return reussi ?? false;
   };
 
   const suspendre = async (suspendue: boolean) => {
@@ -407,11 +419,12 @@ function OngletAbonnements() {
   const { plans, recharger } = usePlans();
   const [f, setF] = useState({ id: "", nom: "", prix: "", max: "", actif: true });
   const [message, setMessage] = useState("");
-  const enregistrer = async () => {
+  const demanderMdp = useDemanderMdp();
+  const enregistrer = () => demanderMdp("enregistrer le plan d'abonnement", async () => {
     const { error } = await supabase.rpc("backoffice_plan_save" as never, { _id: f.id, _nom: f.nom, _prix: f.prix === "" ? null : Math.round(+f.prix), _max_salaries: f.max === "" ? null : Math.round(+f.max), _actif: f.actif } as never);
     setMessage(error ? `Erreur : ${error.message}` : "Plan enregistré.");
     if (!error) { setF({ id: "", nom: "", prix: "", max: "", actif: true }); void recharger(); }
-  };
+  });
   const today = aujourdhui();
   const parStatut = (s: string) => (rows ?? []).filter((e) => e.statut_abonnement === s).length;
   const arelancer = (rows ?? []).filter((e) => e.statut_abonnement === "impaye" || (e.statut_abonnement === "actif" && e.echeance && e.echeance < today) || (e.statut_abonnement === "essai" && e.essai_fin && e.essai_fin < today));
@@ -476,11 +489,12 @@ function OngletAnnonces() {
     setListe((data as unknown as Ann[]) ?? []);
   }, []);
   useEffect(() => { void charger(); }, [charger]);
-  const enregistrer = async (a: typeof vide) => {
+  const demanderMdp = useDemanderMdp();
+  const enregistrer = (a: typeof vide) => demanderMdp("enregistrer l'annonce", async () => {
     const { error } = await supabase.rpc("backoffice_annonce_save" as never, { _id: a.id || null, _titre: a.titre, _message: a.message, _niveau: a.niveau, _debut: a.debut || null, _fin: a.fin || null, _active: a.active } as never);
     setMessage(error ? `Erreur : ${error.message}` : "Annonce enregistrée.");
     if (!error) { setF(vide); void charger(); }
-  };
+  });
   return (
     <div>
       <div className="bg-card border border-border rounded-lg p-4 grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
@@ -525,12 +539,16 @@ function OngletUtilisateurs({ monId }: { monId: string }) {
   }, []);
   useEffect(() => { void rechercher(""); }, [rechercher]);
 
+  const demanderMdp = useDemanderMdp();
   const appliquer = async () => {
     if (!aConfirmer) return;
-    const { error } = await supabase.rpc("backoffice_set_admin" as never, { _email: aConfirmer.email, _actif: aConfirmer.actif } as never);
-    setMessage(error ? `Erreur : ${error.message}` : aConfirmer.actif ? `${aConfirmer.email} est maintenant administrateur plateforme.` : `${aConfirmer.email} n'est plus administrateur plateforme.`);
-    setAConfirmer(null);
-    void rechercher(q);
+    const cible = aConfirmer;
+    await demanderMdp(cible.actif ? "donner les droits d'administrateur plateforme" : "retirer les droits d'administrateur plateforme", async () => {
+      const { error } = await supabase.rpc("backoffice_set_admin" as never, { _email: cible.email, _actif: cible.actif } as never);
+      setMessage(error ? `Erreur : ${error.message}` : cible.actif ? `${cible.email} est maintenant administrateur plateforme.` : `${cible.email} n'est plus administrateur plateforme.`);
+      setAConfirmer(null);
+      void rechercher(q);
+    });
   };
 
   return (

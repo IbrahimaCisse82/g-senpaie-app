@@ -462,16 +462,17 @@ const Index = () => {
             {activeTab === "conventions" && (
               <ConventionsPage
                 conventions={conventions}
-                onSaveConvention={saveConvention}
-                onDeleteConvention={deleteConvention}
-                onSaveCategory={saveCategory}
-                onDeleteCategory={deleteCategory}
+                onSaveConvention={(cc, isNew) => demanderMdp("enregistrer la convention", () => saveConvention(cc, isNew))}
+                onDeleteConvention={(id) => demanderMdp("supprimer la convention", () => deleteConvention(id))}
+                onSaveCategory={(cid, cat, isNew) => demanderMdp("enregistrer la catégorie", () => saveCategory(cid, cat, isNew))}
+                onDeleteCategory={(id) => demanderMdp("supprimer la catégorie", () => deleteCategory(id))}
                 showToast={showToast}
                 userId={user.id}
                 entrepriseId={entrepriseId}
                 onRefresh={refetchConventions}
                 canEdit={canWriteEmployees}
                 conventionChoisie={entreprise.conventionCollective}
+                confirmer={demanderMdp}
               />
             )}
             {activeTab === "entreprise" && (
@@ -484,14 +485,16 @@ const Index = () => {
                     showToast("⚠️ " + formatZodError(parsed.error).split("\n")[0]);
                     return;
                   }
-                  await saveEntreprise(d);
-                  // Activation : la convention choisie est ajoutée à l'entreprise si elle n'y est pas encore
-                  const choisie = d.conventionCollective;
-                  if (choisie && user?.id && entrepriseId && !toutesConventions.some((c) => cleConvention(c.nom) === cleConvention(choisie))) {
-                    const cc = conventionsChoix.find((c) => cleConvention(c.nom) === cleConvention(choisie));
-                    if (cc) { try { await ajouterConventionOfficielle(user.id, entrepriseId, cc); await refetchConventions(); } catch { showToast("⚠️ Convention non ajoutée : réessayez"); } }
-                  }
-                  showToast("✅ Entreprise enregistrée");
+                  await demanderMdp("enregistrer la fiche entreprise", async () => {
+                    await saveEntreprise(d);
+                    // Activation : la convention choisie est ajoutée à l'entreprise si elle n'y est pas encore
+                    const choisie = d.conventionCollective;
+                    if (choisie && user?.id && entrepriseId && !toutesConventions.some((c) => cleConvention(c.nom) === cleConvention(choisie))) {
+                      const cc = conventionsChoix.find((c) => cleConvention(c.nom) === cleConvention(choisie));
+                      if (cc) { try { await ajouterConventionOfficielle(user.id, entrepriseId, cc); await refetchConventions(); } catch { showToast("⚠️ Convention non ajoutée : réessayez"); } }
+                    }
+                    showToast("✅ Entreprise enregistrée");
+                  });
                 }}
                 onUploadLogo={uploadLogo}
               />

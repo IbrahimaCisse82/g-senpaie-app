@@ -5,6 +5,7 @@ import type { Convention, ConventionCategory } from "@/lib/payroll";
 import { planSynchronisation, validerCatalogue, lignesModele, conventionsDepuisLignes, fusionnerImport } from "@/lib/conventionsOfficielles";
 import { lireFeuille, telechargerXlsx } from "@/lib/xlsxIO";
 import { inputClass } from "@/components/senpaie/Modal";
+import { useDemanderMdp } from "@/components/senpaie/ConfirmerMotDePasse";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const avecIds = (cs: Convention[]): Convention[] => cs.map((c) => ({ ...c, id: c.id || uid(), categories: c.categories.map((k) => ({ ...k, id: k.id || uid() })) }));
@@ -13,6 +14,7 @@ const fdate = (d?: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { 
 
 /** Backoffice : catalogue officiel des conventions collectives. Publié ici, suivi par les entreprises qui le choisissent. */
 export function OngletConventions() {
+  const demanderMdp = useDemanderMdp();
   const [brouillon, setBrouillon] = useState<Convention[]>([]);
   const [publie, setPublie] = useState<Convention[]>([]);
   const [reference, setReference] = useState("");
@@ -84,13 +86,13 @@ export function OngletConventions() {
     setAConfirmer(lignes.length ? lignes : ["Aucune convention modifiée : seules la référence ou la date d'effet changent."]);
   };
 
-  const publier = async () => {
+  const publier = () => demanderMdp("publier le catalogue des conventions", async () => {
     const propre = brouillon.map((c) => ({ ...c, nom: c.nom.trim(), categories: c.categories.map((k) => ({ ...k, salaireMinima: +k.salaireMinima })) }));
     const { error } = await supabase.from("conventions_officielles" as never).upsert([{ id: 1, data: propre, reference, date_effet: dateEffet || null }] as never);
     setAConfirmer(null);
     setMessage(error ? `Erreur : ${error.message}` : "Catalogue publié. Les entreprises qui le suivent l'appliquent à leur prochaine ouverture des conventions.");
     if (!error) void charger();
-  };
+  });
 
   const filtrees = brouillon.map((c, i) => ({ c, i })).filter(({ c }) => `${c.nom} ${c.secteur}`.toLowerCase().includes(recherche.toLowerCase()));
 

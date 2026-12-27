@@ -19,9 +19,11 @@ interface ConventionsPageProps {
   canEdit?: boolean;
   /** Convention activée par l'entreprise (fiche entreprise) */
   conventionChoisie?: string;
+  /** Validation par mot de passe des modifications (facultatif) */
+  confirmer?: <T>(libelle: string, action: () => T | Promise<T>) => Promise<T | undefined>;
 }
 
-export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvention, onSaveCategory, onDeleteCategory, showToast, userId, entrepriseId = null, onRefresh, canEdit = true, conventionChoisie }: ConventionsPageProps) {
+export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvention, onSaveCategory, onDeleteCategory, showToast, userId, entrepriseId = null, onRefresh, canEdit = true, conventionChoisie, confirmer = async (_l, a) => a() }: ConventionsPageProps) {
   const [selectedId, setSelectedId] = useState<string | null>(conventions[0]?.id || null);
   const [showCCForm, setShowCCForm] = useState<"new" | Convention | null>(null);
   const [showCatForm, setShowCatForm] = useState<"new" | ConventionCategory | null>(null);
@@ -140,7 +142,7 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 text-[12px] text-foreground cursor-pointer">
                   <input type="checkbox" checked={suivre} onChange={async (e) => {
-                    const ok = await choisirSuivi(e.target.checked);
+                    const ok = await confirmer("modifier le suivi du catalogue officiel", () => choisirSuivi(e.target.checked));
                     if (ok) {
                       showToast(e.target.checked ? "✅ Vous suivez le catalogue officiel" : "Vous gérez vos conventions vous-même");
                       if (e.target.checked) { dejaSynchro.current = false; }
@@ -149,7 +151,7 @@ export function ConventionsPage({ conventions, onSaveConvention, onDeleteConvent
                   Suivre le catalogue (mises à jour automatiques)
                 </label>
                 <button disabled={enCours} onClick={async () => {
-                  const n = await synchroniser();
+                  const n = (await confirmer("synchroniser avec le catalogue officiel", () => synchroniser())) ?? 0;
                   try { if (catalogue.majLe) localStorage.setItem(cleSynchro, catalogue.majLe); } catch { /* ignoré */ }
                   showToast(n > 0 ? `✅ ${n} modification${n > 1 ? "s" : ""} appliquée${n > 1 ? "s" : ""}` : "Vos conventions sont déjà à jour");
                 }} className="px-4 py-2 bg-transparent border border-primary text-primary rounded-lg text-[12px] font-bold cursor-pointer disabled:opacity-50">

@@ -1,7 +1,14 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { Modal, Field, inputClass } from "./Modal";
 import { PasswordInput } from "./PasswordInput";
 import { besoinConfirmation, verifierMotDePasse } from "@/lib/confirmationMotDePasse";
+
+/** Exécute l'action après ressaisie du mot de passe ; résout avec son résultat, ou `undefined` si l'utilisateur annule. */
+export type Demander = <T>(libelle: string, action: () => T | Promise<T>) => Promise<T | undefined>;
+
+/** Contexte partagé (Backoffice) : les composants appellent `useDemanderMdp()` pour valider une écriture. */
+export const ConfirmationContext = createContext<Demander>(async (_libelle, action) => action());
+export const useDemanderMdp = (): Demander => useContext(ConfirmationContext);
 
 const MAX_ESSAIS = 5;
 const BLOCAGE_MS = 30_000;
@@ -11,21 +18,24 @@ const BLOCAGE_MS = 30_000;
  * ressaisie du mot de passe du compte. Retourne aussi le dialogue à afficher.
  */
 export function useConfirmationMotDePasse(user: { email?: string | null; app_metadata?: { provider?: string; providers?: string[] } | null } | null | undefined, compteDemo: boolean): {
-  demander: (libelle: string, action: () => void | Promise<void>) => void;
+  demander: Demander;
   dialogue: ReactNode;
 } {
-  const [attente, setAttente] = useState<{ libelle: string; action: () => void | Promise<void> } | null>(null);
+  const [attente, setAttente] = useState<{ libelle: string; action: () => unknown; fin: (v: unknown) => void } | null>(null);
   const [mdp, setMdp] = useState("");
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState(false);
   const essais = useRef({ n: 0, jusqua: 0 });
 
-  const demander = useCallback((libelle: string, action: () => void | Promise<void>) => {
-    if (!besoinConfirmation(user, compteDemo)) { void action(); return; }
-    setMdp(""); setErreur(""); setAttente({ libelle, action });
+  const demander: Demander = useCallback(<T,>(libelle: string, action: () => T | Promise<T>) => {
+    if (!besoinConfirmation(user, compteDemo)) return Promise.resolve(action());
+    return new Promise<T | undefined>((resolve) => {
+      setMdp(""); setErreur("");
+      setAttente({ libelle, action, fin: resolve as (v: unknown) => void });
+    });
   }, [user, compteDemo]);
 
-  const fermer = () => { setAttente(null); setMdp(""); setErreur(""); };
+  const fermer = () => { attente?.fin(undefined); setAttente(null); setMdp(""); setErreur(""); };
 
   const valider = async () => {
     if (!attente || !user?.email) return;
@@ -42,9 +52,9 @@ export function useConfirmationMotDePasse(user: { email?: string | null; app_met
       return;
     }
     essais.current = { n: 0, jusqua: 0 };
-    const { action } = attente;
-    fermer();
-    await action();
+    const { action, fin } = attente;
+    setAttente(null); setMdp(""); setErreur("");
+    try { fin(await action()); } catch (e) { fin(undefined); throw e; }
   };
 
   const dialogue = attente ? (
