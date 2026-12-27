@@ -68,7 +68,7 @@ export default function Landing() {
   const btnContour = "inline-block px-7 py-3 border border-primary text-primary rounded-lg font-bold text-sm hover:bg-primary/10 transition-colors text-center";
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-mono">
+    <div className="min-h-screen bg-background text-foreground font-sans">
       {/* Bandeau promo */}
       <div className="bg-primary text-primary-foreground text-center text-[11px] md:text-xs font-bold px-4 py-2">
         🎁 Offre de lancement : G-SENPAIE est gratuit jusqu'au 31 mars 2027, sans carte bancaire.

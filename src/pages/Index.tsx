@@ -317,7 +317,7 @@ const Index = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-mono text-[13px]">
+    <div className="min-h-screen bg-background text-foreground font-sans text-[13px]">
       <AnnoncesBanner />
       {toast && (
         <div className="fixed top-5 right-5 bg-card border border-primary rounded-lg px-5 py-3 text-primary font-bold z-[9999] animate-in fade-in">

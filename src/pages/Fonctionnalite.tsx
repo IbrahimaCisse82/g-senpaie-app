@@ -29,7 +29,7 @@ export default function Fonctionnalite() {
   const autres = FONCTIONNALITES.filter((x) => x.slug !== f.slug);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-mono">
+    <div className="min-h-screen bg-background text-foreground font-sans">
       <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
           <Link to="/landing" className="text-primary text-lg font-black tracking-[3px]">G-SENPAIE</Link>
