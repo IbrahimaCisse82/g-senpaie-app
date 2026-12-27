@@ -131,7 +131,7 @@ export function OngletConventions() {
               {filtrees.map(({ c, i }) => (
                 <div key={c.id} onClick={() => { setSel(i); setSupprConv(false); }} className={`px-3 py-2 cursor-pointer border-b border-border ${i === sel ? "bg-primary/10 border-l-[3px] border-l-primary" : "hover:bg-secondary"}`}>
                   <div className="font-bold text-[12px]">{c.nom.replace(/_/g, " ")}</div>
-                  <div className="text-muted-foreground text-[10px]">{c.categories.length} catégories</div>
+                  <div className="text-muted-foreground text-[10px]">{c.categories.length} catégorie{c.categories.length > 1 ? "s" : ""}</div>
                 </div>
               ))}
             </div>

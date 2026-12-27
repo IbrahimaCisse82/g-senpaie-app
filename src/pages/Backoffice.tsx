@@ -83,10 +83,10 @@ export default function Backoffice() {
         </div>
         <Link to="/" className="text-primary text-[12px] underline">← Retour à l'application</Link>
       </div>
-      <div className="flex gap-1 mb-5 border-b border-border">
+      <div className="flex gap-1 mb-5 border-b border-border overflow-x-auto max-w-full">
         {tabs.map(([id, label]) => (
           <button key={id} onClick={() => setOnglet(id)}
-            className={`px-4 py-2 text-[12px] font-bold bg-transparent border-none cursor-pointer -mb-px ${onglet === id ? "text-primary border-b-2 border-primary" : "text-muted-foreground"}`}
+            className={`px-4 py-2 text-[12px] font-bold whitespace-nowrap shrink-0 bg-transparent border-none cursor-pointer -mb-px ${onglet === id ? "text-primary border-b-2 border-primary" : "text-muted-foreground"}`}
             style={onglet === id ? { borderBottom: "2px solid hsl(var(--primary))" } : undefined}>{label}</button>
         ))}
       </div>
