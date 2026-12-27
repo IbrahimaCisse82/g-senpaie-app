@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_CONVENTIONS } from "@/lib/constants";
 import type { Convention, ConventionCategory } from "@/lib/payroll";
-import { planSynchronisation, validerCatalogue } from "@/lib/conventionsOfficielles";
+import { planSynchronisation, validerCatalogue, lignesModele, conventionsDepuisLignes, fusionnerImport } from "@/lib/conventionsOfficielles";
+import { lireFeuille, telechargerXlsx } from "@/lib/xlsxIO";
 import { inputClass } from "@/components/senpaie/Modal";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -38,6 +39,23 @@ export function OngletConventions() {
     if (ap) setApercu(ap as unknown as { entreprises: number; suivent_conventions_officielles: number });
   }, []);
   useEffect(() => { void charger(); }, [charger]);
+
+  const importer = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setMessage("");
+    try {
+      const lignes = await lireFeuille(f);
+      if (!lignes.length) { setMessage("Le fichier est vide. Utilisez le modèle à télécharger."); return; }
+      const res = conventionsDepuisLignes(lignes);
+      if (res.erreurs.length) { setMessage(`Import refusé, ${res.erreurs.length} erreur(s) dans le fichier : ${res.erreurs.slice(0, 4).join(" · ")}${res.erreurs.length > 4 ? " …" : ""}`); return; }
+      if (!res.conventions.length) { setMessage("Aucune convention reconnue : vérifiez les en-têtes de colonnes (voir le modèle)."); return; }
+      setBrouillon((b) => avecIds(fusionnerImport(b, res.conventions)));
+      setSel(0);
+      setMessage(`Import réussi : ${res.conventions.length} convention(s), ${res.nbCategories} catégorie(s) ajoutées au brouillon. Vérifiez-les, saisissez la référence puis publiez.`);
+    } catch (err) { setMessage((err as Error).message || "Fichier illisible."); }
+  };
 
   const cc = brouillon[sel];
   const majConv = (patch: Partial<Convention>) => setBrouillon((b) => b.map((c, i) => (i === sel ? { ...c, ...patch } : c)));
@@ -83,6 +101,19 @@ export function OngletConventions() {
         <div className="bg-card border border-border rounded-lg p-4"><div className="text-muted-foreground text-[11px]">Entreprises qui le suivent</div><div className="text-2xl font-black">{apercu ? `${apercu.suivent_conventions_officielles} / ${apercu.entreprises}` : "—"}</div></div>
         <div className="bg-card border border-border rounded-lg p-4"><div className="text-muted-foreground text-[11px]">Dernière publication</div><div className="text-sm font-bold mt-1">{fdate(majLe)}</div></div>
       </div>
+
+      <div className="bg-card border border-border rounded-lg p-4 mb-5 flex flex-wrap items-center gap-3">
+        <div className="flex-1 min-w-[220px]">
+          <div className="text-[13px] font-bold">📥 Importer un barème</div>
+          <div className="text-muted-foreground text-[11px]">Fichier Excel (.xlsx) ou CSV, une ligne par catégorie. Les conventions déjà présentes voient leurs catégories remplacées par celles du fichier ; rien n'est publié avant votre confirmation.</div>
+        </div>
+        <button onClick={() => void telechargerXlsx("modele-bareme-conventions.xlsx", "Barème", lignesModele(brouillon), 16)} className="px-4 py-2 bg-transparent border border-primary text-primary rounded-lg text-[12px] font-bold cursor-pointer">⬇ Télécharger le modèle</button>
+        <label className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-[12px] font-bold cursor-pointer">
+          ⬆ Importer un fichier
+          <input type="file" accept=".xlsx,.csv" className="hidden" onChange={importer} />
+        </label>
+      </div>
+      {message && brouillon.length === 0 && <div className="mb-4 text-[12px]">{message}</div>}
 
       {publie.length === 0 && brouillon.length === 0 && (
         <div className="bg-card border border-border rounded-lg p-5 mb-5 text-[12px]">

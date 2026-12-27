@@ -67,3 +67,95 @@ export function validerCatalogue(catalogue: Convention[]): string[] {
   }
   return erreurs;
 }
+
+// ── Import / export du barème au format modèle (Excel ou CSV) ──────────────────────────────────
+
+/** Colonnes du modèle : une ligne par catégorie. */
+export const COLONNES_MODELE = ["Convention", "Secteur", "Date de signature", "Description", "Code catégorie", "Libellé", "Statut", "Salaire minimum (FCFA)"] as const;
+
+/** Lignes du modèle à télécharger : en-têtes puis le catalogue donné (ou un exemple si vide). */
+export function lignesModele(catalogue: Convention[]): (string | number)[][] {
+  const lignes: (string | number)[][] = [[...COLONNES_MODELE]];
+  const source: Convention[] = catalogue.length ? catalogue : [{
+    id: "", nom: "EXEMPLE CONVENTION", secteur: "Commerce général", dateSignature: "2023-07-01", description: "À remplacer par votre convention",
+    categories: [
+      { id: "", code: "1A", libelle: "Manœuvre", statut: "ouvriers", salaireMinima: 75000 },
+      { id: "", code: "2B", libelle: "Employé qualifié", statut: "employés", salaireMinima: 110000 },
+    ],
+  }];
+  for (const c of source) {
+    if (!c.categories.length) lignes.push([c.nom, c.secteur, c.dateSignature || "", c.description, "", "", "", ""]);
+    for (const k of c.categories) lignes.push([c.nom, c.secteur, c.dateSignature || "", c.description, k.code, k.libelle, k.statut, k.salaireMinima]);
+  }
+  return lignes;
+}
+
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const ALIAS: Record<string, string[]> = {
+  nom: ["convention", "nom", "convention collective"],
+  secteur: ["secteur", "secteur d activite"],
+  dateSignature: ["date de signature", "date signature", "signature"],
+  description: ["description"],
+  code: ["code categorie", "code", "categorie"],
+  libelle: ["libelle", "intitule", "designation"],
+  statut: ["statut"],
+  minima: ["salaire minimum fcfa", "salaire minimum", "salaire minima", "minimum", "minima", "salaire"],
+};
+const trouver = (ligne: Record<string, string | number>, cle: keyof typeof ALIAS): string | number => {
+  for (const [h, v] of Object.entries(ligne)) if (ALIAS[cle].includes(norm(h))) return v;
+  return "";
+};
+const nombre = (v: string | number): number => {
+  if (typeof v === "number") return v;
+  const n = Number(String(v).replace(/[\s\u00a0]/g, "").replace(/f?cfa$/i, "").replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+};
+
+export interface ResultatImport { conventions: Convention[]; erreurs: string[]; nbCategories: number }
+
+/** Transforme les lignes lues dans le fichier (un objet par ligne, clés = en-têtes) en conventions. Ne rejette rien en silence. */
+export function conventionsDepuisLignes(lignes: Record<string, string | number>[]): ResultatImport {
+  const erreurs: string[] = [];
+  const parCle = new Map<string, Convention>();
+  let nbCategories = 0;
+  lignes.forEach((l, i) => {
+    const n = i + 2; // ligne Excel (1 = en-têtes)
+    const nom = String(trouver(l, "nom")).trim();
+    if (!nom) { erreurs.push(`Ligne ${n} : nom de convention manquant`); return; }
+    const cle = cleConvention(nom);
+    let cc = parCle.get(cle);
+    if (!cc) {
+      cc = { id: "", nom: nom.toUpperCase().replace(/\s+/g, "_"), secteur: String(trouver(l, "secteur")).trim(), dateSignature: String(trouver(l, "dateSignature")).trim(), description: String(trouver(l, "description")).trim(), categories: [] };
+      parCle.set(cle, cc);
+    }
+    const code = String(trouver(l, "code")).trim();
+    const minRaw = trouver(l, "minima");
+    if (!code && String(minRaw).trim() === "") return; // convention sans catégorie
+    if (!code) { erreurs.push(`Ligne ${n} : code catégorie manquant`); return; }
+    const minima = nombre(minRaw);
+    if (!Number.isFinite(minima) || minima < 0) { erreurs.push(`Ligne ${n} (${code}) : salaire minimum invalide`); return; }
+    if (cc.categories.some((k) => cleCategorie(k.code) === cleCategorie(code))) { erreurs.push(`Ligne ${n} : catégorie ${code} en double dans ${nom}`); return; }
+    cc.categories.push({ id: "", code, libelle: String(trouver(l, "libelle")).trim() || code, statut: String(trouver(l, "statut")).trim() || "employés", salaireMinima: Math.round(minima) });
+    nbCategories++;
+  });
+  return { conventions: [...parCle.values()], erreurs, nbCategories };
+}
+
+/** Intègre les conventions importées dans le brouillon : même convention (par nom) = ses catégories sont remplacées par celles du fichier. */
+export function fusionnerImport(brouillon: Convention[], importees: Convention[]): Convention[] {
+  const res = brouillon.map((c) => ({ ...c, categories: [...c.categories] }));
+  for (const imp of importees) {
+    const i = res.findIndex((c) => cleConvention(c.nom) === cleConvention(imp.nom));
+    if (i < 0) { res.push(imp); continue; }
+    const ancien = res[i];
+    const ancCats = new Map(ancien.categories.map((k) => [cleCategorie(k.code), k]));
+    res[i] = {
+      ...ancien,
+      secteur: imp.secteur || ancien.secteur,
+      dateSignature: imp.dateSignature || ancien.dateSignature,
+      description: imp.description || ancien.description,
+      categories: imp.categories.length ? imp.categories.map((k) => ({ ...k, id: ancCats.get(cleCategorie(k.code))?.id ?? "" })) : ancien.categories,
+    };
+  }
+  return res;
+}
